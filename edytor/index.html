@@ -1608,7 +1608,7 @@ $('pHtml').onclick = e => { e.currentTarget.blur(); zapiszHtmlPrzegl(e.currentTa
 $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTarget); }; $('pPlik').onchange = () => { const f = $('pPlik').files[0]; if (f) wczytajPolkeZ(f, $('pWczytaj')); };
 
 (async () => {
-  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) document.title = 'Wierszarium'; return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
+  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
   await otworzBaze(); KS = ((await bazaRob('readonly', st => st.getAll())) || []).map(norma); try { RZ = JSON.parse(pam.get('moje-ksiazki-rzedy') || '[]'); } catch (e) { RZ = []; }
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke(); })();

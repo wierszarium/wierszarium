@@ -1563,7 +1563,9 @@ addEventListener('beforeunload', () => { zapiszTeraz(); });
 
 /* ===== WSZYSCY AUTORZY (półka do czytania): górna półka — wybór, dolna — to, co z niego wynika; na końcu autor ze zdjęciem i opisem, pod nim jego książki ===== */
 let trybA = 'moja', aWoj = null, aMiasto = null, aAut = null, aRuch = 0;
-const AUTORZY = () => (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }] : []).concat(SIEC);   // autor tej półki + pisarze z sieci
+const AUTORZY = () => { const A = (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }] : []).concat(SIEC), pis = new Map();   // autor tej półki + pisarze z sieci
+  /* ta sama miejscowość wpisana różnie („Siedliszcze”, „siedliszcze”, „Lodz” / „Łódź”) to jedna miejscowość — z pisownią pierwszej osoby */
+  return A.map(a => { const k = a.woj + '|' + bezOgonkow(a.miasto).replace(/\s+/g, ' ').trim(); if (!pis.has(k)) pis.set(k, a.miasto); return pis.get(k) === a.miasto ? a : { ...a, miasto: pis.get(k) }; }); };
 /* SIEĆ PÓŁEK: lista adresów leży na wierszarium.pl; z każdej półki czytamy jej index.html (autor i książki są w nim), zdjęcia biorą się z jej folderu foto */
 const ADRES_SIECI = 'https://www.wierszarium.pl/siec-polek.json';
 let SIEC = [], siecObietnica = null;
@@ -1597,7 +1599,7 @@ function deskaA(nazwa, tomy, wroc, klucz) { const D = document.createElement('di
 function polkiA() { const A = AUTORZY(), W = alfaPl([...new Set(A.map(a => a.woj))]), wA = w => A.filter(a => a.woj === w), mA = (w, m) => wA(w).filter(a => a.miasto === m);
   const dW = () => deskaA('Województwa', W.map(w => tomA(duzaW(w), odm(new Set(wA(w).map(a => a.miasto)).size, 'miejscowość', 'miejscowości', 'miejscowości'), kolA(w), false, w === aWoj, () => wybierzA(w, null, null))), null, 'woj');
   if (!aWoj) return [['woj', dW()], ['szuk', deskaSzukaj()]];
-  const M = alfaPl([...new Set(wA(aWoj).map(a => a.miasto))]), dM = () => deskaA(duzaW(aWoj), M.map(m => tomA(m, odm(mA(aWoj, m).length, 'autor', 'autorów', 'autorów'), kolA(m), false, m === aMiasto, () => wybierzA(aWoj, m, null))), () => wybierzA(null, null, null), 'm:' + aWoj);
+  const M = alfaPl([...new Set(wA(aWoj).map(a => a.miasto))]), dM = () => deskaA(duzaW(aWoj), M.map(m => tomA(m, odm(mA(aWoj, m).length, 'autor', 'autorzy', 'autorów'), kolA(m), false, m === aMiasto, () => wybierzA(aWoj, m, null))), () => wybierzA(null, null, null), 'm:' + aWoj);
   if (!aMiasto) return [['woj', dW()], ['m:' + aWoj, dM()]];
   const L = mA(aWoj, aMiasto).sort((a, b) => nazwaA(a).localeCompare(nazwaA(b), 'pl')), dA = () => deskaA(aMiasto, L.map((a, i) => tomA(nazwaA(a), odm(a.ksiazki.length, 'książka', 'książki', 'książek'), kolA(nazwaA(a)), a.foto, i === aAut, () => wybierzA(aWoj, aMiasto, i))), () => wybierzA(aWoj, null, null), 'a:' + aMiasto);
   const a = L[aAut]; if (aAut == null || !a) return [['m:' + aWoj, dM()], ['a:' + aMiasto, dA()]];

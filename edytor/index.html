@@ -199,6 +199,16 @@ body.czyt #prawaKol { display: none !important; }
   .deska.wchodzi { animation: dWejdz .45s ease-out both; } @keyframes dWejdz { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
   .deska.wychodzi { opacity: 0; transform: translateY(-60px); height: 0; margin-bottom: 0; overflow: hidden; }
   .tasma { display: flex; gap: 34px; overflow-x: auto; scroll-behavior: smooth; padding: 0 56px; height: 236px; align-items: flex-end; scrollbar-width: none; } .tasma::-webkit-scrollbar { display: none; }
+  .szukBlok { height: 236px; padding: 0 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; }   /* półka „Wyszukiwarka” (jak w dawnym Wierszarium) */
+  .szukPole { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(214,178,106,.35); border-radius: 14px; transition: border-color .25s; }
+  .szukPole:focus-within { border-color: rgba(214,178,106,.75); } .szukLupa { font-size: 16px; opacity: .6; flex: none; }
+  .szukStos { position: relative; flex: 1; height: 52px; }
+  .szukCien, .szukWej { position: absolute; inset: 0; width: 100%; height: 52px; padding: 0; margin: 0; border: 0; background: transparent; font: italic 19px/52px Georgia, 'Times New Roman', serif; white-space: pre; overflow: hidden; letter-spacing: normal; }
+  .szukCien { color: #e6d3a3; opacity: .38; pointer-events: none; } .szukWej { color: #f1e2bb; outline: none; } .szukWej::placeholder { color: #e6d3a3; opacity: .45; }
+  .szukLista { margin-top: 10px; min-height: 96px; text-align: center; font: 14px Georgia, serif; }
+  .szukRzad { padding: 3px 10px; color: #e6d3a3; cursor: pointer; border-radius: 6px; } .szukRzad:hover { background: rgba(214,178,106,.12); }
+  .szukNazwa { color: var(--zloto); } .szukTyp { opacity: .6; font-style: italic; }
+  body.tel .szukBlok { height: 208px; padding: 0 14px; } body.tel .szukLista { min-height: 80px; }
   .tasma > .tom:first-child { margin-left: auto; } .tasma > .tom:last-child { margin-right: auto; }
   .tasma .tom { animation: tWjazd .35s ease-out both; } @keyframes tWjazd { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   .strzP { position: absolute; top: 96px; z-index: 3; width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 14px; background: rgba(20,10,4,.6); } .strzP.l { left: 6px; } .strzP.p { right: 6px; } .strzP[hidden] { display: none; }
@@ -1586,7 +1596,7 @@ function deskaA(nazwa, tomy, wroc, klucz) { const D = document.createElement('di
   const tb = document.createElement('div'); tb.className = 'tabl' + (wroc ? ' wroc' : ''); tb.textContent = nazwa; if (wroc) tb.onclick = wroc; D.append(T, l, p, tb); return D; }
 function polkiA() { const A = AUTORZY(), W = alfaPl([...new Set(A.map(a => a.woj))]), wA = w => A.filter(a => a.woj === w), mA = (w, m) => wA(w).filter(a => a.miasto === m);
   const dW = () => deskaA('Województwa', W.map(w => tomA(duzaW(w), odm(new Set(wA(w).map(a => a.miasto)).size, 'miejscowość', 'miejscowości', 'miejscowości'), kolA(w), false, w === aWoj, () => wybierzA(w, null, null))), null, 'woj');
-  if (!aWoj) return [['woj', dW()]];
+  if (!aWoj) return [['woj', dW()], ['szuk', deskaSzukaj()]];
   const M = alfaPl([...new Set(wA(aWoj).map(a => a.miasto))]), dM = () => deskaA(duzaW(aWoj), M.map(m => tomA(m, odm(mA(aWoj, m).length, 'autor', 'autorów', 'autorów'), kolA(m), false, m === aMiasto, () => wybierzA(aWoj, m, null))), () => wybierzA(null, null, null), 'm:' + aWoj);
   if (!aMiasto) return [['woj', dW()], ['m:' + aWoj, dM()]];
   const L = mA(aWoj, aMiasto).sort((a, b) => nazwaA(a).localeCompare(nazwaA(b), 'pl')), dA = () => deskaA(aMiasto, L.map((a, i) => tomA(nazwaA(a), odm(a.ksiazki.length, 'książka', 'książki', 'książek'), kolA(nazwaA(a)), a.foto, i === aAut, () => wybierzA(aWoj, aMiasto, i))), () => wybierzA(aWoj, null, null), 'a:' + aMiasto);
@@ -1594,13 +1604,34 @@ function polkiA() { const A = AUTORZY(), W = alfaPl([...new Set(A.map(a => a.woj
   const pt = tomA(nazwaA(a), a.miasto + ', ' + a.woj, kolA(nazwaA(a)), a.foto, false); pt.classList.add('pisarz');
   const ks = a.ksiazki.map(B => { const d = document.createElement('div'); d.className = 'tom'; d.appendChild(okladkaEl(B)); d.onclick = () => otworz(B); return d; });
   return [['p:' + aMiasto + aAut, deskaA(aMiasto, [pt], () => wybierzA(aWoj, aMiasto, null), 'p:' + aMiasto + aAut)], ['k:' + aMiasto + aAut, deskaA('Książki', ks, null, 'k:' + aMiasto + aAut)]]; }
-function rysujAutorow(bezRuchu) { const P = $('regal'), nowe = polkiA(), klucze = nowe.map(x => x[0]), stare = [...P.children], nr = ++aRuch;
+function rysujAutorow(bezRuchu) { const fok = !!szukDeska && szukDeska.contains(document.activeElement), P = $('regal'), nowe = polkiA(), klucze = nowe.map(x => x[0]), stare = [...P.children], nr = ++aRuch;
   const odjazd = bezRuchu ? [] : stare.filter(d => !klucze.includes(d.dataset.k)); odjazd.forEach(d => d.classList.add('wychodzi'));
   setTimeout(() => { if (nr !== aRuch) return; P.innerHTML = ''; nowe.forEach(([k, d]) => { const st = stare.find(x => x.dataset.k === k);
       if (!st) { if (!bezRuchu) d.classList.add('wchodzi'); else d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
-      else { const t = d.querySelector('.tasma'), z = st.querySelector('.tasma'); t.style.scrollBehavior = 'auto'; setTimeout(() => { t.scrollLeft = z ? z.scrollLeft : 0; t.style.scrollBehavior = ''; t.dispatchEvent(new Event('scroll')); }, 0); d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
+      else if (d.querySelector('.tasma')) { const t = d.querySelector('.tasma'), z = st.querySelector('.tasma'); t.style.scrollBehavior = 'auto'; setTimeout(() => { t.scrollLeft = z ? z.scrollLeft : 0; t.style.scrollBehavior = ''; t.dispatchEvent(new Event('scroll')); }, 0); d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
       P.appendChild(d); });
-    requestAnimationFrame(() => P.querySelectorAll('.tasma').forEach(t => t.dispatchEvent(new Event('scroll')))); if (aAut != null) autorRuch(nr, bezRuchu); }, odjazd.length ? 330 : 0); }
+    requestAnimationFrame(() => P.querySelectorAll('.tasma').forEach(t => t.dispatchEvent(new Event('scroll')))); if (fok && szukDeska.isConnected) szukDeska.querySelector('input').focus(); if (aAut != null) autorRuch(nr, bezRuchu); }, odjazd.length ? 330 : 0); }
+/* WYSZUKIWARKA (przeniesiona z dawnego Wierszarium): od 3 liter, bez polskich znaków („lodz” znajdzie „Łódź”); blada podpowiedź w polu — Enter albo → ją przyjmuje, Esc czyści;
+   pod polem do 5 trafień (po początku dowolnego słowa) — kliknięcie w trafienie też przenosi */
+let szukDeska = null, szukCel = null;
+const bezOgonkow = t => String(t || '').toLowerCase().replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e').replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o').replace(/ś/g, 's').replace(/[żź]/g, 'z');
+function wpisySzukania() { const A = AUTORZY(), W = [], juz = new Set();
+  A.forEach(a => { const k = a.woj + '|' + a.miasto; if (!juz.has(k)) { juz.add(k); W.push({ nazwa: a.miasto, typ: 'miejscowość, ' + a.woj, woj: a.woj, miasto: a.miasto, aut: null }); } });
+  A.forEach(a => { const L = A.filter(x => x.woj === a.woj && x.miasto === a.miasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl')); W.push({ nazwa: nazwaA(a), typ: 'pisarz, ' + a.miasto, woj: a.woj, miasto: a.miasto, aut: L.indexOf(a) }); });
+  return W; }
+function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi', 'wchodzi'); return szukDeska; }
+  const D = document.createElement('div'); D.className = 'deska'; D.dataset.k = 'szuk'; const B = document.createElement('div'); B.className = 'szukBlok';
+  B.innerHTML = '<div class="szukPole"><span class="szukLupa">🔍</span><div class="szukStos"><div class="szukCien"></div><input type="text" class="szukWej" placeholder="Szukaj miejscowości lub pisarza…" autocomplete="off" spellcheck="false"></div></div><div class="szukLista"></div>';
+  const tb = document.createElement('div'); tb.className = 'tabl'; tb.textContent = 'Wyszukiwarka'; D.append(B, tb);
+  const inp = B.querySelector('input'), cien = B.querySelector('.szukCien'), lista = B.querySelector('.szukLista');
+  const czysc = () => { szukCel = null; cien.textContent = ''; lista.innerHTML = ''; };
+  const idz = c => { inp.value = ''; czysc(); inp.blur(); wybierzA(c.woj, c.miasto, c.aut); };
+  inp.oninput = () => { const v = inp.value; czysc(); if (v.trim().length < 3) return; const n = bezOgonkow(v.trim()), W = wpisySzukania();
+    const t = W.find(w => bezOgonkow(w.nazwa).startsWith(bezOgonkow(v))); if (t) { szukCel = t; cien.textContent = v + t.nazwa.slice(v.length); }
+    W.filter(w => bezOgonkow(w.nazwa).split(/\s+/).some(x => x.startsWith(n))).slice(0, 5).forEach(w => { const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+      r.className = 'szukRzad'; a.className = 'szukNazwa'; a.textContent = w.nazwa; b.className = 'szukTyp'; b.textContent = ' · ' + w.typ; r.append(a, b); r.onclick = () => idz(w); lista.appendChild(r); }); };
+  inp.onkeydown = e => { e.stopPropagation(); if ((e.key === 'Enter' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length)) && szukCel) { e.preventDefault(); idz(szukCel); } else if (e.key === 'Escape') { inp.value = ''; czysc(); } };
+  szukDeska = D; return D; }
 function wybierzA(w, m, a) { aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
 /* autor: okładka ze zdjęciem pojawia się i płynnie jedzie w bok nad pierwszą książkę; obok wyłania się opis */
 function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = D && D.querySelector('.pisarz'), dol = P.children[1], a = AUTORZY().filter(x => x.woj === aWoj && x.miasto === aMiasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl'))[aAut];

@@ -415,7 +415,7 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
     Object.values(B.piesni || {}).forEach(U => { [U.pod, U.nad].forEach(T => T && (T.ob || []).forEach(o => { o.src = wynies(o.src); })); ((U.P && U.P.drukSlowa) || []).forEach(R => { if (R && R.img) R.img = wynies(R.img); }); }); });
   const autor = { ...AUT, foto: AUT.foto ? wynies(AUT.foto) : '' }, dane = JSON.stringify({ nazwa, ksiazki, polki: rzedyDoZapisu(), autor }).replace(/</g, '\\u003c').replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), '');
   const html = (ZRODLO.slice(0, gdzie) + '<script>window.POLKA_CZYTANIE = ' + dane + ';<\/script>\n' + ZRODLO.slice(gdzie)).replace(/<title>[^<]*<\/title>/, '<title>' + esc(nazwa) + '</title>');
-  const zip = zrobZip([{ n: nazwa + '/index.html', d: new TextEncoder().encode(html) }].concat(foto.map(f => ({ n: nazwa + '/' + f.n, d: f.d })))), plik = nazwa + '.zip';
+  const zip = zrobZip([{ n: nazwa + '/index.html', d: new TextEncoder().encode(html) }, { n: nazwa + '/_headers', d: new TextEncoder().encode('/*\n  Access-Control-Allow-Origin: *\n') }].concat(foto.map(f => ({ n: nazwa + '/' + f.n, d: f.d })))), plik = nazwa + '.zip';
   if (window.showSaveFilePicker) { try { const h = await showSaveFilePicker({ suggestedName: plik, types: [{ description: 'Półka do czytania', accept: { 'application/zip': ['.zip'] } }] }); const w = await h.createWritable(); await w.write(zip); await w.close(); }
     catch (e) { if (e && e.name === 'AbortError') return; return napisNaChwile(b, 'Nie udało się zapisać'); } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(zip); a.download = plik; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -1551,7 +1551,21 @@ addEventListener('beforeunload', () => { zapiszTeraz(); });
 
 /* ===== WSZYSCY AUTORZY (półka do czytania): górna półka — wybór, dolna — to, co z niego wynika; na końcu autor ze zdjęciem i opisem, pod nim jego książki ===== */
 let trybA = 'moja', aWoj = null, aMiasto = null, aAut = null, aRuch = 0;
-const AUTORZY = () => autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }] : [];   // na razie tylko autor tej półki; inni dojdą z bazy
+const AUTORZY = () => (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }] : []).concat(SIEC);   // autor tej półki + pisarze z sieci
+/* SIEĆ PÓŁEK: lista adresów leży na wierszarium.pl; z każdej półki czytamy jej index.html (autor i książki są w nim), zdjęcia biorą się z jej folderu foto */
+const ADRES_SIECI = 'https://www.wierszarium.pl/siec-polek.json';
+let SIEC = [], siecObietnica = null;
+const adresPolki = u => String(u || '').trim().replace(/[?#].*$/, '').replace(/index\.html?$/i, '').replace(/\/?$/, '/');
+const bezWww = u => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
+function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; let i = -1;
+  while ((i = html.indexOf(z, i + 1)) >= 0) { const j = html.indexOf(';<\/script>', i); if (j < 0) break; try { return JSON.parse(html.slice(i + z.length, j).replace(/"foto\//g, '"' + baza + 'foto/')); } catch (e) {} } return null; }
+function wczytajSiec() { if (siecObietnica) return siecObietnica; const ja = bezWww(adresPolki(location.origin + location.pathname));
+  const pobierz = (u, jak) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); return fetch(u, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r[jak]() : null).catch(() => null).finally(() => clearTimeout(t)); };
+  siecObietnica = pobierz(ADRES_SIECI, 'json').then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
+    return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a || !autorJest(a)) return null;
+      return { ...a, ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id })) }; }))); })
+    .then(W => { SIEC = (W || []).filter(Boolean); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); });
+  return siecObietnica; }
 const duzaW = w => w ? w[0].toUpperCase() + w.slice(1) : w;
 const nazwaA = a => [a.imie, a.nazwisko].filter(Boolean).join(' ');
 const alfaPl = L => [...L].sort((a, b) => a.localeCompare(b, 'pl'));
@@ -1609,7 +1623,7 @@ $('pHtml').onclick = e => { e.currentTarget.blur(); zapiszHtmlPrzegl(e.currentTa
 $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTarget); }; $('pPlik').onchange = () => { const f = $('pPlik').files[0]; if (f) wczytajPolkeZ(f, $('pWczytaj')); };
 
 (async () => {
-  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
+  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } if (autorJest(AUT) || GLOWNA) wczytajSiec(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
   await otworzBaze(); KS = ((await bazaRob('readonly', st => st.getAll())) || []).map(norma); try { RZ = JSON.parse(pam.get('moje-ksiazki-rzedy') || '[]'); } catch (e) { RZ = []; }
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke(); })();

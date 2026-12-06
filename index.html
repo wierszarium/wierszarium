@@ -1584,7 +1584,7 @@ let trybA = 'moja', aWoj = null, aMiasto = null, aAut = null, aRuch = 0;
 let leafletObiet = null;
 const wczytajLeaflet = () => leafletObiet || (leafletObiet = new Promise((ok, nie) => { if (window.L && L.map) return ok(L);
   const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-  const sk = document.createElement('script'); sk.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sk.onload = () => ok(window.L); sk.onerror = () => { leafletObiet = null; nie(); }; document.head.appendChild(sk); }));
+  const sk = document.createElement('script'); sk.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sk.onload = () => { window.L.Control.Attribution.prototype.options.prefix = '<a href="https://leafletjs.com" target="_blank">Leaflet</a>'; ok(window.L); };   /* podpis mapy bez flagi */ sk.onerror = () => { leafletObiet = null; nie(); }; document.head.appendChild(sk); }));
 const kafle = L => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' });
 const AUTORZY = () => { const A = (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }] : []).concat(SIEC), pis = new Map();   // autor tej półki + pisarze z sieci
   /* ta sama miejscowość wpisana różnie („Siedliszcze”, „siedliszcze”, „Lodz” / „Łódź”) to jedna miejscowość — z pisownią pierwszej osoby */

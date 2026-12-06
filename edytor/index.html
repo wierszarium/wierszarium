@@ -180,9 +180,6 @@
   @keyframes telObr { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   #obroc .tf { transform-origin: 60px 60px; animation: telObr 2.2s ease-in-out infinite; }
   /* ===== INFO O AUTORZE (edytor): przycisk pod drukowaniem i formularz prawie na cały ekran ===== */
-  #muz { order: 2; display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 1px solid rgba(216,180,106,.3); border-radius: 12px; background: rgba(0,0,0,.25); } #muz .nagP { text-align: center; }
-  #muzRozw summary { cursor: pointer; font-size: 13px; color: #e6d3a3; padding: 2px 0; } #muzLista { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; max-height: 190px; overflow-y: auto; }
-  .muzR { display: flex; align-items: center; gap: 5px; } .muzR span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #f1e2bb; } .muzR button { flex: none; width: 26px; height: 26px; padding: 0; font-size: 12px; }
   #prawaKol { flex: none; align-self: flex-start; margin-top: 6px; width: 190px; display: flex; flex-direction: column; gap: 10px; } #prawaKol #prawy { margin-top: 0; }
 body.czyt #prawaKol { display: none !important; }
   .tylkoCz { display: none; } .polkaPasek button.wl { background: var(--zloto); color: #2a1a0e; border-color: transparent; } body.czyt #pDodaj { order: 3; }
@@ -248,7 +245,7 @@ body.czyt #prawaKol { display: none !important; }
 
 <div id="polka">
   <h1>Moje książki</h1>
-  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki; z imienia i nazwiska biorą się też nazwy zapisywanych plików">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pMuz" class="tylkoCz">Tło muzyczne</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
+  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki; z imienia i nazwiska biorą się też nazwy zapisywanych plików">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
   <div class="regal" id="regal"></div>
 </div>
 
@@ -291,7 +288,7 @@ body.czyt #prawaKol { display: none !important; }
     <div class="strzK"><button class="strz" id="wLewo" title="Poprzednia kartka (PageUp)">◀</button><button class="strz mala" id="wPocz" title="Na początek książki">◀◀</button></div>
     <div id="ksiazkaPole"><div id="ksiazka"><div class="pol lewa" id="pLewa"></div><div class="pol prawa" id="pPrawa"></div></div></div>
     <div class="strzK"><button class="strz" id="wPrawo" title="Następna kartka (PageDown)">▶</button><button class="strz mala" id="wKon" title="Na koniec książki">▶▶</button></div>
-    <div id="prawaKol"><div id="muz"><b class="nagP">Muzyka</b><button id="muzDodaj">Dodaj MIDI</button><input type="file" id="muzPlik" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden><details id="muzRozw"><summary id="muzIle">Utwory (0)</summary><div id="muzLista"></div></details></div><div id="prawy">
+    <div id="prawaKol"><div id="prawy">
       <b class="nagP" id="dNagl" title="Zwiń / rozwiń">Drukowanie</b>
       <i class="dS">Format</i><span class="pt" data-g="fmt" data-v="a4">A4</span><span class="pt" data-g="fmt" data-v="a5">A5</span>
       <i class="dS">Układ</i><span class="pt" data-g="ukl" data-v="pion">Pionowy</span><span class="pt" data-g="ukl" data-v="poziom">Poziomy</span>
@@ -397,7 +394,7 @@ function zmiana(jest) { brudna = jest; pam.set('moje-ksiazki-zmiany', jest ? '1'
 const nazwaPolki = () => ([AUT.imie, AUT.nazwisko].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() || 'Półka 1');
 const napisNaChwile = (b, tx) => { const stary = b.dataset.napis || b.textContent; b.dataset.napis = stary; b.textContent = tx; clearTimeout(b._c); b._c = setTimeout(() => { b.textContent = stary; }, 1600); };
 async function zapiszPolke(b) { if (K) { clearTimeout(zapCzas); await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(K)))); }
-  const nazwa = nazwaPolki(), plik = nazwa + '.json', dane = JSON.stringify({ format: 'polka-ksiazek', wersja: 1, nazwa, zapisano: new Date().toISOString(), ksiazki: doZapisu(), polki: rzedyDoZapisu(), autor: AUT, midi: MIDI });
+  const nazwa = nazwaPolki(), plik = nazwa + '.json', dane = JSON.stringify({ format: 'polka-ksiazek', wersja: 1, nazwa, zapisano: new Date().toISOString(), ksiazki: doZapisu(), polki: rzedyDoZapisu(), autor: AUT });
   if (window.showSaveFilePicker) { try { if (!uchwyt || uchwyt.name !== plik) uchwyt = await showSaveFilePicker({ suggestedName: plik, types: [{ description: 'Półka z książkami', accept: { 'application/json': ['.json'] } }] });
       const w = await uchwyt.createWritable(); await w.write(dane); await w.close(); const n = uchwyt.name.replace(/\.json$/i, '');  }
     catch (e) { if (e && e.name === 'AbortError') return; uchwyt = null; return napisNaChwile(b, 'Nie udało się zapisać'); } }
@@ -443,12 +440,9 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
     const n = 'foto/zdjecie-' + String(foto.length + 1).padStart(3, '0') + '.' + x.roz; foto.push({ n, d: x.d }); juz.set(src, n); return n; };
   ksiazki.forEach(B => { (B.strony || []).concat((B.okl && B.okl.s) || []).forEach(S => (S.ob || []).forEach(o => { o.src = wynies(o.src); }));
     Object.values(B.piesni || {}).forEach(U => { [U.pod, U.nad].forEach(T => T && (T.ob || []).forEach(o => { o.src = wynies(o.src); })); ((U.P && U.P.drukSlowa) || []).forEach(R => { if (R && R.img) R.img = wynies(R.img); }); }); });
-  const autor = { ...AUT, foto: AUT.foto ? wynies(AUT.foto) : '' }, dane = JSON.stringify({ nazwa, ksiazki, polki: rzedyDoZapisu(), autor, muzyka: MIDI.map(m => m.n) }).replace(/</g, '\\u003c').replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), '');
+  const autor = { ...AUT, foto: AUT.foto ? wynies(AUT.foto) : '' }, dane = JSON.stringify({ nazwa, ksiazki, polki: rzedyDoZapisu(), autor }).replace(/</g, '\\u003c').replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), '');
   const html = (ZRODLO.slice(0, gdzie) + '<script>window.POLKA_CZYTANIE = ' + dane + ';<\/script>\n' + ZRODLO.slice(gdzie)).replace(/<title>[^<]*<\/title>/, '<title>' + esc(nazwa) + '</title>');
-  /* muzyka: folder midi/ — utwory, lista.txt i bank fortepian.sf2 (edytor bierze go ze swojego folderu midi/, jeśli tam leży) */
-  const muzykaDoZipa = []; if (MIDI.length) { MIDI.forEach(m => muzykaDoZipa.push({ n: nazwa + '/midi/' + m.n, d: zB64(m.d) })); muzykaDoZipa.push({ n: nazwa + '/midi/lista.txt', d: new TextEncoder().encode(MIDI.map(m => m.n).join('\n') + '\n') });
-    try { const r = await fetch('midi/fortepian.sf2'); if (r.ok) muzykaDoZipa.push({ n: nazwa + '/midi/fortepian.sf2', d: new Uint8Array(await r.arrayBuffer()) }); } catch (e) {} }
-  const zip = zrobZip([{ n: nazwa + '/index.html', d: new TextEncoder().encode(html) }, { n: nazwa + '/_headers', d: new TextEncoder().encode('/*\n  Access-Control-Allow-Origin: *\n') }].concat(foto.map(f => ({ n: nazwa + '/' + f.n, d: f.d }))).concat(muzykaDoZipa)), plik = nazwa + '.zip';
+  const zip = zrobZip([{ n: nazwa + '/index.html', d: new TextEncoder().encode(html) }, { n: nazwa + '/_headers', d: new TextEncoder().encode('/*\n  Access-Control-Allow-Origin: *\n') }].concat(foto.map(f => ({ n: nazwa + '/' + f.n, d: f.d })))), plik = nazwa + '.zip';
   if (window.showSaveFilePicker) { try { const h = await showSaveFilePicker({ suggestedName: plik, types: [{ description: 'Półka do czytania', accept: { 'application/zip': ['.zip'] } }] }); const w = await h.createWritable(); await w.write(zip); await w.close(); }
     catch (e) { if (e && e.name === 'AbortError') return; return napisNaChwile(b, 'Nie udało się zapisać'); } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(zip); a.download = plik; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -457,14 +451,14 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
 async function zapiszHtmlPrzegl(b) { if (K) { clearTimeout(zapCzas); await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(K)))); }
   const nazwa = nazwaPolki(), esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;'), gdzie = ZRODLO.indexOf('<div id="polka">'), plik = nazwa + '.html';
   if (gdzie < 0) return napisNaChwile(b, 'Nie udało się zapisać');
-  const dane = JSON.stringify({ nazwa, ksiazki: doZapisu(), polki: rzedyDoZapisu(), autor: AUT, muzykaDane: MIDI }).replace(/</g, '\\u003c').replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), '');
+  const dane = JSON.stringify({ nazwa, ksiazki: doZapisu(), polki: rzedyDoZapisu(), autor: AUT }).replace(/</g, '\\u003c').replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), '');
   const html = (ZRODLO.slice(0, gdzie) + '<script>window.POLKA_CZYTANIE = ' + dane + ';<\/script>\n' + ZRODLO.slice(gdzie)).replace(/<title>[^<]*<\/title>/, '<title>' + esc(nazwa) + '</title>');
   if (window.showSaveFilePicker) { try { const h = await showSaveFilePicker({ suggestedName: plik, types: [{ description: 'Półka do przeglądania', accept: { 'text/html': ['.html'] } }] }); const w = await h.createWritable(); await w.write(html); await w.close(); }
     catch (e) { if (e && e.name === 'AbortError') return; return napisNaChwile(b, 'Nie udało się zapisać'); } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = plik; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   napisNaChwile(b, 'Zapisano'); }
 async function wczytajPolkeZ(f, b) { let o = null; try { o = JSON.parse(await f.text()); } catch (e) {} if (!o || o.format !== 'polka-ksiazek' || !Array.isArray(o.ksiazki)) { uchwyt = null; return napisNaChwile(b, 'To nie jest plik projektu'); }
-  clearTimeout(zapCzas); const ids = new Set(); KS = o.ksiazki.filter(B => B && typeof B === 'object').map(B => { if (!B.id || ids.has(B.id)) B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ids.add(B.id); return norma(B); }); RZ = rzedyZ(o.polki); AUT = autorZ(o.autor); zapAut(); if (Array.isArray(o.midi)) { muzStop(); muzOdsluch = -1; MIDI = o.midi.filter(m => m && m.n && m.d); zapMidi(); rysujMuz(); }   /* półki z tabliczkami; stary plik bez nich — wszystko na jednej półce */
+  clearTimeout(zapCzas); const ids = new Set(); KS = o.ksiazki.filter(B => B && typeof B === 'object').map(B => { if (!B.id || ids.has(B.id)) B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ids.add(B.id); return norma(B); }); RZ = rzedyZ(o.polki); AUT = autorZ(o.autor); zapAut();   /* półki z tabliczkami; stary plik bez nich — wszystko na jednej półce */
   await bazaRob('readwrite', st => { st.clear(); KS.forEach(B => st.put(JSON.parse(JSON.stringify(B)))); }); await demoNaPolke(); ulozRzedy(); zapKolej();
   const n = (o.nazwa || f.name.replace(/\.json$/i, '')).trim() || 'Półka 1'; K = null; $('widok').hidden = true; $('polka').hidden = false; brudneK.clear(); zapZmk(); zmiana(false); rysujPolke(); }
 async function wczytajPolke(b) { if (brudna && !b.classList.contains('pewny')) { b.classList.add('pewny'); b.dataset.napis = b.dataset.napis || b.textContent; b.textContent = 'Są niezapisane zmiany — wczytać?'; clearTimeout(b._c); b._c = setTimeout(() => { b.classList.remove('pewny'); b.textContent = b.dataset.napis; }, 4000); return; }
@@ -869,91 +863,6 @@ $('sOlowek').onclick = e => { e.currentTarget.blur(); olWlacz(); };
 addEventListener('pointerdown', e => { if (OL.on && !e.target.closest('#olWarstwa, #olPasek')) olGotowe(); }, true);   /* klik gdziekolwiek indziej (np. „Półka”, strzałki) kończy rysowanie i zapisuje je */
 $('olGumka').onclick = () => { OL.guma = !OL.guma; olPrzyciski(); }; $('olCofnij').onclick = () => { OL.kreski.pop(); olPrzyciski(); olRysuj(); }; $('olGotowe').onclick = olGotowe;
 addEventListener('keydown', e => { if (!OL.on) return; if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); olGotowe(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); $('olCofnij').click(); } else if (/^(Arrow|Page)/.test(e.key)) e.stopImmediatePropagation(); }, true);
-/* MUZYKA (tło muzyczne): własne pliki MIDI dodane w edytorze; w zipie leżą w folderze midi/ razem z listą (lista.txt) i bankiem midi/fortepian.sf2.
-   Półka gra je po kliknięciu „Tło muzyczne”: dźwięk z banku SF2 (gdy jest), a bez niego — z prostego fortepianu syntezowanego w kodzie. */
-let MIDI = []; try { MIDI = JSON.parse(pam.get('moje-ksiazki-midi') || '[]').filter(m => m && m.n && m.d); } catch (e) {}
-const zapMidi = () => pam.set('moje-ksiazki-midi', JSON.stringify(MIDI));
-const nazwaMidi = n => { const b = String(n || 'utwor').replace(/\.(midi?|kar)$/i, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'utwor';
-  let w = b + '.mid', k = 2; while (MIDI.some(m => m.n === w)) w = b + '-' + k++ + '.mid'; return w; };
-const doB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
-const zB64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
-function czytajMidi(buf) { const d = new DataView(buf), u = new Uint8Array(buf); let p = 0; const s4 = () => String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]);
-  if (s4() !== 'MThd') throw new Error('to nie MIDI'); const nt = d.getUint16(p + 10), div = d.getUint16(p + 12); p += 8 + d.getUint32(p + 4); if (div & 0x8000) throw new Error('SMPTE');
-  const ev = [];
-  for (let t = 0; t < nt && p + 8 <= u.length; t++) { const len = d.getUint32(p + 4), jest = s4() === 'MTrk'; p += 8; const kon = Math.min(u.length, p + len); if (!jest) { p = kon; continue; } let tick = 0, run = 0;
-    const vlq = () => { let v = 0, b; do { b = u[p++]; v = v * 128 + (b & 127); } while (b & 128 && p < kon); return v; };
-    while (p < kon) { tick += vlq(); let st = u[p]; if (st < 0x80) st = run; else { p++; if (st < 0xF0) run = st; }
-      if (st === 0xFF) { const ty = u[p++], l = vlq(); if (ty === 0x51) ev.push({ tick, tempo: (u[p] << 16) | (u[p + 1] << 8) | u[p + 2], k: 0 }); p += l; }
-      else if (st === 0xF0 || st === 0xF7) p += vlq();
-      else { const ty = st & 0xF0, ch = st & 15, a = u[p++], b = (ty === 0xC0 || ty === 0xD0) ? 0 : u[p++]; if (ch === 9) continue;
-        if (ty === 0x90 && b > 0) ev.push({ tick, on: 1, n: a, v: b, k: 2 }); else if (ty === 0x80 || ty === 0x90) ev.push({ tick, on: 0, n: a, k: 1 }); else if (ty === 0xB0 && a === 64) ev.push({ tick, ped: b >= 64, k: 1 }); } }
-    p = kon; }
-  ev.sort((x, y) => x.tick - y.tick || x.k - y.k); let us = 500000, lt = 0, sek = 0; const out = [];
-  ev.forEach(e => { sek += (e.tick - lt) * us / div / 1e6; lt = e.tick; if (e.tempo) us = e.tempo; else { e.t = sek; out.push(e); } }); return out; }
-function czytajSf2(buf) { const d = new DataView(buf), u = new Uint8Array(buf), id = p => String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]), ch = {};
-  if (id(0) !== 'RIFF' || id(8) !== 'sfbk') throw new Error('to nie SF2');
-  const lista = (p, kon) => { while (p + 8 <= kon) { const n = id(p), l = d.getUint32(p + 4, true); if (n === 'LIST') lista(p + 12, Math.min(kon, p + 8 + l)); else ch[n] = { o: p + 8, l }; p += 8 + l + (l & 1); } }; lista(12, u.length);
-  const rek = (n, r, f) => { const c = ch[n], a = []; if (c) for (let i = 0; i + r <= c.l; i += r) a.push(f(c.o + i)); return a; };
-  const gen = p => ({ g: d.getUint16(p, true), a: d.getInt16(p + 2, true), lo: u[p + 2], hi: u[p + 3] });
-  const phdr = rek('phdr', 38, p => ({ pr: d.getUint16(p + 20, true), bank: d.getUint16(p + 22, true), bag: d.getUint16(p + 24, true) })), pbag = rek('pbag', 4, p => d.getUint16(p, true)), pgen = rek('pgen', 4, gen);
-  const inst = rek('inst', 22, p => d.getUint16(p + 20, true)), ibag = rek('ibag', 4, p => d.getUint16(p, true)), igen = rek('igen', 4, gen);
-  const shdr = rek('shdr', 46, p => ({ s: d.getUint32(p + 20, true), e: d.getUint32(p + 24, true), ls: d.getUint32(p + 28, true), le: d.getUint32(p + 32, true), rate: d.getUint32(p + 36, true), root: u[p + 40], korr: d.getInt8(p + 41) }));
-  const sm = ch.smpl; if (!sm || !phdr.length) throw new Error('pusty SF2');
-  const strefy = (bag, gens, od, do_) => { const z = []; for (let b = od; b < do_; b++) { const g = {}; for (let k = bag[b]; k < (bag[b + 1] || gens.length); k++) g[gens[k].g] = gens[k]; z.push(g); } return z; };
-  const ph = phdr.slice(0, -1).sort((a, b) => a.bank - b.bank || a.pr - b.pr)[0], phi = phdr.indexOf(ph), pz = strefy(pbag, pgen, ph.bag, phdr[phi + 1].bag), wynik = [];
-  const zakres = (g, n, lo = 0, hi = 127) => g[n] ? [Math.max(lo, g[n].lo), Math.min(hi, g[n].hi)] : [lo, hi], tc = (g, n, dom) => g[n] ? Math.pow(2, g[n].a / 1200) : dom;
-  pz.forEach(P => { if (!P[41]) return; const ii = P[41].a, [klo, khi] = zakres(P, 43), iz = strefy(ibag, igen, inst[ii], inst[ii + 1]); let glob = {};
-    iz.forEach((Z0, nr) => { if (!Z0[53]) { if (nr === 0) glob = Z0; return; } const Z = { ...glob, ...Z0 }, S = shdr[Z[53].a]; if (!S) return; const [lo, hi] = zakres(Z, 43, klo, khi), [vlo, vhi] = zakres(Z, 44); if (lo > hi) return;
-      const off = n => (Z[n] ? Z[n].a : 0), s = S.s + off(0) + off(4) * 32768, e = S.e + off(1) + off(12) * 32768, ls = S.ls + off(2) + off(45) * 32768, le = S.le + off(3) + off(50) * 32768;
-      wynik.push({ lo, hi, vlo, vhi, sid: Z[53].a, s, e, ls, le, rate: S.rate, root: Z[58] && Z[58].a >= 0 ? Z[58].a : S.root, strój: (Z[51] ? Z[51].a : 0) * 100 + (Z[52] ? Z[52].a : 0) + S.korr + (P[51] ? P[51].a * 100 : 0) + (P[52] ? P[52].a : 0),
-        petla: Z[54] && (Z[54].a & 1), att: Math.max(0, (Z[48] ? Z[48].a : 0) + (P[48] ? P[48].a : 0)) / 10, zan: tc(Z, 36, 0), pod: Z[37] ? Math.min(1, Math.pow(10, -Z[37].a / 200)) : 1, pusc: Math.max(.12, Math.min(4, tc(Z, 38, .3))) }); }); });
-  const pcm = new Int16Array(buf.slice(sm.o, sm.o + (sm.l & ~1))); return { strefy: wynik, pcm, bufory: new Map() }; }
-const MUZ = { ctx: null, glosnik: null, sf: undefined, sfObiet: null, lista: [], nr: 0, zd: [], i: 0, t0: 0, tik: 0, glosy: new Map(), pedal: false, trzymane: [], zrodla: new Set(), po: null };
-function muzCtx() { if (!MUZ.ctx) { MUZ.ctx = new (window.AudioContext || window.webkitAudioContext)(); MUZ.glosnik = MUZ.ctx.createGain(); MUZ.glosnik.gain.value = .55; MUZ.glosnik.connect(MUZ.ctx.destination); } if (MUZ.ctx.state === 'suspended') MUZ.ctx.resume(); return MUZ.ctx; }
-const wczytajSf = () => MUZ.sfObiet || (MUZ.sfObiet = fetch('midi/fortepian.sf2').then(r => r.ok ? r.arrayBuffer() : null).then(b => { try { MUZ.sf = b ? czytajSf2(b) : null; } catch (e) { MUZ.sf = null; } }).catch(() => { MUZ.sf = null; }));
-function buforSf(z) { const B = MUZ.sf.bufory, k = z.sid + ':' + z.s + ':' + z.e; if (B.has(k)) return B.get(k); const n = Math.max(1, z.e - z.s), a = MUZ.ctx.createBuffer(1, n, z.rate), c = a.getChannelData(0), P = MUZ.sf.pcm;
-  for (let i = 0; i < n; i++) c[i] = (P[z.s + i] || 0) / 32768; B.set(k, a); return a; }
-function nutaStart(n, v, t) { const ctx = MUZ.ctx, g = ctx.createGain(), z = MUZ.sf && (MUZ.sf.strefy.find(q => n >= q.lo && n <= q.hi && v >= q.vlo && v <= q.vhi) || MUZ.sf.strefy.find(q => n >= q.lo && n <= q.hi));
-  let src, pusc = .35; const sila = Math.pow(v / 127, 1.6);
-  if (z) { src = ctx.createBufferSource(); src.buffer = buforSf(z); src.playbackRate.value = Math.pow(2, (n - z.root) / 12 + z.strój / 1200);
-    if (z.petla && z.le > z.ls) { src.loop = true; src.loopStart = (z.ls - z.s) / z.rate; src.loopEnd = (z.le - z.s) / z.rate; }
-    const a = sila * Math.pow(10, -z.att / 20); g.gain.setValueAtTime(a, t); if (z.zan > .01 && z.pod < 1) g.gain.setTargetAtTime(a * z.pod, t + .005, z.zan / 4); pusc = z.pusc; src.connect(g); }
-  else { const f = 440 * Math.pow(2, (n - 69) / 12), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), fl = ctx.createBiquadFilter();   /* fortepian bez banku: dwa tony i szybko gasnąca barwa */
-    o1.type = 'triangle'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.001; g2.gain.value = .25; fl.type = 'lowpass'; fl.frequency.setValueAtTime(Math.min(12000, f * 8), t); fl.frequency.setTargetAtTime(f * 2.5, t, .25);
-    o1.connect(fl); o2.connect(g2).connect(fl); fl.connect(g); const a = sila * .32; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.setTargetAtTime(0, t + .004, Math.max(.35, 2.2 - (n - 40) * .03));
-    o1.start(t); o2.start(t); src = { stop: x => { o1.stop(x); o2.stop(x); }, onended: null }; o1.onended = () => MUZ.zrodla.delete(gl); }
-  g.connect(MUZ.glosnik); if (src.start) { src.start(t); src.onended = () => MUZ.zrodla.delete(gl); } const gl = { src, g, pusc }; MUZ.zrodla.add(gl); return gl; }
-function nutaKoniec(gl, t) { if (!gl || gl.kon) return; gl.kon = true; gl.g.gain.setTargetAtTime(0, t, gl.pusc / 4); try { gl.src.stop(t + gl.pusc * 1.6 + .05); } catch (e) {} }
-function muzTik() { const ctx = MUZ.ctx, do_ = ctx.currentTime + 1.2 - MUZ.t0;
-  while (MUZ.i < MUZ.zd.length && MUZ.zd[MUZ.i].t <= do_) { const e = MUZ.zd[MUZ.i++], t = MUZ.t0 + e.t;
-    if (e.ped !== undefined) { MUZ.pedal = e.ped; if (!e.ped) { MUZ.trzymane.forEach(gl => nutaKoniec(gl, t)); MUZ.trzymane = []; } }
-    else if (e.on) { const st = MUZ.glosy.get(e.n); if (st) nutaKoniec(st, t); MUZ.glosy.set(e.n, nutaStart(e.n, e.v, t)); }
-    else { const gl = MUZ.glosy.get(e.n); MUZ.glosy.delete(e.n); if (gl) { if (MUZ.pedal) MUZ.trzymane.push(gl); else nutaKoniec(gl, t); } } }
-  if (MUZ.i >= MUZ.zd.length && ctx.currentTime > MUZ.t0 + (MUZ.zd.length ? MUZ.zd[MUZ.zd.length - 1].t : 0) + 2.5) { const p = MUZ.po; muzStop(true); if (p) p(); } }
-function muzStop(cicho) { clearInterval(MUZ.tik); MUZ.tik = 0; MUZ.zd = []; MUZ.glosy.clear(); MUZ.trzymane = []; MUZ.pedal = false;
-  if (MUZ.ctx) { const t = MUZ.ctx.currentTime; MUZ.zrodla.forEach(gl => { gl.g.gain.cancelScheduledValues(t); gl.g.gain.setTargetAtTime(0, t, .04); try { gl.src.stop(t + .25); } catch (e) {} }); } MUZ.zrodla.clear(); if (!cicho) MUZ.po = null; }
-async function muzGraj(dane, po) { muzStop(); muzCtx(); await wczytajSf(); let ev; try { ev = czytajMidi(dane); } catch (e) { if (po) setTimeout(po, 300); return false; }
-  MUZ.zd = ev; MUZ.i = 0; MUZ.po = po || null; MUZ.t0 = MUZ.ctx.currentTime + .15; MUZ.tik = setInterval(muzTik, 120); muzTik(); return true; }
-/* edytor: blok „Muzyka” w prawej kolumnie — Dodaj MIDI, rozwijana lista z odsłuchem (▶) i usuwaniem (✕) */
-let muzOdsluch = -1;
-function rysujMuz() { const L = $('muzLista'); if (!L) return; L.innerHTML = ''; $('muzIle').textContent = 'Utwory (' + MIDI.length + ')';
-  MIDI.forEach((m, i) => { const r = document.createElement('div'), p = document.createElement('button'), n = document.createElement('span'), x = document.createElement('button'); r.className = 'muzR';
-    p.textContent = muzOdsluch === i ? '■' : '▶'; p.title = 'Posłuchaj'; n.textContent = m.n.replace(/\.mid$/, ''); n.title = m.n; x.textContent = '✕'; x.title = 'Usuń';
-    p.onclick = async () => { if (muzOdsluch === i) { muzStop(); muzOdsluch = -1; return rysujMuz(); } muzOdsluch = i; rysujMuz(); const ok = await muzGraj(zB64(m.d).buffer, () => { muzOdsluch = -1; rysujMuz(); }); if (!ok) { muzOdsluch = -1; rysujMuz(); } };
-    x.onclick = () => { if (muzOdsluch === i) { muzStop(); muzOdsluch = -1; } else if (muzOdsluch > i) muzOdsluch--; MIDI.splice(i, 1); zapMidi(); zmiana(true); rysujMuz(); };
-    r.append(p, n, x); L.appendChild(r); }); }
-if ($('muzDodaj')) { $('muzDodaj').onclick = e => { e.currentTarget.blur(); $('muzPlik').value = ''; $('muzPlik').click(); };
-  $('muzPlik').onchange = async () => { const F = [...$('muzPlik').files]; for (const f of F) { const b = await f.arrayBuffer(); try { czytajMidi(b); } catch (e) { continue; } MIDI.push({ n: nazwaMidi(f.name), d: doB64(new Uint8Array(b)) }); }
-    zapMidi(); zmiana(true); rysujMuz(); $('muzRozw').open = true; }; rysujMuz(); }
-/* półka do czytania: przycisk „Tło muzyczne” — gra utwory po kolei, w kółko; drugie kliknięcie wycisza */
-async function listaMuzyki() { let L = (CZ && Array.isArray(CZ.muzyka)) ? CZ.muzyka.slice() : [];
-  try { const r = await fetch('midi/lista.txt', { cache: 'no-cache' }); if (r.ok) { const t = (await r.text()).split(/\r?\n/).map(x => x.split('|')[0].trim()).filter(x => /\.midi?$/i.test(x)); if (t.length) L = t; } } catch (e) {} return L; }
-async function daneUtworu(n) { const w = CZ && (CZ.muzykaDane || []).find(m => m.n === n); if (w) return zB64(w.d).buffer; const r = await fetch('midi/' + encodeURIComponent(n)); if (!r.ok) throw new Error(); return r.arrayBuffer(); }
-async function tloNastepny() { if (!MUZ.lista.length) return; const n = MUZ.lista[MUZ.nr % MUZ.lista.length]; MUZ.nr++; let b; try { b = await daneUtworu(n); } catch (e) { return setTimeout(() => $('pMuz').classList.contains('wl') && tloNastepny(), 400); }
-  if ($('pMuz').classList.contains('wl')) muzGraj(b, tloNastepny); }
-if (CZ) { $('pMuz').onclick = async e => { const B = e.currentTarget; B.blur(); if (B.classList.contains('wl')) { B.classList.remove('wl'); muzStop(); return; }
-    muzCtx(); B.classList.add('wl'); if (!MUZ.lista.length) MUZ.lista = await listaMuzyki(); if (!MUZ.lista.length) { B.classList.remove('wl'); return; } tloNastepny(); };
-  if ((CZ.muzyka || []).length || (CZ.muzykaDane || []).length) $('pMuz').classList.add('jest'); else listaMuzyki().then(L => { if (L.length) { MUZ.lista = L; $('pMuz').classList.add('jest'); } }); }
 /* OPŁYWANIE: zdjęcie z włączonym znacznikiem odsuwa tekst. W polu tekstu, na samym początku, leżą niewidoczne klocki (float) ułożone w słupek przy lewym albo prawym brzegu —
    pusty odstęp do wysokości zdjęcia, potem klocek szeroki od brzegu do zdjęcia. Zdjęcie bliżej lewej strony — tekst po prawej, i odwrotnie. */
 function oplHtml(i) { const S = K.strony[i]; if (!S || S.typ !== 'tekst' || !S.ob.some(o => o.opl)) return ''; const M = mOf(i), ml = (MB + M.l) / Q, mp = (MB + M.p) / Q, top = GT(), cw = PW - ml - mp, H = PH - top - MB / Q - 16, g = 8, kl = [];

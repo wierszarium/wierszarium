@@ -1836,6 +1836,8 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 .pwE{position:fixed;z-index:9002;background:#f3ead6;color:#2a1a0e;border:2px solid #d8b46a;border-radius:12px;padding:10px 14px;font:16px/1.4 Georgia,serif;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:240px;opacity:0;animation:pwPok .5s ease forwards}
 .pwE b{display:block;font-size:18px}
 #pwZ{position:fixed;inset:0;z-index:9003;cursor:pointer}
+#pwX{position:fixed;left:14px;bottom:14px;z-index:9005;padding:6px 12px;font:13px Georgia,serif;color:#f1d48a;background:rgba(36,20,10,.92);border:1px solid #d6b26a;border-radius:8px;cursor:pointer;opacity:.85}
+#pwX:hover{opacity:1}
 </style>
 <script>
 (function(){
@@ -1897,6 +1899,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     <text x="100" y="244" text-anchor="middle" fill="#2e6b34">Pozdrawiam!</text></svg>`;
   const poznajmy = ((window.POLKA_CZYTANIE.ksiazki || []).find(B => B.id === 'demo-poznajmy') || {}).kolor;   /* kolor okładki jak na półce */
   const czekaj = ms => new Promise(r => setTimeout(r, ms));
+  let stop = false, stopPokaz = null;   /* „Zamknij animację”: kończy wszystko od razu */
   let skip = false, pomin = null;   /* klik w książkę: reszta tej książki przelatuje od razu */
   const czekajK = ms => skip ? Promise.resolve() : new Promise(r => { const koniec = () => { clearTimeout(t); pomin = null; r(); }, t = setTimeout(koniec, ms); pomin = koniec; });
   /* tekst jest od razu ułożony na kartce (litery niewidoczne), potem pojawia się litera po literze — nic nie skacze */
@@ -1908,6 +1911,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     await czekajK(500); ol.style.opacity = 0;
   };
   async function ksiazka(prawa, lewa, scena, klasa, okl){
+    if (stop) return;
     skip = false;
     const T = document.createElement('div'); T.id = 'pwT';
     T.innerHTML = `<div class="pwK"><div class="pwS p">${okl && okl.spod || ''}</div>
@@ -1928,6 +1932,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     }
     await czekajK(900);
     if (!skip) { K.classList.add('otw'); await czekajK(1500); await scena(K); }   /* okładka się otwiera, kartka się zapisuje */
+    if (stop) { T.remove(); return; }
     if (zr && zr.isConnected) {   /* książka wraca płynnie do swojej ikonki na półce */
       const r = (zr.querySelector('.okladka') || zr).getBoundingClientRect(), k = K.getBoundingClientRect(), tr = getComputedStyle(K).transform, M = new DOMMatrix(tr === 'none' ? '' : tr);
       await K.animate([{ transform: tr, opacity: 1 }, { transform: `translate(${M.m41 + r.left + r.width / 2 - k.left - k.width / 2}px,${M.m42 + r.top + r.height / 2 - k.top - k.height / 2}px) scale(${r.height / k.height})`, opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' }).finished;
@@ -1938,12 +1943,14 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
   }
   const C = document.createElement('div'); C.id = 'pwC';   /* jedno przyciemnienie na całą animację — między książką a ramkami nic nie mruga */
   async function start(){
-    document.body.appendChild(C); C.offsetWidth; C.classList.add('wid');
+    stop = false; document.body.appendChild(C); C.offsetWidth; C.classList.add('wid');
+    const X = document.createElement('button'); X.id = 'pwX'; X.textContent = '✕ Zamknij animację'; document.body.appendChild(X);
+    X.onclick = () => { stop = skip = true; if (pomin) pomin(); if (stopPokaz) stopPokaz(); };
     await ksiazka(`<p>${tekstPowitania}</p>`, '', async K => { await pisz(K.querySelector('.pwP p'), 45); await czekajK(2000); });
     await pokaz(KROKI0);
     await ksiazka(ksiegaP, ksiegaL, async K => { await pisz(K.querySelector('.pwO .b p'), 22); K.querySelector('.pwBaz').classList.add('gra'); await czekajK(7000); }, 'kg', { t: 'Poznajmy się', k: poznajmy, z: KROKI0[0].cel });
     await pokaz(KROKI1);
-    await czekaj(400);
+    if (!stop) await czekaj(400);
     await pokaz(KROKI2);
     await ksiazka(rysOlowek, `<p class="du">${tekstEdytora}</p>`, async K => {
       await pisz(K.querySelector('.pwO .b p'), 45); await olowek(K.querySelector('.pwOl')); await czekajK(1200);
@@ -1957,13 +1964,14 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     }, 'dl', { t: 'Pisz książkę', k: '#4a2a17', z: KROKI2[0].cel, tyl: `<p class="tyt">${tekstFunkcjiTyt}</p>${rysDruk}<p>${tekstFunkcjiL}</p>`,
       k2: { a: `${rysZip}<p>${tekstFunkcjiP}</p><p class="yt">${tekstFunkcjiYT}</p>`, b: `${rysFilm}<p class="du">${tekstFilmiki}</p><p class="adr">${adresYT}</p>` },
       spod: `${rysList}<p class="adr">${adresMail}</p>` });
-    C.classList.remove('wid'); await czekaj(800); C.remove();
+    X.remove(); C.classList.remove('wid'); await czekaj(stop ? 350 : 800); C.remove();
   }
   const strzalka = kier => {   /* grot wskazuje: 'l' w lewo, 'g' w górę */
     const obr = kier === 'l' ? 0 : kier === 'g' ? 90 : -90;
     return `<svg width="90" height="44" viewBox="0 0 90 44" style="transform:rotate(${obr}deg)"><path d="M88 22H20" stroke="#d8b46a" stroke-width="7" stroke-linecap="round"/><path d="M30 4L4 22l26 18" fill="none" stroke="#d8b46a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   };
   function pokaz(KROKI){ return new Promise(koniec => {
+    if (stop) { koniec(); return; }
     const R = document.createElement('div'); R.id = 'pwR';
     const A = document.createElement('div'); A.id = 'pwA';
     const D = document.createElement('div'); D.id = 'pwD';
@@ -2034,10 +2042,12 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
       if (pierwszy) { pierwszy = false; R.offsetWidth; R.style.transition = A.style.transition = D.style.transition = ''; }
       C.style.display = 'none';   /* odtąd przyciemnia sama ramka */
     };
-    let pol; const dalej = () => {
+    let pol; const sprzataj = () => { stopPokaz = null; C.style.display = ''; cancelAnimationFrame(petla); [R, A, D, Z, S3, ...E3].forEach(e => e && e.remove()); S3 = null; E3 = []; removeEventListener('resize', pol); removeEventListener('scroll', pol, true); koniec(); };
+    stopPokaz = () => { clearTimeout(zeg); if (KROKI[n] && KROKI[n].po) KROKI[n].po(); n = KROKI.length; sprzataj(); };
+    const dalej = () => {
       clearTimeout(zeg); if (KROKI[n].po) KROKI[n].po(); n++;
       if (n < KROKI.length && KROKI[n].przed) KROKI[n].przed();
-      if (n >= KROKI.length) { C.style.display = ''; cancelAnimationFrame(petla); [R, A, D, Z, S3, ...E3].forEach(e => e && e.remove()); S3 = null; E3 = []; removeEventListener('resize', pol); removeEventListener('scroll', pol, true); koniec(); return; }
+      if (n >= KROKI.length) { sprzataj(); return; }
       ustaw(true); zeg = setTimeout(dalej, KROKI[n].czas || (KROKI[n].rozgalezienie ? 9000 : 7000));
     };
     pol = () => ustaw(false); Z.onclick = dalej; addEventListener('resize', pol); addEventListener('scroll', pol, true);

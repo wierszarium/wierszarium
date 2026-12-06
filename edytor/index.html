@@ -192,7 +192,11 @@ body.czyt #prawaKol { display: none !important; }
   .afPola { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; gap: 14px 16px; }
   .afPola label { display: flex; flex-direction: column; gap: 5px; font: 600 12px 'Outfit', 'Segoe UI', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #6b4a22; }
   .afPola input, .afPola select, .afPola textarea { font: 15px Georgia, 'Times New Roman', serif; color: #2a1a0e; background: #fffaf0; border: 1px solid #c4a468; border-radius: 8px; padding: 8px 10px; outline: none; user-select: text; } .afPola input:focus, .afPola select:focus, .afPola textarea:focus { border-color: #a98540; box-shadow: 0 0 0 2px rgba(216,180,106,.45); }
-  .afPola .afO { grid-column: 1 / 3; min-height: 0; } .afPola textarea { flex: 1; resize: none; line-height: 1.55; }
+  .afPola .afO { grid-column: 1 / 2; min-height: 0; }
+  .afM { display: flex; flex-direction: column; gap: 5px; min-height: 0; } .afMOp { font: italic 13px/1.35 Georgia, serif; color: #6b4a22; } .afM > span { font: 600 12px 'Outfit', 'Segoe UI', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #6b4a22; }
+  #afMapa { position: relative; flex: 1; min-height: 160px; border: 1px solid #c4a468; border-radius: 8px; overflow: hidden; background: #efe3c6; cursor: crosshair; }
+  #afMUsun { position: absolute; top: 6px; right: 6px; z-index: 500; width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 17px; line-height: 1; }
+  .mapaBrak { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a7446; font: italic 14px Georgia, serif; text-align: center; padding: 10px; } .afPola textarea { flex: 1; resize: none; line-height: 1.55; }
   .afDol { grid-column: 1 / 3; display: flex; justify-content: flex-end; gap: 10px; } .afDol button { padding: 9px 22px; font-size: 14px; }
   /* ===== WSZYSCY AUTORZY (półka do czytania): województwa → miejscowości → autorzy → autor i jego książki ===== */
   .deska { position: relative; height: 258px; margin-bottom: 18px; background: linear-gradient(180deg, transparent 0 236px, #1c0f07 236px 240px, #5a3520 240px 254px, #2e190d 254px 258px); transition: opacity .35s, transform .35s, height .35s, margin .35s; }
@@ -200,7 +204,8 @@ body.czyt #prawaKol { display: none !important; }
   .deska.wychodzi { opacity: 0; transform: translateY(-60px); height: 0; margin-bottom: 0; overflow: hidden; }
   .tasma { display: flex; gap: 34px; overflow-x: auto; scroll-behavior: smooth; padding: 0 56px; height: 236px; align-items: flex-end; scrollbar-width: none; } .tasma::-webkit-scrollbar { display: none; }
   .szukBlok { height: 236px; padding: 0 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; }   /* półka „Wyszukiwarka” (jak w dawnym Wierszarium) */
-  .szukPole { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(214,178,106,.35); border-radius: 14px; transition: border-color .25s; }
+  .szukGora { width: 100%; max-width: 660px; display: flex; gap: 12px; align-items: center; } .szukMapa { flex: none; white-space: nowrap; }
+  .szukPole { flex: 1; min-width: 0; width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(214,178,106,.35); border-radius: 14px; transition: border-color .25s; }
   .szukPole:focus-within { border-color: rgba(214,178,106,.75); } .szukLupa { font-size: 16px; opacity: .6; flex: none; }
   .szukStos { position: relative; flex: 1; height: 52px; }
   .szukCien, .szukWej { position: absolute; inset: 0; width: 100%; height: 52px; padding: 0; margin: 0; border: 0; background: transparent; font: italic 19px/52px Georgia, 'Times New Roman', serif; white-space: pre; overflow: hidden; letter-spacing: normal; }
@@ -208,7 +213,10 @@ body.czyt #prawaKol { display: none !important; }
   .szukLista { margin-top: 10px; min-height: 96px; text-align: center; font: 14px Georgia, serif; }
   .szukRzad { padding: 3px 10px; color: #e6d3a3; cursor: pointer; border-radius: 6px; } .szukRzad:hover { background: rgba(214,178,106,.12); }
   .szukNazwa { color: var(--zloto); } .szukTyp { opacity: .6; font-style: italic; }
-  body.tel .szukBlok { height: 208px; padding: 0 14px; } body.tel .szukLista { min-height: 80px; }
+  body.tel .szukBlok { height: 208px; padding: 0 14px; } body.tel .szukGora { flex-direction: column; gap: 8px; } body.tel .szukPole { width: 100%; } body.tel .szukStos, body.tel .szukCien, body.tel .szukWej { height: 44px; line-height: 44px; }
+  #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
+  .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
+  #mapaM { position: relative; flex: 1; background: #2a1a0e; } .mapaLista button { display: block; width: 100%; margin: 4px 0; padding: 5px 10px; font: 14px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 6px; cursor: pointer; } .mapaLista button:hover { background: #f3e3c3; } body.tel .szukLista { min-height: 80px; }
   .tasma > .tom:first-child { margin-left: auto; } .tasma > .tom:last-child { margin-right: auto; }
   .tasma .tom { animation: tWjazd .35s ease-out both; } @keyframes tWjazd { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   .strzP { position: absolute; top: 96px; z-index: 3; width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 14px; background: rgba(20,10,4,.6); } .strzP.l { left: 6px; } .strzP.p { right: 6px; } .strzP[hidden] { display: none; }
@@ -317,6 +325,7 @@ body.czyt #prawaKol { display: none !important; }
     <label>Imię lub pseudonim<input id="afImie" maxlength="60"></label>
     <label>Nazwisko<input id="afNazw" maxlength="60"></label>
     <label class="afO">O tobie<textarea id="afOpis" maxlength="6000"></textarea></label>
+    <div class="afM"><span>Miejsce natchnienia</span><i class="afMOp">Pokaż miejsce powstania wierszy — miejsce natchnienia — lub po prostu swoją miejscowość</i><div id="afMapa"><button id="afMUsun" title="Usuń kropkę" hidden>×</button></div></div>
     <div class="afDol"><button id="afZamknij">Zamknij</button><button id="afZapisz" class="wl">Zapisz</button></div>
   </div></div></div>
 <div id="telNapis">Edytor działa na komputerze</div>
@@ -520,7 +529,8 @@ const zapKolej = () => { if (CZ) return; pam.set('moje-ksiazki-kolej', JSON.stri
 let RZ = [];
 /* AUTOR: dane z formularza „Info o tobie na stronę” — idą do projektu (.json), do zipa i do html do przeglądania */
 const WOJ = ['dolnośląskie', 'kujawsko-pomorskie', 'lubelskie', 'lubuskie', 'łódzkie', 'małopolskie', 'mazowieckie', 'opolskie', 'podkarpackie', 'podlaskie', 'pomorskie', 'śląskie', 'świętokrzyskie', 'warmińsko-mazurskie', 'wielkopolskie', 'zachodniopomorskie'];
-const autorZ = a => { a = a && typeof a === 'object' ? a : {}; const t = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); return { woj: WOJ.includes(a.woj) ? a.woj : '', miasto: t(a.miasto, 60), imie: t(a.imie, 60), nazwisko: t(a.nazwisko, 60), opis: String(a.opis || '').slice(0, 6000), foto: typeof a.foto === 'string' ? a.foto : '' }; };
+const miejsceZ = m => { if (!m || typeof m !== 'object') return null; const la = +m.lat, ln = +m.lng; return (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) ? { lat: Math.round(la * 100) / 100, lng: Math.round(ln * 100) / 100 } : null; };   /* miejsce natchnienia: zaokrąglone do ok. 1 km */
+const autorZ = a => { a = a && typeof a === 'object' ? a : {}; const t = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); return { woj: WOJ.includes(a.woj) ? a.woj : '', miasto: t(a.miasto, 60), imie: t(a.imie, 60), nazwisko: t(a.nazwisko, 60), opis: String(a.opis || '').slice(0, 6000), foto: typeof a.foto === 'string' ? a.foto : '', miejsce: miejsceZ(a.miejsce) }; };
 let AUT = autorZ(null); try { AUT = autorZ(JSON.parse(localStorage.getItem('moje-ksiazki-autor') || 'null')); } catch (e) {}
 const zapAut = () => { try { localStorage.setItem('moje-ksiazki-autor', JSON.stringify(AUT)); } catch (e) {} };
 const autorJest = a => !!(a && a.woj && a.miasto && (a.imie || a.nazwisko));
@@ -1555,14 +1565,26 @@ addEventListener('beforeunload', () => { zapiszTeraz(); });
   $('autForm').addEventListener('drop', e => { e.preventDefault(); R.classList.remove('nad'); zPliku([...(e.dataTransfer && e.dataTransfer.files || [])][0]); });
   $('afWybierz').onclick = () => $('afPlik').click(); $('afPlik').onchange = () => { zPliku($('afPlik').files[0]); $('afPlik').value = ''; }; $('afUsunF').onclick = () => ustaw('');
   const zamknij = () => { $('autForm').hidden = true; };
-  $('pInfo').onclick = e => { e.currentTarget.blur(); $('afWoj').value = AUT.woj; $('afMiasto').value = AUT.miasto; $('afImie').value = AUT.imie; $('afNazw').value = AUT.nazwisko; $('afOpis').value = AUT.opis; ustaw(AUT.foto); $('autForm').hidden = false; };
+  /* MIEJSCE NATCHNIENIA: klik na mapie stawia kropkę, kropkę można przeciągnąć albo usunąć (×) */
+  let mJest = null, mMapa = null, mKropka = null;
+  const mPokaz = () => { $('afMUsun').hidden = !mJest; if (!mMapa) return; if (mJest) { if (!mKropka) { mKropka = L.marker([mJest.lat, mJest.lng], { draggable: true }).addTo(mMapa); mKropka.on('dragend', () => { const q = mKropka.getLatLng(); mJest = miejsceZ({ lat: q.lat, lng: q.lng }); }); } else mKropka.setLatLng([mJest.lat, mJest.lng]); } else if (mKropka) { mKropka.remove(); mKropka = null; } };
+  const mOtworz = () => wczytajLeaflet().then(L => { if (!mMapa) { mMapa = L.map('afMapa', { zoomControl: true, attributionControl: true }); kafle(L).addTo(mMapa); mMapa.on('click', e => { mJest = miejsceZ({ lat: e.latlng.lat, lng: e.latlng.lng }); mPokaz(); }); }
+    mMapa.invalidateSize(); if (mJest) mMapa.setView([mJest.lat, mJest.lng], 10); else mMapa.setView([52.1, 19.4], 5); mPokaz(); }).catch(() => { if (!$('afMapa').querySelector('.mapaBrak')) $('afMapa').insertAdjacentHTML('beforeend', '<div class="mapaBrak">Mapa potrzebuje internetu</div>'); });
+  $('afMUsun').onclick = e => { e.stopPropagation(); mJest = null; mPokaz(); };
+  $('pInfo').onclick = e => { e.currentTarget.blur(); $('afWoj').value = AUT.woj; $('afMiasto').value = AUT.miasto; $('afImie').value = AUT.imie; $('afNazw').value = AUT.nazwisko; $('afOpis').value = AUT.opis; ustaw(AUT.foto); mJest = AUT.miejsce; $('autForm').hidden = false; mPokaz(); mOtworz(); };
   $('afZamknij').onclick = zamknij; $('autForm').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') zamknij(); });
   $('autForm').addEventListener('pointerdown', e => { if (e.target === $('autForm')) zamknij(); });
-  $('afZapisz').onclick = () => { AUT = autorZ({ woj: $('afWoj').value, miasto: $('afMiasto').value, imie: $('afImie').value, nazwisko: $('afNazw').value, opis: $('afOpis').value, foto: img ? C.toDataURL('image/jpeg', .88) : '' }); zapAut(); zmiana(true); zamknij(); };
+  $('afZapisz').onclick = () => { AUT = autorZ({ woj: $('afWoj').value, miasto: $('afMiasto').value, imie: $('afImie').value, nazwisko: $('afNazw').value, opis: $('afOpis').value, foto: img ? C.toDataURL('image/jpeg', .88) : '', miejsce: mJest }); zapAut(); zmiana(true); zamknij(); };
 })();
 
 /* ===== WSZYSCY AUTORZY (półka do czytania): górna półka — wybór, dolna — to, co z niego wynika; na końcu autor ze zdjęciem i opisem, pod nim jego książki ===== */
 let trybA = 'moja', aWoj = null, aMiasto = null, aAut = null, aRuch = 0;
+/* MAPA: Leaflet + OpenStreetMap (jak w dawnym Wierszarium) — wczytywane dopiero przy pierwszym otwarciu mapy */
+let leafletObiet = null;
+const wczytajLeaflet = () => leafletObiet || (leafletObiet = new Promise((ok, nie) => { if (window.L && L.map) return ok(L);
+  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
+  const sk = document.createElement('script'); sk.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sk.onload = () => ok(window.L); sk.onerror = () => { leafletObiet = null; nie(); }; document.head.appendChild(sk); }));
+const kafle = L => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' });
 const AUTORZY = () => { const A = (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }] : []).concat(SIEC), pis = new Map();   // autor tej półki + pisarze z sieci
   /* ta sama miejscowość wpisana różnie („Siedliszcze”, „siedliszcze”, „Lodz” / „Łódź”) to jedna miejscowość — z pisownią pierwszej osoby */
   return A.map(a => { const k = a.woj + '|' + bezOgonkow(a.miasto).replace(/\s+/g, ' ').trim(); if (!pis.has(k)) pis.set(k, a.miasto); return pis.get(k) === a.miasto ? a : { ...a, miasto: pis.get(k) }; }); };
@@ -1617,13 +1639,15 @@ function rysujAutorow(bezRuchu) { const fok = !!szukDeska && szukDeska.contains(
    pod polem do 5 trafień (po początku dowolnego słowa) — kliknięcie w trafienie też przenosi */
 let szukDeska = null, szukCel = null;
 const bezOgonkow = t => String(t || '').toLowerCase().replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e').replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o').replace(/ś/g, 's').replace(/[żź]/g, 'z');
+const nrA = (a, A) => A.filter(x => x.woj === a.woj && x.miasto === a.miasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl')).indexOf(a);   /* miejsce pisarza na półce jego miejscowości */
 function wpisySzukania() { const A = AUTORZY(), W = [], juz = new Set();
   A.forEach(a => { const k = a.woj + '|' + a.miasto; if (!juz.has(k)) { juz.add(k); W.push({ nazwa: a.miasto, typ: 'miejscowość, ' + a.woj, woj: a.woj, miasto: a.miasto, aut: null }); } });
-  A.forEach(a => { const L = A.filter(x => x.woj === a.woj && x.miasto === a.miasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl')); W.push({ nazwa: nazwaA(a), typ: 'pisarz, ' + a.miasto, woj: a.woj, miasto: a.miasto, aut: L.indexOf(a) }); });
+  A.forEach(a => W.push({ nazwa: nazwaA(a), typ: 'pisarz, ' + a.miasto, woj: a.woj, miasto: a.miasto, aut: nrA(a, A) }));
   return W; }
 function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi', 'wchodzi'); return szukDeska; }
   const D = document.createElement('div'); D.className = 'deska'; D.dataset.k = 'szuk'; const B = document.createElement('div'); B.className = 'szukBlok';
-  B.innerHTML = '<div class="szukPole"><span class="szukLupa">🔍</span><div class="szukStos"><div class="szukCien"></div><input type="text" class="szukWej" placeholder="Szukaj miejscowości lub pisarza…" autocomplete="off" spellcheck="false"></div></div><div class="szukLista"></div>';
+  B.innerHTML = '<div class="szukGora"><div class="szukPole"><span class="szukLupa">🔍</span><div class="szukStos"><div class="szukCien"></div><input type="text" class="szukWej" placeholder="Szukaj miejscowości lub pisarza…" autocomplete="off" spellcheck="false"></div></div><button class="szukMapa">Mapa poezji</button></div><div class="szukLista"></div>';
+  B.querySelector('.szukMapa').onclick = e => { e.currentTarget.blur(); otworzMapePoezji(); };
   const tb = document.createElement('div'); tb.className = 'tabl'; tb.textContent = 'Wyszukiwarka'; D.append(B, tb);
   const inp = B.querySelector('input'), cien = B.querySelector('.szukCien'), lista = B.querySelector('.szukLista');
   const czysc = () => { szukCel = null; cien.textContent = ''; lista.innerHTML = ''; };
@@ -1634,6 +1658,23 @@ function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi',
       r.className = 'szukRzad'; a.className = 'szukNazwa'; a.textContent = w.nazwa; b.className = 'szukTyp'; b.textContent = ' · ' + w.typ; r.append(a, b); r.onclick = () => idz(w); lista.appendChild(r); }); };
   inp.onkeydown = e => { e.stopPropagation(); if ((e.key === 'Enter' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length)) && szukCel) { e.preventDefault(); idz(szukCel); } else if (e.key === 'Escape') { inp.value = ''; czysc(); } };
   szukDeska = D; return D; }
+/* MAPA POEZJI: każdy pisarz z zaznaczonym miejscem natchnienia to złota kropka; klik prowadzi na jego półkę (jak wyszukiwarka) */
+let mapaP = null, mapaWarstwa = null;
+function otworzMapePoezji() { let o = $('mapaP');
+  if (!o) { document.body.insertAdjacentHTML('beforeend', '<div id="mapaP" hidden><div class="mapaGora"><button id="mapaWroc">← Półka</button><b>Mapa poezji</b></div><div id="mapaM"></div></div>'); o = $('mapaP');
+    $('mapaWroc').onclick = () => { o.hidden = true; }; o.addEventListener('keydown', e => { if (e.key === 'Escape') o.hidden = true; }); }
+  o.hidden = false;
+  wczytajLeaflet().then(L => { if (!mapaP) { mapaP = L.map('mapaM', { zoomControl: true }); kafle(L).addTo(mapaP); mapaP.setView([52.1, 19.4], 6); }
+    mapaP.invalidateSize(); if (mapaWarstwa) mapaWarstwa.remove(); mapaWarstwa = L.layerGroup().addTo(mapaP);
+    const A = AUTORZY(), grupy = new Map(); A.forEach(a => { if (!a.miejsce) return; const k = a.miejsce.lat + '|' + a.miejsce.lng; if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(a); });
+    const idz = a => { o.hidden = true; wybierzA(a.woj, a.miasto, nrA(a, A)); }, pkt = [];
+    grupy.forEach(G => { const p = [G[0].miejsce.lat, G[0].miejsce.lng]; pkt.push(p);
+      const k = L.circleMarker(p, { radius: 9, color: '#7a5418', weight: 2, fillColor: '#e2b955', fillOpacity: .95 }).addTo(mapaWarstwa);
+      k.bindTooltip(G.map(nazwaA).join(', '), { direction: 'top', offset: [0, -8] });
+      if (G.length === 1) k.on('click', () => idz(G[0]));
+      else { const d = document.createElement('div'); d.className = 'mapaLista'; G.forEach(a => { const b = document.createElement('button'); b.textContent = nazwaA(a); b.onclick = () => idz(a); d.appendChild(b); }); k.bindPopup(d); } });
+    if (pkt.length > 1) mapaP.fitBounds(pkt, { padding: [60, 60], maxZoom: 9 }); else if (pkt.length) mapaP.setView(pkt[0], 9);
+  }).catch(() => { if (!$('mapaM').querySelector('.mapaBrak')) $('mapaM').insertAdjacentHTML('beforeend', '<div class="mapaBrak" style="color:#e6d3a3">Mapa potrzebuje internetu</div>'); }); }
 function wybierzA(w, m, a) { aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
 /* autor: okładka ze zdjęciem pojawia się i płynnie jedzie w bok nad pierwszą książkę; obok wyłania się opis */
 function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = D && D.querySelector('.pisarz'), dol = P.children[1], a = AUTORZY().filter(x => x.woj === aWoj && x.miasto === aMiasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl'))[aAut];

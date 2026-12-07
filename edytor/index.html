@@ -239,11 +239,16 @@ body.czyt #prawaKol { display: none !important; }
   .opisA.jest { opacity: 1; } .opisA h3 { margin: 0 0 2px; font-size: 20px; color: var(--zloto); white-space: normal; } .opisA .gdzie { margin: 0 0 12px; font-style: italic; color: #b9a27a; font-size: 13px; white-space: normal; }
   body.tel .deska { height: 230px; background: linear-gradient(180deg, transparent 0 208px, #1c0f07 208px 212px, #5a3520 212px 226px, #2e190d 226px 230px); }
   body.tel .tasma { height: 208px; gap: 18px; padding: 0 44px; } body.tel .strzP { top: 80px; width: 32px; height: 32px; } body.tel .opisA { height: 184px; font-size: 12px; } body.tel .opisA h3 { font-size: 15px; }
+  /* PEŁNY EKRAN: mały znaczek w prawym górnym rogu (tylko komputer) */
+  #pelny { position: fixed; top: 10px; right: 12px; z-index: 40; width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(36,20,10,.6); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; color: #d6b26a; cursor: pointer; opacity: .7; }
+  #pelny[hidden] { display: none; } #pelny:hover { opacity: 1; } #pelny svg { width: 16px; height: 16px; display: block; } #pelny .b, #pelny.wl .a { display: none; } #pelny.wl .b { display: block; }
+  @media (max-width: 1100px) { #pelny { top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 6px; } #pelny svg { width: 13px; height: 13px; } }
   #miarkaPole { position: absolute; left: -9999px; top: 0; width: var(--pw); height: var(--ph); visibility: hidden; }
 </style>
 </head>
 <body>
 
+<button id="pelny" title="Pełny ekran" hidden><svg class="a" viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="polka">
   <h1>Moje książki</h1>
   <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki; z imienia i nazwiska biorą się też nazwy zapisywanych plików">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pDom" class="tylkoCz" title="Strona główna Wierszarium — tu napiszesz własną książkę"><svg viewBox="0 0 20 18"><path d="M2 9l8-7 8 7M4.5 8v8h4v-5h3v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wierszarium</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
@@ -353,6 +358,12 @@ if (GLOWNA) document.body.classList.add('glowna');
 const TEL = (() => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } })() || /[?&]telefon\b/.test(location.search);
 if (TEL) document.body.classList.add(CZ ? 'tel' : 'telEd');
 const $ = id => document.getElementById(id);
+/* PEŁNY EKRAN: znaczek w rogu włącza i wyłącza (Esc też wyłącza); na telefonie i tam, gdzie przeglądarka na to nie pozwala, znaczka nie ma */
+(() => { const b = $('pelny'), el = document.documentElement, wl = el.requestFullscreen || el.webkitRequestFullscreen, wyl = document.exitFullscreen || document.webkitExitFullscreen, jest = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!b || TEL || !wl || !wyl) return; b.hidden = false;
+  b.onclick = () => { b.blur(); try { if (jest()) wyl.call(document); else wl.call(el); } catch (e) {} };
+  const zm = () => { const j = !!jest(); b.classList.toggle('wl', j); b.title = j ? 'Zamknij pełny ekran' : 'Pełny ekran'; };
+  document.addEventListener('fullscreenchange', zm); document.addEventListener('webkitfullscreenchange', zm); })();
 const KOLORY = ['#5a1f1a', '#1f3a5a', '#234a2e', '#4a2a17', '#3b2a55', '#2b2b2b'];
 /* KARTKA: wymiary jak w „Nuty do druku” (piksele przy 300 dpi); na ekranie liczę w jednostkach 4× mniejszych */
 const Q = 4, FORMATY = { pion: [2480, 3508], poziom: [3508, 2480], a5pion: [1748, 2480], a5poziom: [2480, 1748] };

@@ -18,7 +18,7 @@
   /* ===== PÓŁKA ===== */
   #polka { position: absolute; inset: 0; overflow-y: auto; padding: 34px 5vw 60px; }
   .polkaPasek { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -12px 0 30px; } .polkaPasek input { width: 190px; font: 600 15px 'Outfit', 'Segoe UI', sans-serif; color: var(--atrament); background: var(--kosc); border: 1px solid #3d2a18; border-radius: 8px; padding: 7px 10px; outline: none; user-select: text; }
-  body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki), body.czyt .dol > :not(#kIle) { display: none !important; }
+  body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki):not(#kSerce), body.czyt .dol > :not(#kIle) { display: none !important; }
   button.zm { border-color: var(--zloto); color: var(--zloto); }
   #polka h1 { font: 700 26px Georgia, 'Times New Roman', serif; letter-spacing: .08em; color: var(--zloto); text-align: center; margin: 0 0 30px; }
   .regal { max-width: 1100px; margin: 0 auto; }
@@ -247,6 +247,17 @@ body.czyt #prawaKol { display: none !important; }
   #pelny { position: fixed; top: 10px; right: 12px; z-index: 40; width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(36,20,10,.6); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; color: #d6b26a; cursor: pointer; opacity: .7; }
   #pelny[hidden] { display: none; } #pelny:hover { opacity: 1; } #pelny svg { width: 16px; height: 16px; display: block; } #pelny .b, #pelny.wl .a { display: none; } #pelny.wl .b { display: block; }
   @media (max-width: 1100px) { #pelny { top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 6px; } #pelny svg { width: 13px; height: 13px; } }
+  /* ULUBIONE: tabliczka na belce, serduszko przy książce, ramka z kodem */
+  .ulP { position: absolute; right: 28px; top: 233px; z-index: 2; height: 24px; padding: 0 12px 0 9px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; font: 700 13px/22px Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #f1d48a; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); cursor: pointer; }
+  .ulP:hover { filter: brightness(1.2); } .ulP span { color: #e0443a; font-size: 14px; line-height: 1; } body.tel .ulP { top: 205px; right: 14px; }
+  .deska > .ulP { top: 233px; }
+  body.czyt #kSerce { display: inline-block; font-size: 19px; line-height: 1; padding: 6px 13px; } body.czyt #kSerce[hidden] { display: none; } #kSerce.wl { color: #e0443a; border-color: #e0443a; }
+  #ulRamka { position: fixed; inset: 0; z-index: 60; background: rgba(15,8,3,.55); display: flex; align-items: center; justify-content: center; }
+  .ulOkno { background: #f3ead6; color: #2a1a0e; border: 2px solid #d6b26a; border-radius: 12px; padding: 18px 22px; box-shadow: 0 14px 40px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; gap: 12px; font-family: Georgia, 'Times New Roman', serif; }
+  .ulOkno b { font-size: 18px; } .ulPola { display: flex; align-items: center; gap: 8px; } .ulPola i { font-style: normal; font-size: 20px; color: #5a3a22; }
+  .ulPola input { width: 92px; padding: 8px 6px; font: 700 22px/1 'JetBrains Mono', Consolas, monospace; letter-spacing: .14em; text-align: center; text-transform: uppercase; color: #2a1a0e; background: #fffaf0; border: 1px solid #8a6a3a; border-radius: 8px; outline: none; } .ulPola input:focus { border-color: #5a3a22; box-shadow: 0 0 0 2px rgba(216,180,106,.6); } .ulPola input::placeholder { color: #cdbf9f; }
+  #ulOk { padding: 7px 26px; font: 700 14px Georgia, serif; color: #2a1a0e; background: #d6b26a; border: 1px solid #8a6a3a; border-radius: 8px; cursor: pointer; } #ulOk:disabled { opacity: .45; cursor: default; }
+  .ulInfo { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 70; background: #f3ead6; color: #2a1a0e; border: 2px solid #d6b26a; border-radius: 10px; padding: 9px 16px; font: 15px Georgia, serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
   #miarkaPole { position: absolute; left: -9999px; top: 0; width: var(--pw); height: var(--ph); visibility: hidden; }
 </style>
 </head>
@@ -262,7 +273,7 @@ body.czyt #prawaKol { display: none !important; }
 
 <div id="widok" hidden>
   <div class="pasek">
-    <button id="doPolki">← Półka</button>
+    <button id="doPolki">← Półka</button><button id="kSerce" class="tylkoCz" hidden>♡</button>
     <input type="text" id="kTytul" placeholder="Tytuł" maxlength="80">
     <input type="text" id="kAutor" placeholder="Autor" maxlength="60">
     <div class="kolory" id="kKolory"></div>
@@ -609,7 +620,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     R.appendChild(el); });
   if (!CZ && ri === ostK) { const n = document.createElement('div'); n.className = 'tom nowy'; n.textContent = '+'; n.title = 'Nowa książka';   /* „+” na końcu ostatniej półki z książkami; upuszczona na niego książka idzie na koniec tej półki */
     n.onclick = async () => { const B = nowaKsiazka(); KS.push(B); K = B; await zapiszTeraz(); otworz(B); }; R.appendChild(n); }
-  if (CZ) { const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = Rz ? Rz.n : ''; R.appendChild(t); } else R.appendChild(tabliczka(ri));
+  if (CZ) { const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = Rz ? Rz.n : ''; R.appendChild(t); if (ri === 0) R.appendChild(ulPrzycisk()); } else R.appendChild(tabliczka(ri));
   P.appendChild(R); });
   if (GLOWNA) { const R = document.createElement('div'), el = document.createElement('div'), t = document.createElement('div'); R.className = 'rzad'; el.className = 'tom pisz'; el.title = 'Otwiera edytor książek';   /* dolna półka: wejście do edytora */
     el.appendChild(okladkaEl({ tytul: 'Pisz książkę', autor: 'edytor książek', kolor: '#4a2a17' })); el.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><path d="M46 8C30 12 18 26 15 44l-3 9 8-6c14-4 26-18 26-39z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 53C22 38 32 26 44 11M20 40l10-1M24 33l11-2M29 26l10-3" fill="none" stroke="#d8b46a" stroke-width="1.8" stroke-linecap="round"/></svg>');
@@ -619,7 +630,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     el2.onclick = () => window.pwStart && window.pwStart();
     const yt = document.createElement('a'); yt.className = 'ytP'; yt.href = 'https://www.youtube.com/@wierszarium'; yt.target = '_blank'; yt.rel = 'noopener'; yt.title = 'Kanał Wierszarium na YouTube';   /* po prawej na desce: prosto na kanał */
     yt.innerHTML = '<svg viewBox="0 0 24 17"><rect width="24" height="17" rx="4.5" fill="#e0443a"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>YouTube';
-    R.append(el, el2, t, yt); P.appendChild(R); } }
+    R.append(el, el2, t, yt); P.appendChild(R); } ulRzad(P); }
 /* półka do czytania: plik książki przeciągnięty z pulpitu na półkę staje na „Książkach z zewnątrz” */
 if (CZ) { $('polka').addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.items || [])].some(q => q.kind === 'file')) e.preventDefault(); });
   $('polka').addEventListener('drop', async e => { const f = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (!f.length) return; e.preventDefault(); for (const x of f) await dodajKsiazkeZ(x, $('pDodaj')); }); }
@@ -716,7 +727,7 @@ function idz(cel, potem) {
   let koniec = false; const fin = () => { if (koniec) return; koniec = true; kartka.remove(); leci = false; rysuj(); if (potem) potem(); };
   kartka.addEventListener('transitionend', fin); setTimeout(fin, 1000); }
 
-function otworz(B) { K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart();
+function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart();
   $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory();
   $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
@@ -1670,14 +1681,66 @@ const ADRES_SIECI = 'https://www.wierszarium.pl/siec-polek.json';
 let SIEC = [], siecObietnica = null;
 const adresPolki = u => String(u || '').trim().replace(/[?#].*$/, '').replace(/index\.html?$/i, '').replace(/\/?$/, '/');
 const bezWww = u => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
+/* ===== ULUBIONE: lista książek czytelnika w Firebase pod jego kodem (4 litery + 4 cyfry). Kod pamięta się do zamknięcia karty; ta sama lista działa z każdej półki w sieci.
+   Ulubiona książka = adres półki + numer książki na tej półce. Księgi gości i książek z pliku otwartego z dysku dodać się nie da. ===== */
+const UL = { projekt: 'ksiega-ramzi', klucz: 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', kod: '', lista: [], obce: new Map(), ks: null, max: 150 };
+const MOJ_ADRES = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : '';
+const ulAdres = k => 'https://firestore.googleapis.com/v1/projects/' + UL.projekt + '/databases/(default)/documents/wierszarium_ulubione/' + k + '?key=' + UL.klucz;
+const ulTen = (a, b) => bezWww(a.a) === bezWww(b.a) && String(a.i) === String(b.i);
+const ulKlucz = B => { if (!CZ || !B || B.zew || (B.strony || []).some(S => S && S.ksiega)) return null;
+  if (B._adr) return { a: B._adr, i: String(B._id0) }; return MOJ_ADRES ? { a: MOJ_ADRES, i: String(B.id) } : null; };
+const ulJest = k => !!k && UL.lista.some(e => ulTen(e, k));
+function ulInfo(t) { const d = document.createElement('div'); d.className = 'ulInfo'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+async function ulCzytaj(kod) { const r = await fetch(ulAdres(kod), { cache: 'no-store' }); if (r.status === 404) return []; if (!r.ok) throw new Error('ulubione');
+  try { const L = JSON.parse((await r.json()).fields.lista.stringValue); return Array.isArray(L) ? L.filter(e => e && e.a && e.i != null).map(e => ({ a: String(e.a), i: String(e.i) })) : []; } catch (e) { return []; } }
+async function ulZapisz() { const r = await fetch(ulAdres(UL.kod), { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { lista: { stringValue: JSON.stringify(UL.lista) }, zmiana: { integerValue: String(Date.now()) } } }) }); if (!r.ok) throw new Error('ulubione'); }
+/* książka z listy: z tej półki, z półek sieci albo z półki dociągniętej osobno (np. przykładowe książki Wierszarium oglądane z półki pisarza) */
+function ulZnajdz(e) { const a = bezWww(e.a), tu = B => bezWww(B._adr || '') === a && String(B._id0) === String(e.i);
+  if (MOJ_ADRES && a === bezWww(MOJ_ADRES)) return KS.find(B => !B.zew && String(B.id) === String(e.i)) || null;
+  for (const p of SIEC) { const B = p.ksiazki.find(tu); if (B) return B; }
+  return (UL.obce.get(a) || []).find(tu) || null; }
+function ulDociagnij() { const juz = new Set(SIEC.flatMap(p => p.ksiazki.map(B => bezWww(B._adr || '')))), brak = [...new Set(UL.lista.map(e => e.a))].filter(a => bezWww(a) !== bezWww(MOJ_ADRES) && !juz.has(bezWww(a)) && !UL.obce.has(bezWww(a)));
+  brak.forEach((a, n) => { UL.obce.set(bezWww(a), []); const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+    fetch(a, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r.text() : null).then(h => { const d = h && daneZPolki(h, a); if (!d) return;
+      UL.obce.set(bezWww(a), (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'u' + UL.obce.size + n + '-' + B.id, _adr: a, _id0: B.id }))); ulOdswiez(); }).catch(() => {}).finally(() => clearTimeout(t)); }); }
+function ulOdswiez() { ulSerce(); if (CZ && !$('polka').hidden && trybA === 'moja') rysujPolke(); }
+function ulSerce() { const b = $('kSerce'); if (!b) return; b.hidden = !UL.ks; const j = ulJest(UL.ks); b.textContent = j ? '♥' : '♡'; b.classList.toggle('wl', j); b.title = j ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'; }
+function ulKsiazka(B) { UL.ks = ulKlucz(B); ulSerce(); }
+async function ulPrzelacz() { const k = UL.ks; if (!k) return; const stara = UL.lista;
+  if (ulJest(k)) UL.lista = stara.filter(e => !ulTen(e, k)); else { if (stara.length >= UL.max) return ulInfo('Na liście ulubionych mieści się ' + UL.max + ' książek'); UL.lista = stara.concat([k]); }
+  ulSerce(); try { await ulZapisz(); } catch (e) { UL.lista = stara; ulSerce(); ulInfo('Nie udało się zapisać ulubionych'); } }
+/* ramka z kodem: 4 litery (same robią się wielkie, bez polskich znaków) i 4 cyfry; Enter albo OK. Klik obok ramki albo Esc ją zamyka */
+function ulRamka(potem) { if ($('ulRamka')) return; const T = document.createElement('div'); T.id = 'ulRamka';
+  T.innerHTML = '<div class="ulOkno"><b>Twój kod</b><div class="ulPola"><input id="ulL" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><i>–</i><input id="ulC" maxlength="4" autocomplete="off" inputmode="numeric" placeholder="1234"></div><button id="ulOk" disabled>OK</button></div>';
+  document.body.appendChild(T); const L = $('ulL'), C = $('ulC'), ok = $('ulOk'), zamknij = () => { removeEventListener('keydown', esc, true); T.remove(); };
+  const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); zamknij(); } }; addEventListener('keydown', esc, true);
+  const stan = () => { ok.disabled = !(L.value.length === 4 && C.value.length === 4); };
+  L.oninput = () => { L.value = bezOgonkow(L.value).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (L.value.length === 4) C.focus(); stan(); };
+  C.oninput = () => { C.value = C.value.replace(/\D/g, '').slice(0, 4); stan(); };
+  C.onkeydown = e => { if (e.key === 'Backspace' && !C.value) L.focus(); };
+  const wejdz = async () => { if (ok.disabled) return; ok.disabled = true; const kod = L.value + '-' + C.value;
+    try { UL.lista = await ulCzytaj(kod); } catch (e) { ok.disabled = false; return ulInfo('Nie udało się połączyć z ulubionymi'); }
+    UL.kod = kod; try { sessionStorage.setItem('wierszarium-ulubione', kod); } catch (e) {} zamknij(); ulDociagnij(); if (potem) await potem(); ulOdswiez(); };
+  ok.onclick = wejdz; T.onkeydown = e => { if (e.key === 'Enter') wejdz(); }; T.onpointerdown = e => { if (e.target === T) zamknij(); }; L.focus(); }
+/* tabliczka „Ulubione” po prawej na pierwszej belce: bez kodu pyta o kod, z kodem prowadzi do półki z ulubionymi na dole */
+function ulPrzycisk() { const b = document.createElement('button'); b.className = 'ulP'; b.title = 'Twoje ulubione książki'; b.innerHTML = '<span>♥</span>Ulubione';
+  const pokaz = () => { if (trybA !== 'moja') { ustawTrybA('moja'); aRuch++; rysujPolke(); } const r = $('ulRzad'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  b.onclick = () => { b.blur(); if (UL.kod) pokaz(); else ulRamka(pokaz); }; return b; }
+function ulRzad(P) { if (!CZ || !UL.kod) return; const R = document.createElement('div'), t = document.createElement('div'); R.className = 'rzad'; R.id = 'ulRzad';
+  UL.lista.map(ulZnajdz).filter(Boolean).forEach(B => { const el = document.createElement('div'); el.className = 'tom'; el.appendChild(okladkaEl(B)); el.onclick = () => otworz(B); R.appendChild(el); });
+  t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Ulubione'; R.appendChild(t); P.appendChild(R); }
+if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrzelacz(); else ulRamka(ulPrzelacz); };
+  let k = ''; try { k = sessionStorage.getItem('wierszarium-ulubione') || ''; } catch (e) {}
+  if (/^[A-Z]{4}-[0-9]{4}$/.test(k)) ulCzytaj(k).then(L => { UL.kod = k; UL.lista = L; ulDociagnij(); ulOdswiez(); }).catch(() => {}); }
 function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; let i = -1;
   while ((i = html.indexOf(z, i + 1)) >= 0) { const j = html.indexOf(';<\/script>', i); if (j < 0) break; try { return JSON.parse(html.slice(i + z.length, j).replace(/"foto\//g, '"' + baza + 'foto/')); } catch (e) {} } return null; }
 function wczytajSiec() { if (siecObietnica) return siecObietnica; const ja = bezWww(adresPolki(location.origin + location.pathname));
   const pobierz = (u, jak) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); return fetch(u, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r[jak]() : null).catch(() => null).finally(() => clearTimeout(t)); };
   siecObietnica = pobierz(ADRES_SIECI, 'json').then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
     return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a || !autorJest(a)) return null;
-      return { ...a, ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id })) }; }))); })
-    .then(W => { SIEC = (W || []).filter(Boolean); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); });
+      return { ...a, ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) }; }))); })
+    .then(W => { SIEC = (W || []).filter(Boolean); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
   return siecObietnica; }
 const duzaW = w => w ? w[0].toUpperCase() + w.slice(1) : w;
 const nazwaA = a => [a.imie, a.nazwisko].filter(Boolean).join(' ');
@@ -1711,6 +1774,7 @@ function rysujAutorow(bezRuchu) { const fok = !!szukDeska && szukDeska.contains(
       if (!st) { if (!bezRuchu) d.classList.add('wchodzi'); else d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
       else if (d.querySelector('.tasma')) { const t = d.querySelector('.tasma'), z = st.querySelector('.tasma'); t.style.scrollBehavior = 'auto'; setTimeout(() => { t.scrollLeft = z ? z.scrollLeft : 0; t.style.scrollBehavior = ''; t.dispatchEvent(new Event('scroll')); }, 0); d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
       P.appendChild(d); });
+    if (CZ && P.firstElementChild && !P.firstElementChild.querySelector('.ulP')) P.firstElementChild.appendChild(ulPrzycisk());
     requestAnimationFrame(() => P.querySelectorAll('.tasma').forEach(t => t.dispatchEvent(new Event('scroll')))); if (fok && szukDeska.isConnected) szukDeska.querySelector('input').focus(); if (aAut != null) autorRuch(nr, bezRuchu); }, odjazd.length ? 330 : 0); }
 /* WYSZUKIWARKA (przeniesiona z dawnego Wierszarium): od 3 liter, bez polskich znaków („lodz” znajdzie „Łódź”); blada podpowiedź w polu — Enter albo → ją przyjmuje, Esc czyści;
    pod polem do 5 trafień (po początku dowolnego słowa) — kliknięcie w trafienie też przenosi */

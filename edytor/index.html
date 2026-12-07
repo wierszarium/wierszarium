@@ -183,7 +183,7 @@
   /* ===== INFO O AUTORZE (edytor): przycisk pod drukowaniem i formularz prawie na cały ekran ===== */
   #prawaKol { flex: none; align-self: flex-start; margin-top: 6px; width: 190px; display: flex; flex-direction: column; gap: 10px; } #prawaKol #prawy { margin-top: 0; }
 body.czyt #prawaKol { display: none !important; }
-  .tylkoCz { display: none; } .polkaPasek button.wl { background: var(--zloto); color: #2a1a0e; border-color: transparent; } body.czyt #pDodaj { order: 3; }
+  .tylkoCz { display: none; } .polkaPasek button.wl { background: var(--zloto); color: #2a1a0e; border-color: transparent; } body.czyt #pDodaj { display: none !important; } #pDom svg { width: 16px; height: 14px; vertical-align: -2px; margin-right: 6px; }   /* półka do czytania: bez „Dodaj książkę” (plik książki można nadal przeciągnąć na półkę); w jego miejscu wyjście na stronę główną */
   .tasma > .tom { flex: none; } body.glowna #pDodaj { display: none !important; }
   .tom.pisz .okladka .tyt { top: 58%; } .tom.pisz .pioro { position: absolute; left: 50%; top: 16%; width: 11em; height: 11em; margin-left: -4.6em; }   /* książka „Pisz książkę” na półce głównej */ body.tel .polkaPasek { gap: 6px; } body.tel .polkaPasek button { padding: 7px 11px; font-size: 12.5px; white-space: nowrap; } body.czyt .polkaPasek > .tylkoCz.jest { display: inline-block !important; }
   #autForm { position: fixed; inset: 0; z-index: 50; background: rgba(40,24,10,.45); display: flex; align-items: center; justify-content: center; }
@@ -228,7 +228,6 @@ body.czyt #prawaKol { display: none !important; }
   .tasma .tom { animation: tWjazd .35s ease-out both; } @keyframes tWjazd { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   .strzP { position: absolute; top: 96px; z-index: 3; width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 14px; background: rgba(20,10,4,.6); } .strzP.l { left: 6px; } .strzP.p { right: 6px; } .strzP[hidden] { display: none; }
   .tabl.wroc { cursor: pointer; }
-  .domP { position: absolute; right: 28px; top: 233px; z-index: 2; height: 24px; padding: 0 12px 0 9px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; font: 700 13px/22px Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #f1d48a; text-decoration: none; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); } .domP:hover { filter: brightness(1.2); } .domP svg { width: 17px; height: 15px; display: block; } body.tel .domP { top: 205px; right: 14px; } .tabl.wroc:hover { filter: brightness(1.12); }
   .tom.wyb { transform: translateY(-12px); } .tom.wyb .okladka { outline: 2px solid var(--zloto); outline-offset: 3px; }
   .okladka .fot { position: absolute; left: 3.4em; top: 2.2em; width: calc(100% - 5.4em); height: calc(100% - 4.4em); border-radius: .3em; background: #e9dcc0; overflow: hidden; }
   .okladka .fot img, .okladka .fot svg { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -247,7 +246,7 @@ body.czyt #prawaKol { display: none !important; }
 
 <div id="polka">
   <h1>Moje książki</h1>
-  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki; z imienia i nazwiska biorą się też nazwy zapisywanych plików">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
+  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki; z imienia i nazwiska biorą się też nazwy zapisywanych plików">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pDom" class="tylkoCz" title="Strona główna Wierszarium — tu napiszesz własną książkę"><svg viewBox="0 0 20 18"><path d="M2 9l8-7 8 7M4.5 8v8h4v-5h3v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wierszarium</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
   <div class="regal" id="regal"></div>
 </div>
 
@@ -582,8 +581,6 @@ function tabliczka(ri) { const t = document.createElement('div'); t.className = 
   t.onblur = () => setTimeout(() => { const a = document.activeElement; if (a && a.classList && a.classList.contains('tabl')) return; rysujPolke(); }, 0);
   return t; }
 const ADRES_GLOWNEJ = 'https://www.wierszarium.pl/';   // półka pisarza: stąd wraca się na stronę główną, gdzie jest edytor
-function domP() { const a = document.createElement('a'); a.className = 'domP'; a.href = ADRES_GLOWNEJ; a.title = 'Strona główna Wierszarium — tu napiszesz własną książkę';
-  a.innerHTML = '<svg viewBox="0 0 20 18"><path d="M2 9l8-7 8 7M4.5 8v8h4v-5h3v5h4V8" fill="none" stroke="#f1d48a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wierszarium'; return a; }
 function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ulozRzedy(); if (!CZ) zapKolej(); const P = $('regal'); P.innerHTML = '';
   let ostK = 0; RZ.forEach((R, i) => { if (R.k.length) ostK = i; });
   /* półka do czytania: tylko półki z pliku (bez pustej deski) i — gdy coś dodano — półka „Książki z zewnątrz”; nic się nie przesuwa ani nie przemianowuje */
@@ -597,7 +594,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     R.appendChild(el); });
   if (!CZ && ri === ostK) { const n = document.createElement('div'); n.className = 'tom nowy'; n.textContent = '+'; n.title = 'Nowa książka';   /* „+” na końcu ostatniej półki z książkami; upuszczona na niego książka idzie na koniec tej półki */
     n.onclick = async () => { const B = nowaKsiazka(); KS.push(B); K = B; await zapiszTeraz(); otworz(B); }; R.appendChild(n); }
-  if (CZ) { const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = Rz ? Rz.n : ''; R.appendChild(t); if (!GLOWNA && ri === 0) R.appendChild(domP()); } else R.appendChild(tabliczka(ri));
+  if (CZ) { const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = Rz ? Rz.n : ''; R.appendChild(t); } else R.appendChild(tabliczka(ri));
   P.appendChild(R); });
   if (GLOWNA) { const R = document.createElement('div'), el = document.createElement('div'), t = document.createElement('div'); R.className = 'rzad'; el.className = 'tom pisz'; el.title = 'Otwiera edytor książek';   /* dolna półka: wejście do edytora */
     el.appendChild(okladkaEl({ tytul: 'Pisz książkę', autor: 'edytor książek', kolor: '#4a2a17' })); el.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><path d="M46 8C30 12 18 26 15 44l-3 9 8-6c14-4 26-18 26-39z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 53C22 38 32 26 44 11M20 40l10-1M24 33l11-2M29 26l10-3" fill="none" stroke="#d8b46a" stroke-width="1.8" stroke-linecap="round"/></svg>');
@@ -1682,7 +1679,6 @@ function rysujAutorow(bezRuchu) { const fok = !!szukDeska && szukDeska.contains(
       if (!st) { if (!bezRuchu) d.classList.add('wchodzi'); else d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
       else if (d.querySelector('.tasma')) { const t = d.querySelector('.tasma'), z = st.querySelector('.tasma'); t.style.scrollBehavior = 'auto'; setTimeout(() => { t.scrollLeft = z ? z.scrollLeft : 0; t.style.scrollBehavior = ''; t.dispatchEvent(new Event('scroll')); }, 0); d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
       P.appendChild(d); });
-    if (CZ && !GLOWNA && P.firstElementChild && !P.firstElementChild.querySelector('.domP')) P.firstElementChild.appendChild(domP());   /* „Wszyscy pisarze”: ta sama tabliczka na pierwszej belce */
     requestAnimationFrame(() => P.querySelectorAll('.tasma').forEach(t => t.dispatchEvent(new Event('scroll')))); if (fok && szukDeska.isConnected) szukDeska.querySelector('input').focus(); if (aAut != null) autorRuch(nr, bezRuchu); }, odjazd.length ? 330 : 0); }
 /* WYSZUKIWARKA (przeniesiona z dawnego Wierszarium): od 3 liter, bez polskich znaków („lodz” znajdzie „Łódź”); blada podpowiedź w polu — Enter albo → ją przyjmuje, Esc czyści;
    pod polem do 5 trafień (po początku dowolnego słowa) — kliknięcie w trafienie też przenosi */
@@ -1748,7 +1744,8 @@ $('pHtml').onclick = e => { e.currentTarget.blur(); zapiszHtmlPrzegl(e.currentTa
 $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTarget); }; $('pPlik').onchange = () => { const f = $('pPlik').files[0]; if (f) wczytajPolkeZ(f, $('pWczytaj')); };
 
 (async () => {
-  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } if (autorJest(AUT) || GLOWNA) wczytajSiec(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
+  if (CZ) { if (!GLOWNA) { $('pDom').classList.add('jest'); $('pDom').onclick = () => { location.href = ADRES_GLOWNEJ; }; }
+    KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } if (autorJest(AUT) || GLOWNA) wczytajSiec(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
   await otworzBaze(); KS = ((await bazaRob('readonly', st => st.getAll())) || []).map(norma); try { RZ = JSON.parse(pam.get('moje-ksiazki-rzedy') || '[]'); } catch (e) { RZ = []; }
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke(); })();

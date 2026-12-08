@@ -658,8 +658,8 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
   if (GLOWNA) { const R = document.createElement('div'), el = document.createElement('div'), t = document.createElement('div'); R.className = 'rzad'; el.className = 'tom pisz'; el.title = 'Otwiera edytor książek';   /* dolna półka: wejście do edytora */
     el.appendChild(okladkaEl({ tytul: 'Pisz książkę', autor: 'edytor książek', kolor: '#4a2a17' })); el.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><path d="M46 8C30 12 18 26 15 44l-3 9 8-6c14-4 26-18 26-39z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 53C22 38 32 26 44 11M20 40l10-1M24 33l11-2M29 26l10-3" fill="none" stroke="#d8b46a" stroke-width="1.8" stroke-linecap="round"/></svg>');
     el.onclick = () => window.open(ADRES_EDYTORA, '_blank'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Edycja książki';
-    const el2 = document.createElement('div'); el2.className = 'tom pisz'; el2.title = 'Pokazuje, jak korzystać z Wierszarium';   /* obok edytora: książka „Jak pisać” — odtwarza powitanie */
-    el2.appendChild(okladkaEl({ tytul: 'Jak pisać', autor: 'krótki pokaz', kolor: '#5a2328' })); el2.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" fill="none" stroke="#d8b46a" stroke-width="2.4"/><path d="M25 20v20l16-10z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/></svg>');
+    const el2 = document.createElement('div'); el2.className = 'tom pisz'; el2.title = 'Pokazuje, jak korzystać z Wierszarium';   /* obok edytora: książka „Co tu znajdziesz” — odtwarza powitanie */
+    el2.appendChild(okladkaEl({ tytul: 'Co tu znajdziesz', autor: 'krótki pokaz', kolor: '#5a2328' })); el2.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" fill="none" stroke="#d8b46a" stroke-width="2.4"/><path d="M25 20v20l16-10z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/></svg>');
     el2.onclick = () => window.pwStart && window.pwStart();
     const yt = document.createElement('a'); yt.className = 'ytP'; yt.href = 'https://www.youtube.com/@wierszarium'; yt.target = '_blank'; yt.rel = 'noopener'; yt.title = 'Kanał Wierszarium na YouTube';   /* po prawej na desce: prosto na kanał */
     yt.innerHTML = '<svg viewBox="0 0 24 17"><rect width="24" height="17" rx="4.5" fill="#e0443a"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>YouTube';
@@ -2138,7 +2138,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     pol = () => ustaw(false); Z.onclick = dalej; addEventListener('resize', pol); addEventListener('scroll', pol, true);
     ustaw(true); zeg = setTimeout(dalej, KROKI[0].czas || 7000);
   }); }
-  let gra = false; window.pwStart = () => { if (gra) return; gra = true; start().finally(() => { gra = false; }); };   /* rusza po kliknięciu książki „Jak pisać” na dolnej półce */
+  let gra = false; window.pwStart = () => { if (gra) return; gra = true; start().finally(() => { gra = false; }); };   /* rusza po kliknięciu książki „Co tu znajdziesz” na dolnej półce */
 })();
 </script>
 <style>

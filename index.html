@@ -210,9 +210,12 @@ body.czyt #prawaKol { display: none !important; }
   .mapaBrak { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8a7446; font: italic 14px Georgia, serif; text-align: center; padding: 10px; } .afPola textarea { flex: 1; resize: none; line-height: 1.55; }
   .afDol { grid-column: 1 / 3; display: flex; justify-content: flex-end; gap: 10px; } .afDol button { padding: 9px 22px; font-size: 14px; }
   /* ===== WSZYSCY AUTORZY (półka do czytania): województwa → miejscowości → autorzy → autor i jego książki ===== */
-  .deska { position: relative; height: 258px; margin-bottom: 18px; background: linear-gradient(180deg, transparent 0 236px, #1c0f07 236px 240px, #5a3520 240px 254px, #2e190d 254px 258px); transition: opacity .35s, transform .35s, height .35s, margin .35s; }
-  .deska.wchodzi { animation: dWejdz .45s ease-out both; } @keyframes dWejdz { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
-  .deska.wychodzi { opacity: 0; transform: translateY(-60px); height: 0; margin-bottom: 0; overflow: hidden; }
+  .deska { position: relative; height: 258px; margin-bottom: 18px; background: linear-gradient(180deg, transparent 0 236px, #1c0f07 236px 240px, #5a3520 240px 254px, #2e190d 254px 258px); }
+  /* PÓŁKI STOJĄ W MIEJSCU: deska ani regał nigdy się nie ruszają i nie zmieniają wysokości — przy każdej zmianie gasną i pojawiają się tylko książki (i to, co stoi na desce) */
+  @keyframes tPokaz { from { opacity: 0; } to { opacity: 1; } } @keyframes tZnik { from { opacity: 1; } to { opacity: 0; } }
+  .deska.wchodzi > :not(.tabl):not(.ulP):not(.tasma):not(.strzP):not(.kot):not(.kotZ):not(.kotKlapka) { animation: tPokaz .22s ease-out both; }
+  .deska.wychodzi > :not(.tabl):not(.ulP):not(.tasma):not(.kot):not(.kotZ), .deska.wychodzi .tom, .rzad.wychodzi > .tom { animation: tZnik .15s ease-in both !important; animation-delay: 0s !important; }
+  #regal.swiezy > .rzad > .tom, #regal.swiezy1 > .rzad:first-child > .tom { animation: tPokaz .22s ease-out both; }
   .tasma { display: flex; gap: 34px; overflow-x: auto; scroll-behavior: smooth; padding: 0 56px; height: 236px; align-items: flex-end; scrollbar-width: none; } .tasma::-webkit-scrollbar { display: none; }
   .szukBlok { height: 236px; padding: 0 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; }   /* półka „Wyszukiwarka” (jak w dawnym Wierszarium) */
   .szukGora { width: 100%; max-width: 660px; display: flex; gap: 12px; align-items: center; } .szukMapa { flex: none; white-space: nowrap; }
@@ -229,7 +232,7 @@ body.czyt #prawaKol { display: none !important; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
   #mapaM { position: relative; flex: 1; background: #2a1a0e; } .mapaLista button { display: block; width: 100%; margin: 4px 0; padding: 5px 10px; font: 14px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 6px; cursor: pointer; } .mapaLista button:hover { background: #f3e3c3; } body.tel .szukLista { min-height: 80px; }
   .tasma > .tom:first-child { margin-left: auto; } .tasma > .tom:last-child { margin-right: auto; }
-  .tasma .tom { animation: tWjazd .35s ease-out both; } @keyframes tWjazd { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .tasma .tom { animation: tPokaz .22s ease-out both; }
   .strzP { position: absolute; top: 96px; z-index: 3; width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 14px; background: rgba(20,10,4,.6); } .strzP.l { left: 6px; } .strzP.p { right: 6px; } .strzP[hidden] { display: none; }
   .tabl.wroc { cursor: pointer; } .tabl.wroc:hover { filter: brightness(1.12); }
   .tom.wyb { transform: translateY(-12px); } .tom.wyb .okladka { outline: 2px solid var(--zloto); outline-offset: 3px; }
@@ -249,7 +252,7 @@ body.czyt #prawaKol { display: none !important; }
   @media (max-width: 1100px) { #pelny { top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 6px; } #pelny svg { width: 13px; height: 13px; } }
   /* ULUBIONE: tabliczka na belce, serduszko przy książce, ramka z kodem */
   .ulP { position: absolute; right: 28px; top: 233px; z-index: 2; height: 24px; padding: 0 12px 0 9px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; font: 700 13px/22px Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #f1d48a; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); cursor: pointer; }
-  .ulP:hover { filter: brightness(1.2); } .ulP span { color: #e0443a; font-size: 14px; line-height: 1; } body.tel .ulP { top: 205px; right: 14px; }
+  .ulP:hover { filter: brightness(1.2); } .ulP.wl { color: #2a1a08; background: linear-gradient(180deg, #f0d894, #c9a14a); border-color: #f3e2ae; } .ulP.wl span { color: #a3201a; } .ulP span { color: #e0443a; font-size: 14px; line-height: 1; } body.tel .ulP { top: 205px; right: 14px; }
   .deska > .ulP { top: 233px; }
   body.czyt #kSerce { display: inline-block; font-size: 19px; line-height: 1; padding: 6px 13px; } body.czyt #kSerce[hidden] { display: none; } #kSerce.wl { color: #e0443a; border-color: #e0443a; }
   #ulRamka { position: fixed; inset: 0; z-index: 60; background: rgba(15,8,3,.55); display: flex; align-items: center; justify-content: center; }
@@ -263,9 +266,10 @@ body.czyt #prawaKol { display: none !important; }
   .regal { position: relative; max-width: 1140px; padding: 0 0 6px; border-left: 16px solid #3a2112; border-right: 16px solid #3a2112; border-top: 14px solid #3a2112; border-bottom: 0; border-image: linear-gradient(180deg, #8a5a36, #5a3620 14px, #4a2c18) 1;
            background: radial-gradient(ellipse 66% 460px at 50% 0, rgba(255,205,130,.30), transparent 72%), repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 2px, rgba(255,255,255,.012) 2px 136px), linear-gradient(180deg, #2c190e, #1a0e07);
            box-shadow: inset 0 0 70px rgba(0,0,0,.65), 0 24px 60px rgba(0,0,0,.55); }
-  .rzad { padding: 26px 20px 20px; background: repeating-linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 30px, rgba(0,0,0,0) 222px, rgba(0,0,0,.42) 236px, #120905 236px 238px, #b07a48 238px 239.5px, #7a4c2c 239.5px 246px, #5e3920 246px 253px, #2a170c 253px 258px); }
+  .rzad { padding: 24px 20px 22px; background: repeating-linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 30px, rgba(0,0,0,0) 222px, rgba(0,0,0,.42) 236px, #120905 236px 238px, #b07a48 238px 239.5px, #7a4c2c 239.5px 246px, #5e3920 246px 253px, #2a170c 253px 258px); }
   .deska { background: linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 30px, rgba(0,0,0,0) 222px, rgba(0,0,0,.42) 236px, #120905 236px 238px, #b07a48 238px 239.5px, #7a4c2c 239.5px 246px, #5e3920 246px 253px, #2a170c 253px 258px); margin-bottom: 0; }
   .tom { filter: drop-shadow(0 3px 2px rgba(0,0,0,.7)) drop-shadow(7px 5px 9px rgba(0,0,0,.45)); }
+  .rzad > .tom:not(:has(.tomX)) { clip-path: inset(-40px -40px 0 -40px); }   /* cień nie wychodzi pod książkę na deskę — książka stoi na desce tak samo jak we „Wszyscy pisarze” (tam cień ucina taśma) */
   .tom:hover { transform: translateY(-10px) rotate(-1.5deg); }
   body.tel .regal { border-left-width: 6px; border-right-width: 6px; }
   body.tel .rzad { padding: 24px 10px 22px; background: repeating-linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 26px, rgba(0,0,0,0) 196px, rgba(0,0,0,.42) 208px, #120905 208px 210px, #b07a48 210px 211.5px, #7a4c2c 211.5px 218px, #5e3920 218px 225px, #2a170c 225px 230px); }
@@ -659,7 +663,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     el2.onclick = () => window.pwStart && window.pwStart();
     const yt = document.createElement('a'); yt.className = 'ytP'; yt.href = 'https://www.youtube.com/@wierszarium'; yt.target = '_blank'; yt.rel = 'noopener'; yt.title = 'Kanał Wierszarium na YouTube';   /* po prawej na desce: prosto na kanał */
     yt.innerHTML = '<svg viewBox="0 0 24 17"><rect width="24" height="17" rx="4.5" fill="#e0443a"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>YouTube';
-    R.append(el, el2, t, yt); P.appendChild(R); } ulRzad(P); }
+    R.append(el, el2, t, yt); P.appendChild(R); } ulNaGore(P); }
 /* półka do czytania: plik książki przeciągnięty z pulpitu na półkę staje na „Książkach z zewnątrz” */
 if (CZ) { $('polka').addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.items || [])].some(q => q.kind === 'file')) e.preventDefault(); });
   $('polka').addEventListener('drop', async e => { const f = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (!f.length) return; e.preventDefault(); for (const x of f) await dodajKsiazkeZ(x, $('pDodaj')); }); }
@@ -1754,11 +1758,15 @@ function ulRamka(potem) { if ($('ulRamka')) return; const T = document.createEle
   ok.onclick = wejdz; T.onkeydown = e => { if (e.key === 'Enter') wejdz(); }; T.onpointerdown = e => { if (e.target === T) zamknij(); }; L.focus(); }
 /* tabliczka „Ulubione” po prawej na pierwszej belce: bez kodu pyta o kod, z kodem prowadzi do półki z ulubionymi na dole */
 function ulPrzycisk() { const b = document.createElement('button'); b.className = 'ulP'; b.title = 'Twoje ulubione książki'; b.innerHTML = '<span>♥</span>Ulubione';
-  const pokaz = () => { if (trybA !== 'moja') { ustawTrybA('moja'); aRuch++; rysujPolke(); } const r = $('ulRzad'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-  b.onclick = () => { b.blur(); if (UL.kod) pokaz(); else ulRamka(pokaz); }; return b; }
-function ulRzad(P) { if (!CZ || !UL.kod) return; const R = document.createElement('div'), t = document.createElement('div'); R.className = 'rzad'; R.id = 'ulRzad';
-  UL.lista.map(ulZnajdz).filter(Boolean).forEach(B => { const el = document.createElement('div'); el.className = 'tom'; el.appendChild(okladkaEl(B)); el.onclick = () => otworz(B); R.appendChild(el); });
-  t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Ulubione'; R.appendChild(t); P.appendChild(R); }
+  const przelacz = () => { UL.otw = !UL.otw; UL.wjazd = UL.otw && trybA !== 'wsz'; if (trybA === 'wsz') rysujAutorow(); else { aRuch++; rysujPolke(); if (!UL.otw) swiezy('swiezy1'); } };
+  if (UL.otw && UL.kod) { b.classList.add('wl'); b.title = 'Zamknij ulubione'; }
+  b.onclick = () => { b.blur(); if (UL.kod) przelacz(); else ulRamka(() => { UL.otw = false; przelacz(); }); }; return b; }
+/* ULUBIONE NA GÓRNEJ PÓŁCE: przycisk „Ulubione” to przełącznik — otwarte stoją na górnej półce zamiast jej książek (taśma ze strzałkami, żeby nie robił się trzeci rząd), reszta bez zmian; drugi klik zamyka */
+function swiezy(k) { const P = $('regal'); P.classList.add(k); clearTimeout(P['_' + k]); P['_' + k] = setTimeout(() => P.classList.remove(k), 450); }
+function ulDeska() { const D = deskaA('Ulubione', UL.lista.map(ulZnajdz).filter(Boolean).map(B => { const el = document.createElement('div'); el.className = 'tom'; el.appendChild(okladkaEl(B)); el.onclick = () => otworz(B); return el; }), null, 'ul');
+  D.appendChild(ulPrzycisk()); return D; }
+function ulNaGore(P) { if (!CZ || !UL.otw || !UL.kod) return; const D = ulDeska(), f = P.querySelector('.rzad'); if (UL.wjazd) { D.classList.add('wchodzi'); UL.wjazd = false; } else D.querySelectorAll('.tom').forEach(x => x.style.animation = 'none');
+  if (f && (!GLOWNA || P.children.length > 1)) f.replaceWith(D); else P.prepend(D); requestAnimationFrame(() => { const t = D.querySelector('.tasma'); if (t) t.dispatchEvent(new Event('scroll')); }); }
 if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrzelacz(); else ulRamka(ulPrzelacz); };
   let k = ''; try { k = sessionStorage.getItem('wierszarium-ulubione') || ''; } catch (e) {}
   if (/^[A-Z]{4}-[0-9]{4}$/.test(k)) ulCzytaj(k).then(L => { UL.kod = k; UL.lista = L; ulDociagnij(); ulOdswiez(); }).catch(() => {}); }
@@ -1777,7 +1785,7 @@ const alfaPl = L => [...L].sort((a, b) => a.localeCompare(b, 'pl'));
 const odm = (n, j, d, m) => n + ' ' + (n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : m);
 const kolA = t => KOLORY[[...String(t)].reduce((q, c) => q + c.charCodeAt(0), 0) % KOLORY.length];
 const SYLW = '<svg viewBox="0 0 60 70" preserveAspectRatio="xMidYMid slice"><rect width="60" height="70" fill="#e9dcc0"/><circle cx="30" cy="26" r="13" fill="#b9a27a"/><path d="M6 70c2-16 12-24 24-24s22 8 24 24z" fill="#b9a27a"/></svg>';
-function ustawTrybA(t) { trybA = t; $('pMoja').classList.toggle('wl', t === 'moja'); $('pWsz').classList.toggle('wl', t === 'wsz'); }
+function ustawTrybA(t) { trybA = t; UL.otw = false; $('pMoja').classList.toggle('wl', t === 'moja'); $('pWsz').classList.toggle('wl', t === 'wsz'); }
 function tomA(tyt, aut, kol, foto, wyb, klik) { const d = document.createElement('div'); d.className = 'tom' + (wyb ? ' wyb' : ''); const o = document.createElement('div'); o.className = 'okladka' + (foto !== false ? ' zFot' : ''); o.style.setProperty('--kol', kol);
   if (foto !== false) { const f = document.createElement('div'); f.className = 'fot'; if (foto) { const im = document.createElement('img'); im.src = foto; im.alt = ''; f.appendChild(im); } else f.innerHTML = SYLW; o.appendChild(f); }
   const t = document.createElement('div'); t.className = 'tyt'; t.textContent = tyt; const a = document.createElement('div'); a.className = 'aut'; a.textContent = aut || ''; o.append(t, a); d.appendChild(o); if (klik) d.onclick = klik; return d; }
@@ -1789,6 +1797,7 @@ function deskaA(nazwa, tomy, wroc, klucz) { const D = document.createElement('di
   const tb = document.createElement('div'); tb.className = 'tabl' + (wroc ? ' wroc' : ''); tb.textContent = nazwa; if (wroc) tb.onclick = wroc; D.append(T, l, p, tb); return D; }
 function polkiA() { const A = AUTORZY(), W = alfaPl([...new Set(A.map(a => a.woj))]), wA = w => A.filter(a => a.woj === w), mA = (w, m) => wA(w).filter(a => a.miasto === m);
   const dW = () => deskaA('Województwa', W.map(w => tomA(duzaW(w), odm(new Set(wA(w).map(a => a.miasto)).size, 'miejscowość', 'miejscowości', 'miejscowości'), kolA(w), false, w === aWoj, () => wybierzA(w, null, null))), null, 'woj');
+  if (UL.otw && UL.kod) return [['ul', ulDeska()], ['szuk', deskaSzukaj()]];   /* otwarte ulubione: na górnej desce one, na dolnej wyszukiwarka */
   if (!aWoj) return [['woj', dW()], ['szuk', deskaSzukaj()]];
   const M = alfaPl([...new Set(wA(aWoj).map(a => a.miasto))]), dM = () => deskaA(duzaW(aWoj), M.map(m => tomA(m, odm(mA(aWoj, m).length, 'autor', 'autorzy', 'autorów'), kolA(m), false, m === aMiasto, () => wybierzA(aWoj, m, null))), () => wybierzA(null, null, null), 'm:' + aWoj);
   if (!aMiasto) return [['woj', dW()], ['m:' + aWoj, dM()]];
@@ -1804,7 +1813,7 @@ function rysujAutorow(bezRuchu) { const fok = !!szukDeska && szukDeska.contains(
       else if (d.querySelector('.tasma')) { const t = d.querySelector('.tasma'), z = st.querySelector('.tasma'); t.style.scrollBehavior = 'auto'; setTimeout(() => { t.scrollLeft = z ? z.scrollLeft : 0; t.style.scrollBehavior = ''; t.dispatchEvent(new Event('scroll')); }, 0); d.querySelectorAll('.tom').forEach(x => x.style.animation = 'none'); }
       P.appendChild(d); });
     if (CZ && P.firstElementChild && !P.firstElementChild.querySelector('.ulP')) P.firstElementChild.appendChild(ulPrzycisk());
-    requestAnimationFrame(() => P.querySelectorAll('.tasma').forEach(t => t.dispatchEvent(new Event('scroll')))); if (fok && szukDeska.isConnected) szukDeska.querySelector('input').focus(); if (aAut != null) autorRuch(nr, bezRuchu); }, odjazd.length ? 330 : 0); }
+    requestAnimationFrame(() => P.querySelectorAll('.tasma').forEach(t => t.dispatchEvent(new Event('scroll')))); if (fok && szukDeska.isConnected) szukDeska.querySelector('input').focus(); if (aAut != null) autorRuch(nr, bezRuchu); }, odjazd.length ? 160 : 0); }
 /* WYSZUKIWARKA (przeniesiona z dawnego Wierszarium): od 3 liter, bez polskich znaków („lodz” znajdzie „Łódź”); blada podpowiedź w polu — Enter albo → ją przyjmuje, Esc czyści;
    pod polem do 5 trafień (po początku dowolnego słowa) — kliknięcie w trafienie też przenosi */
 let szukDeska = null, szukCel = null;
@@ -1845,7 +1854,7 @@ function otworzMapePoezji() { let o = $('mapaP');
       else { const d = document.createElement('div'); d.className = 'mapaLista'; G.forEach(a => { const b = document.createElement('button'); b.textContent = nazwaA(a); b.onclick = () => idz(a); d.appendChild(b); }); k.bindPopup(d); } });
     if (pkt.length > 1) mapaP.fitBounds(pkt, { padding: [60, 60], maxZoom: 9 }); else if (pkt.length) mapaP.setView(pkt[0], 9);
   }).catch(() => { if (!$('mapaM').querySelector('.mapaBrak')) $('mapaM').insertAdjacentHTML('beforeend', '<div class="mapaBrak" style="color:#e6d3a3">Mapa potrzebuje internetu</div>'); }); }
-function wybierzA(w, m, a) { aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
+function wybierzA(w, m, a) { UL.otw = false; aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
 /* autor: okładka ze zdjęciem pojawia się i płynnie jedzie w bok nad pierwszą książkę; obok wyłania się opis */
 function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = D && D.querySelector('.pisarz'), dol = P.children[1], a = AUTORZY().filter(x => x.woj === aWoj && x.miasto === aMiasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl'))[aAut];
   if (!T || !dol || !a) return; const ok = () => nr === aRuch && T.isConnected, czekaj = (ms, f) => setTimeout(() => { if (ok()) f(); }, bezRuchu ? 0 : ms);
@@ -1856,7 +1865,7 @@ function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = 
     czekaj(650, () => { const O = document.createElement('div'); O.className = 'opisA'; const h = document.createElement('h3'), gd = document.createElement('div'), tx = document.createElement('div'); h.textContent = nazwaA(a); gd.className = 'gdzie'; gd.textContent = a.miasto + ', ' + a.woj; tx.textContent = a.opis; O.append(h, gd, tx); D.appendChild(O); ustaw(true);
       O.addEventListener('wheel', e => e.stopPropagation(), { passive: true }); if (bezRuchu) O.classList.add('jest'); else requestAnimationFrame(() => O.classList.add('jest'));
       const nowo = () => { if (!ok()) return removeEventListener('resize', nowo); ustaw(true); }; addEventListener('resize', nowo); }); }); }
-$('pMoja').onclick = e => { e.currentTarget.blur(); if (trybA === 'moja') return; ustawTrybA('moja'); aRuch++; rysujPolke(); };
+$('pMoja').onclick = e => { e.currentTarget.blur(); if (trybA === 'moja') return; ustawTrybA('moja'); aRuch++; rysujPolke(); swiezy('swiezy'); };
 $('pWsz').onclick = e => { e.currentTarget.blur(); ustawTrybA('wsz'); aWoj = aMiasto = aAut = null; rysujAutorow(); };
 
 $('kZapisz').onclick = e => { e.currentTarget.blur(); zapiszKsiazke(e.currentTarget); };
@@ -2200,7 +2209,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
   const st = (g, t) => g.setAttribute('transform', t), D = 57.2958;
 
   const C = { x: 0, rzad: 0, dir: 1, st: 'ukryty', czas: 0, dur: 3.8, tx: 0, wt: 0, lo: 0, si: 0, wa: 0, sp: 0, bl: 3, k: 0, strona: Math.random() < .5 ? -1 : 1, zamknij: 0, tryb: '', kl: null };
-  const rzedy = () => [...document.querySelectorAll('#regal > .rzad')].filter(r => r.id !== 'ulRzad').slice(0, 2);
+  const rzedy = () => document.querySelector('#regal > .rzad') ? [...document.querySelectorAll('#regal > .rzad, #regal > .deska[data-k="ul"]')].slice(0, 2) : [];   /* otwarte ulubione stoją na górnej półce jako deska — kot chodzi i za nimi */
   /* „Wszyscy pisarze”: deski z książkami (bez wyszukiwarki, bez deski z opisem pisarza i bez tych, które właśnie odjeżdżają) */
   const deski = () => [...document.querySelectorAll('#regal > .deska')].filter(d => d.querySelector('.tasma') && !d.classList.contains('wychodzi') && !String(d.dataset.k).startsWith('p:'));
   const schowaj = dur => { if (C.st !== 'ukryty') { C.st = 'ukryty'; C.czas = 0; C.dur = dur; } C.k = 0; C.lo = C.si = C.wa = C.sp = 0; el.style.opacity = 0; zz.classList.remove('spi'); schowajKlapki(); };

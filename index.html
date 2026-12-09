@@ -2200,12 +2200,13 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
   const deski = () => [...document.querySelectorAll('#regal > .deska')].filter(d => d.querySelector('.tasma') && !d.classList.contains('wychodzi') && !String(d.dataset.k).startsWith('p:'));
   const schowaj = dur => { if (C.st !== 'ukryty') { C.st = 'ukryty'; C.czas = 0; C.dur = dur; } C.k = 0; C.lo = C.si = C.wa = C.sp = 0; el.style.opacity = 0; zz.classList.remove('spi'); schowajKlapki(); };
   let R = null, W = 0;
-  const xKlapki = () => C.strona < 0 ? XK : W - XK;
+  const skrzatTu = () => !!R && !!R.querySelector('.skrzat:not([hidden])');   /* na półce ze skrzatem (siedzi po lewej) klapka jest tylko po prawej */
+  const xKlapki = () => C.strona < 0 && !skrzatTu() ? XK : W - XK;
   function klapka(otw) { if (!R) return; let k = R.querySelector('.kotKlapka'); if (!k) { k = document.createElement('div'); k.className = 'kotKlapka'; k.appendChild(document.createElement('i')); R.appendChild(k); k.offsetWidth; }
     k.style.left = xKlapki() - 23 + 'px'; k.style.top = DESKA - 49 + 'px'; k.classList.add('wid'); k.classList.toggle('otw', !!otw); }
   const schowajKlapki = () => document.querySelectorAll('.kotKlapka').forEach(k => k.classList.remove('wid', 'otw'));
   /* za książką kota nie widać — odpoczywa tylko tam, gdzie jest widoczny */
-  const zaKsiazka = x => { if (!R) return false; const r0 = R.getBoundingClientRect().left; return [...R.querySelectorAll('.tom')].some(t => { const r = t.getBoundingClientRect(); return x > r.left - r0 - 34 * S && x < r.right - r0 + 34 * S; }); };
+  const zaKsiazka = x => { if (!R) return false; if (skrzatTu() && x < 170) return true; const r0 = R.getBoundingClientRect().left; return [...R.querySelectorAll('.tom, .zegarP:not([hidden])')].some(t => { const r = t.getBoundingClientRect(); return x > r.left - r0 - 34 * S && x < r.right - r0 + 34 * S; }); };
   function wybierz() { C.czas = 0;
     if (Math.random() < .17) { C.strona = C.x < W / 2 ? -1 : 1; C.tx = xKlapki(); C.st = 'doKlapki'; klapka(false); }
     else { let x = 0, i = 0; do { x = 34 + Math.random() * (W - 68); } while (++i < 12 && (Math.abs(x - C.x) < 70 || Math.abs(x - C.x) > 460 || zaKsiazka(x))); C.tx = x; C.st = 'walk'; }
@@ -2255,6 +2256,103 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     W = R.clientWidth; if (C.x > W - 20) C.x = W - 20; if (C.tx > W - 20) C.tx = W - 20; krok(dt); }
   requestAnimationFrame(klatka);
   window.KOT_WIERSZARIUM = C;
+})();
+</script>
+<style>
+/* ===== SKRZAT I ZEGAR (tylko półka główna, tylko komputer): skrzat siedzi na górnej półce oparty o lewy bok i czyta — mruga i przewraca kartki; na dolnej półce stoi zegar ze wskazówkami ===== */
+.skrzat, .zegarP { position: absolute; z-index: 1; pointer-events: none; animation: tPokaz .5s ease-out both; }
+.skrzat svg, .zegarP svg { display: block; overflow: visible; }
+.skrzat { left: 3px; top: 118.3px; width: 132.9px; height: 124px; }
+.skrzat .skOko { transform-box: fill-box; transform-origin: 50% 50%; animation: skMrug 5.3s infinite; }
+@keyframes skMrug { 0%, 93.5%, 98.5%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+.skrzat .skKartka { transform-box: view-box; transform-origin: 78.5px 69px; opacity: 0; animation: skKartka 11s infinite; }
+@keyframes skKartka { 0%, 86% { opacity: 0; transform: rotate(0deg); } 87% { opacity: 1; transform: rotate(0deg); } 97% { opacity: 1; transform: rotate(-180deg); } 100% { opacity: 0; transform: rotate(-180deg); } }
+.skrzat .skReka { animation: skReka 11s infinite; }
+@keyframes skReka { 0%, 84%, 99%, 100% { transform: translate(0, 0); } 88%, 95% { transform: translate(2.5px, -2.5px); } }
+.zegarP { left: 172px; top: 137px; width: 92px; height: 101px; transform: rotate(3deg); transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { .skrzat .skOko, .skrzat .skKartka, .skrzat .skReka { animation: none; } }
+</style>
+<script>
+(function(){
+  if (!window.POLKA_CZYTANIE || !document.body.classList.contains('glowna') || document.body.classList.contains('tel')) return;
+  const zrob = (kl, html) => { const d = document.createElement('div'); d.className = kl; d.innerHTML = html; return d; };
+  const skrzat = zrob('skrzat', '<svg viewBox="0 0 150 140" width="132.9" height="124">' +
+    '<ellipse cx="62" cy="136" rx="58" ry="3.5" fill="rgba(0,0,0,.35)"/>' +
+    '<path d="M40 112 L84 92 L112 124 L118 124 L118 134 L98 134 L80 110 L48 128 Z" fill="#4a3526"/>' +
+    '<path d="M8 132 Q2 96 16 76 Q30 68 44 78 Q58 96 54 132 Z" fill="#2f6a41"/><path d="M8 132 Q2 96 16 76 Q20 74 24 73 Q12 96 18 132 Z" fill="#265636"/>' +
+    '<rect x="8" y="118" width="46" height="6" fill="#3b2a1c"/><rect x="34" y="117" width="8" height="8" rx="1" fill="#d8b46a"/>' +
+    '<path d="M30 114 L80 84 L112 122 L124 122 Q130 124 130 134 L102 134 L78 106 L44 132 L30 132 Z" fill="#5c4331"/><path d="M100 122 L124 122 Q130 124 130 134 L100 134 Z" fill="#2a1c12"/>' +
+    '<path d="M58 86 L92 70 L98 80 L64 97 Z" fill="#7b2630"/><path d="M60 84 L91 69 L94 62 L63 76 Z" fill="#f3ead2"/><path d="M60 84 L63 76 L64 78 L61.5 86 Z" fill="#d9cba8"/>' +
+    '<path d="M67 77 L88 67 M66 80 L84 71.5" stroke="#8a7a5c" stroke-width="1" fill="none"/>' +
+    '<path class="skKartka" d="M78.5 69 L94 62" stroke="#fffaf0" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+    '<g class="skReka"><path d="M30 86 Q44 100 62 88" fill="none" stroke="#2f6a41" stroke-width="11" stroke-linecap="round"/><circle cx="64" cy="87" r="5.5" fill="#e9b88f"/></g>' +
+    '<circle cx="36" cy="58" r="15" fill="#e9b88f"/><path d="M21 60 Q18 92 40 100 Q56 92 52 66 Q44 74 34 72 Q26 70 21 60 Z" fill="#f4efe3"/>' +
+    '<path d="M30 76 Q38 84 46 78" fill="none" stroke="#d9d2c0" stroke-width="1.5" stroke-linecap="round"/><circle cx="51" cy="62" r="5" fill="#dc9f7a"/>' +
+    '<ellipse class="skOko" cx="44.5" cy="57" rx="1.9" ry="2.6" fill="#3a2416"/><path d="M38 50 Q44 47 49 50" fill="none" stroke="#f4efe3" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<path d="M17 52 Q20 22 8 4 Q36 12 54 50 Q36 42 17 52 Z" fill="#a9302c"/><path d="M17 52 Q20 22 8 4 Q24 22 26 47 Z" fill="#8c2522"/>' +
+    '<path d="M15 54 Q36 41 56 51" fill="none" stroke="#f4efe3" stroke-width="5" stroke-linecap="round"/></svg>');
+  let kreski = ''; for (let i = 0; i < 12; i++) kreski += '<path d="M50 ' + (i % 3 ? 22.5 : 20) + 'V' + (i % 3 ? 25.5 : 26) + '" stroke="#4a3220" stroke-width="' + (i % 3 ? 1.1 : 2) + '" stroke-linecap="round" transform="rotate(' + i * 30 + ' 50 52)"/>';
+  const zegar = zrob('zegarP', '<svg viewBox="0 0 100 110" width="92" height="101">' +
+    '<ellipse cx="50" cy="105" rx="40" ry="3" fill="rgba(0,0,0,.4)"/>' +
+    '<path d="M24 86 L20 104 H31 L34 90 Z M76 86 L80 104 H69 L66 90 Z" fill="#8a5f2a"/>' +
+    '<path d="M50 4 V13" stroke="#b9914a" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="5" r="4.5" fill="#d8b46a"/>' +
+    '<circle cx="50" cy="52" r="41" fill="#8a5f2a"/><circle cx="50" cy="52" r="39" fill="#d8b46a"/><circle cx="50" cy="52" r="34.5" fill="#9c7435"/><circle cx="50" cy="52" r="32.5" fill="#f3ead2"/>' +
+    kreski +
+    '<path class="zG" d="M50 55 V35" stroke="#2a1a0e" stroke-width="3.2" stroke-linecap="round"/><path class="zM" d="M50 56 V25.5" stroke="#2a1a0e" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path class="zS" d="M50 59 V24" stroke="#a9302c" stroke-width="1" stroke-linecap="round"/><circle cx="50" cy="52" r="2.6" fill="#8a5f2a"/></svg>');
+  const zG = zegar.querySelector('.zG'), zM = zegar.querySelector('.zM'), zS = zegar.querySelector('.zS');
+  function czas() { const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, g = d.getHours() % 12 + m / 60;
+    zG.setAttribute('transform', 'rotate(' + (g * 30).toFixed(2) + ' 50 52)'); zM.setAttribute('transform', 'rotate(' + (m * 6).toFixed(2) + ' 50 52)'); zS.setAttribute('transform', 'rotate(' + s * 6 + ' 50 52)'); }
+  czas(); setInterval(czas, 1000);
+  /* rzędy półki rysują się od nowa przy każdej zmianie — skrzat i zegar wracają wtedy na swoje miejsca; gdy okno jest wąskie i weszłyby na książki, chowają się */
+  const koliduje = (el, R) => { const a = el.getBoundingClientRect(); return [...R.querySelectorAll('.tom')].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right + 8 && a.right > b.left - 8; }); };
+  function ustaw() { const P = document.getElementById('polka'), L = P && !P.hidden ? [...document.querySelectorAll('#regal > .rzad')] : [];
+    const gora = L.length && L[0] === document.querySelector('#regal > :first-child') && !L[0].querySelector('.tom.pisz') ? L[0] : null, dol = L.find(R => R.querySelector('.tom.pisz')) || null;
+    if (gora) { if (skrzat.parentNode !== gora) gora.appendChild(skrzat); skrzat.hidden = false; skrzat.hidden = koliduje(skrzat, gora); } else if (skrzat.parentNode) skrzat.remove();
+    if (dol) { if (zegar.parentNode !== dol) dol.appendChild(zegar); zegar.hidden = false; zegar.hidden = koliduje(zegar, dol); } else if (zegar.parentNode) zegar.remove(); }
+  new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', ustaw); ustaw();
+})();
+</script>
+<style>
+/* ===== LICZNIK WEJŚĆ (tylko półka główna): mosiężna tabliczka po prawej, zawieszona na łańcuszku na gwoździu wbitym w deskę pierwszej półki. Liczby są te same co dotąd na mini-klik.pl (Firebase ksiega-ramzi, liczniki/wejscia-total i wejscia-RRRR-MM-DD, pole count). ===== */
+.licznikP { position: absolute; right: 150px; top: 50px; z-index: 1; height: 44px; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; border-radius: 4px; pointer-events: none;
+  background: linear-gradient(180deg, #f0d593, #c9a253 55%, #b58a3c); border: 1px solid #6d4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.45);
+  font: italic 700 12.5px/1.45 Georgia, 'Times New Roman', serif; color: #3a2410; letter-spacing: .03em; white-space: nowrap; animation: tPokaz .5s ease-out both; }
+.licznikP i.lan { position: absolute; left: 50%; top: -62px; width: 7px; margin-left: -3.5px; transform-origin: 50% 0; background: radial-gradient(ellipse 2.6px 3.4px at 50% 50%, transparent 1.1px, #d8b46a 1.3px 2.3px, #6d4a1c 2.5px, transparent 2.8px) 0 0 / 7px 6px repeat-y; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.licznikP i.gw { position: absolute; left: 50%; top: -66px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e9e4da, #8d877c 55%, #4b463e); box-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.licznikP i.ucho { position: absolute; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; border: 1.5px solid #8a6a2c; box-sizing: border-box; background: #3a2410; }
+</style>
+<script>
+(function(){
+  if (!window.POLKA_CZYTANIE || !document.body.classList.contains('glowna')) return;
+  const PROJ = 'ksiega-ramzi', KLUCZ = 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', BAZA = 'projects/' + PROJ + '/databases/(default)/documents', URL0 = 'https://firestore.googleapis.com/v1/';
+  let dzien = ''; try { dzien = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date()); } catch (e) {}   /* dzień zmienia się o północy czasu polskiego */
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dzien)) dzien = new Date().toISOString().split('T')[0];
+  const DOK = ['wejscia-' + dzien, 'wejscia-total'];
+  const el = document.createElement('div'); el.className = 'licznikP'; el.innerHTML = '<span>dziś &nbsp;<b class="lD">—</b></span><span>łącznie &nbsp;<b class="lL">—</b></span><i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
+  /* łańcuszek: od gwoździa nad środkiem tabliczki do jej obu górnych rogów — długość i kąt liczą się z szerokości tabliczki (zależy od liczb) */
+  function lancuch() { const w = el.offsetWidth; if (!w) return; const dx = w / 2 - 14, L = Math.hypot(dx, 62), k = Math.atan2(dx, 62) * 180 / Math.PI, lan = el.querySelectorAll('.lan'), ucho = el.querySelectorAll('.ucho');
+    [1, -1].forEach((z, i) => { lan[i].style.height = L.toFixed(1) + 'px'; lan[i].style.transform = 'rotate(' + (z * k).toFixed(2) + 'deg)'; ucho[i].style.left = (z > 0 ? 14 : w - 14) + 'px'; }); }
+  const liczba = v => { const n = v && (v.integerValue != null ? +v.integerValue : v.doubleValue != null ? +v.doubleValue : NaN); return isFinite(n) ? Math.round(n) : null; };
+  const pokaz = (kl, n) => { if (n != null) { el.querySelector(kl).textContent = n.toLocaleString('pl-PL'); lancuch(); } };
+  const czytaj = d => fetch(URL0 + BAZA + '/liczniki/' + d + '?key=' + KLUCZ, { cache: 'no-store' }).then(r => r.status === 404 ? 0 : r.ok ? r.json().then(o => liczba(o.fields && o.fields.count) || 0) : null).catch(() => null);
+  const pokazOba = () => Promise.all(DOK.map(czytaj)).then(W => { pokaz('.lD', W[0]); pokaz('.lL', W[1]); });
+  /* wejście liczy się raz na wizytę (odświeżenie nie nabija) i tylko pod adresem wierszarium.pl — plik otwarty z dysku albo na próbę tylko pokazuje liczby */
+  let juz = true; try { juz = !!sessionStorage.getItem('wierszarium-licznik'); } catch (e) {}
+  if (!juz && /(^|\.)wierszarium\.pl$/i.test(location.hostname)) {
+    fetch(URL0 + BAZA + ':commit?key=' + KLUCZ, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: DOK.map(d => ({ update: { name: BAZA + '/liczniki/' + d }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] })) }) })
+      .then(r => r.ok ? r.json() : Promise.reject()).then(o => { try { sessionStorage.setItem('wierszarium-licznik', '1'); } catch (e) {}
+        const W = (o.writeResults || []).map(w => liczba((w.transformResults || [])[0])); if (W[0] == null || W[1] == null) return pokazOba(); pokaz('.lD', W[0]); pokaz('.lL', W[1]); })
+      .catch(pokazOba);
+  } else pokazOba();
+  if (document.body.classList.contains('tel')) return;   /* na telefonie wejście się liczy, ale tabliczki nie ma */
+  const koliduje = R => { const a = el.getBoundingClientRect(); return [...R.querySelectorAll('.tom')].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right + 8 && a.right > b.left - 8; }); };
+  function ustaw() { const P = document.getElementById('polka'), dol = P && !P.hidden ? [...document.querySelectorAll('#regal > .rzad')].find(R => R.querySelector('.tom.pisz')) : null;
+    if (dol) { if (el.parentNode !== dol) dol.appendChild(el); el.hidden = false; lancuch(); el.hidden = koliduje(dol); } else if (el.parentNode) el.remove(); }
+  new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', ustaw); ustaw();
 })();
 </script>
 </body>

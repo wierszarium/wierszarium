@@ -43,6 +43,7 @@
   .okladka::before { content: ''; position: absolute; inset: 2.2em 2em 2.2em 3.4em; border: .12em solid rgba(216,180,106,.75); border-radius: .3em; box-shadow: inset 0 0 0 .35em rgba(0,0,0,0), inset 0 0 0 .47em rgba(216,180,106,.35); }
   .okladka .tyt { position: absolute; left: 15%; right: 10%; top: 24%; text-align: center; font: 700 2.5em/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .03em; color: var(--zloto); text-shadow: 0 .05em .1em rgba(0,0,0,.6); overflow-wrap: break-word; }
   .okladka .wzor { position: absolute; left: 22%; right: 16%; top: 54%; padding: .25em 0; text-align: center; font: 700 1.9em Georgia, serif; letter-spacing: .25em; text-transform: uppercase; color: var(--zloto); border-top: 1px solid rgba(214,178,106,.6); border-bottom: 1px solid rgba(214,178,106,.6); text-shadow: 0 .05em .1em rgba(0,0,0,.6); }
+  .okladka .tyt { white-space: pre-line; }   /* tytuł z pliku może mieć własny podział na linijki */
   .okladka .wzor.napis { text-transform: none; letter-spacing: .03em; font: italic 700 2.15em/1.3 Georgia, serif; top: 52%; left: 15%; right: 10%; padding: .3em 0; }
   .kg { position: absolute; inset: 0; } .kgTyt { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font: 600 72px/1 'Caveat', 'Segoe Script', 'Brush Script MT', cursive; color: #3a2410; }
   .kgOp { position: absolute; left: 40px; right: 40px; top: 270px; text-align: center; font: italic 16px/1.55 Georgia, serif; color: #4a3420; }
@@ -1771,13 +1772,13 @@ if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrz
   let k = ''; try { k = sessionStorage.getItem('wierszarium-ulubione') || ''; } catch (e) {}
   if (/^[A-Z]{4}-[0-9]{4}$/.test(k)) ulCzytaj(k).then(L => { UL.kod = k; UL.lista = L; ulDociagnij(); ulOdswiez(); }).catch(() => {}); }
 /* ===== KSIĄŻKI REDAKCJI (tylko półka główna): środek książki leży w osobnym pliku obok index.html — folder/ksiazka.json, zwykły plik z „Zapisz książkę” w edytorze.
-   Co leży w pliku, to stoi na półce — z okładką, jaką ma w pliku; stały jest tylko numer książki (żeby trzymały się jej ulubione). Gdy pliku nie ma albo jest zepsuty, tej książki po prostu nie ma na półce.
+   Co leży w pliku, to stoi na półce — z okładką, jaką ma w pliku (tytuł z podziałem na linijki, podpis, kolor, napis na pasku); stały jest tylko numer książki (żeby trzymały się jej ulubione). Gdy pliku nie ma albo jest zepsuty, tej książki po prostu nie ma na półce.
    Strona otwarta z dysku czyta te pliki z wierszarium.pl. ===== */
 const RED = [{ id: 'red-propozycje', folder: 'propozycje' }, { id: 'red-wiersze-miesiaca', folder: 'wiersze-miesiaca' }];
 const RED_BAZA = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : 'https://www.wierszarium.pl/';
 function redWczytaj() { return Promise.all(RED.map(r => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
   return fetch(RED_BAZA + r.folder + '/ksiazka.json', { cache: 'no-cache', signal: c.signal }).then(x => x.ok ? x.json() : null).then(o => { const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
-    if (!B || typeof B !== 'object' || !Array.isArray(B.strony) || !B.strony.length) return null; delete B.zew; delete B.demo; delete B.napis; B.id = r.id; return norma(B); }).catch(() => null).finally(() => clearTimeout(t)); })); }
+    if (!B || typeof B !== 'object' || !Array.isArray(B.strony) || !B.strony.length) return null; delete B.zew; delete B.demo; B.id = r.id; return norma(B); }).catch(() => null).finally(() => clearTimeout(t)); })); }
 function redNaPolke(W) { const nowe = (W || []).filter(B => B && !KS.some(x => x.id === B.id)); if (!nowe.length) return false; KS.push(...nowe);
   const ids = RED.map(r => r.id).filter(id => KS.some(B => B.id === id)); if (!RZ.length) RZ.push({ n: '', k: [] }); RZ[0].k = ids.concat(RZ[0].k.filter(id => !ids.includes(id))); return true; }
 function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; let i = -1;

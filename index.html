@@ -1721,7 +1721,7 @@ const UL = { projekt: 'ksiega-ramzi', klucz: 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXR
 const MOJ_ADRES = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : '';
 const ulAdres = k => 'https://firestore.googleapis.com/v1/projects/' + UL.projekt + '/databases/(default)/documents/wierszarium_ulubione/' + k + '?key=' + UL.klucz;
 const ulTen = (a, b) => bezWww(a.a) === bezWww(b.a) && String(a.i) === String(b.i);
-const ulKlucz = B => { if (!CZ || !B || B.zew || (B.strony || []).some(S => S && S.ksiega)) return null;
+const ulKlucz = B => { if (!CZ || !B || B.zew || /^red-/.test(String(B.id)) || (B.strony || []).some(S => S && S.ksiega)) return null;   /* książki redakcji z folderów — bez serduszka */
   if (B._adr) return { a: B._adr, i: String(B._id0) }; return MOJ_ADRES ? { a: MOJ_ADRES, i: String(B.id) } : null; };
 const ulJest = k => !!k && UL.lista.some(e => ulTen(e, k));
 function ulInfo(t) { const d = document.createElement('div'); d.className = 'ulInfo'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
@@ -1772,7 +1772,7 @@ if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrz
   let k = ''; try { k = sessionStorage.getItem('wierszarium-ulubione') || ''; } catch (e) {}
   if (/^[A-Z]{4}-[0-9]{4}$/.test(k)) ulCzytaj(k).then(L => { UL.kod = k; UL.lista = L; ulDociagnij(); ulOdswiez(); }).catch(() => {}); }
 /* ===== KSIĄŻKI REDAKCJI (tylko półka główna): środek książki leży w osobnym pliku obok index.html — folder/ksiazka.json, zwykły plik z „Zapisz książkę” w edytorze.
-   Co leży w pliku, to stoi na półce — z okładką, jaką ma w pliku (tytuł z podziałem na linijki, podpis, kolor, napis na pasku); stały jest tylko numer książki (żeby trzymały się jej ulubione). Gdy pliku nie ma albo jest zepsuty, tej książki po prostu nie ma na półce.
+   Co leży w pliku, to stoi na półce — z okładką, jaką ma w pliku (tytuł z podziałem na linijki, podpis, kolor, napis na pasku); stały jest tylko numer książki. Do ulubionych się ich nie dodaje. Gdy pliku nie ma albo jest zepsuty, tej książki po prostu nie ma na półce.
    Strona otwarta z dysku czyta te pliki z wierszarium.pl. ===== */
 const RED = [{ id: 'red-propozycje', folder: 'propozycje' }, { id: 'red-wiersze-miesiaca', folder: 'wiersze-miesiaca' }];
 const RED_BAZA = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : 'https://www.wierszarium.pl/';

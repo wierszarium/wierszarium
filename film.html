@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Film</title>
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }</style>
+</head>
+<body>
+<script>
+/* Wierszarium: odtwarzacz dla miniaturek filmów w książkach otwartych z dysku.
+   YouTube nie gra w ramce wstawionej wprost na stronie z dysku, więc książka wstawia tę stronę (wierszarium.pl/film.html?v=NUMER_FILMU), a ona wstawia film. */
+(function () {
+  var m = /[?&]v=([\w-]{11})(?:&|$)/.exec(location.search); if (!m) return;
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1';
+  f.title = 'Film';
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.allowFullscreen = true;
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>

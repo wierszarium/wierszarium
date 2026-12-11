@@ -254,6 +254,7 @@ body.czyt #prawaKol { display: none !important; }
   .zwW .zwOkl { margin: 4px auto 34px; cursor: default; }
   .zwB { margin: 0 0 24px; } .zwB .czB { position: static !important; justify-content: flex-end; margin: 0 0 6px; }
   .zt { white-space: pre-wrap; overflow-wrap: break-word; user-select: text; } .zt > div { min-height: 1.6em; } .zt [style] { font-size: inherit !important; }
+  .zwZn { width: 300px; max-width: 80%; height: 14px; margin: 10px auto 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23d8b46a' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23d8b46a'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23d8b46a' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23d8b46a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='6.4' width='128' height='1.2' fill='url(%23l)'/%3E%3Crect x='172' y='6.4' width='128' height='1.2' fill='url(%23p)'/%3E%3Cpath d='M150 1.5l7 5.5-7 5.5-7-5.5z' fill='%23d8b46a'/%3E%3Ccircle cx='136' cy='7' r='1.6' fill='%23d8b46a'/%3E%3Ccircle cx='164' cy='7' r='1.6' fill='%23d8b46a'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* znaczek spod napisu Wierszarium — między stronami */
   .ob.zwZ { position: relative; width: 100%; margin: 4px 0 26px; touch-action: auto; cursor: default; } .ob.zwZ img { width: 100%; height: 100%; object-fit: cover; }
   #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
@@ -699,7 +700,7 @@ function telIdz(co, wst, potem) { if (!K) return; if (co === telCo()) { if (pote
 function telKrok(d) { if (!K || telLeci) return; const L = telLista(), i = Math.max(0, L.indexOf(telCo())), j = Math.max(0, Math.min(L.length - 1, i + d)); if (j !== i) telIdz(L[j], d < 0); }
 /* TELEFON — ZWÓJ: każda książka oprócz „Poznajmy się” (ona zostaje kartkami przesuwanymi palcem) czytana na telefonie jako jeden ciągły tekst przewijany w dół:
    okładka, potem tekst stron — jedna czcionka, jedna wielkość; akapity, pogrubienia, kursywa i wyśrodkowanie jak w książce — i zdjęcia na szerokość ekranu.
-   Strona będąca ciągiem dalszym poprzedniej dokleja się do jej tekstu. Zdjęcie z górnej połowy strony stoi przed tekstem tej strony, z dolnej — za nim.
+   Między stronami złoty znaczek, jak kartki w książce (także w środku zwrotki czy zdania). Zdjęcie z górnej połowy strony stoi przed tekstem tej strony, z dolnej — za nim.
    Czytanie na głos zostaje: znaczek 🔊 nad każdym kawałkiem tekstu, zwój sam przewija się do czytanego kawałka. */
 const ZW = { on: false, ost: null };
 const zwojMoze = B => TEL && !!CZ && B.id !== 'demo-poznajmy';
@@ -713,12 +714,14 @@ function zwojBuduj() { let Z = $('zwoj'); if (!Z) { Z = document.createElement('
     if (typeof cur.h === 'number') { b.dataset.h = cur.h; b.dataset.do = cur.do; czytEl(b, cur.h); const c = b.querySelector('.czB'); if (c) c.dataset.do = cur.do; b.addEventListener('click', () => { ZW.ost = b; }, true); }
     const t = document.createElement('div'); t.className = 'zt'; t.innerHTML = htmlD(cur.d); b.appendChild(t); W.appendChild(b); cur = null; };
   const zdj = (S, o, oi) => { flush(); const d = elObrazu(S, o, oi, false); d.style.cssText = ''; d.classList.add('zwZ'); d.style.aspectRatio = String(1 / (o.r || .75)); W.appendChild(d); };
+  let byla = false;
   telLista().filter(co => co !== 'okl').forEach(co => { const S = co === 'o1' ? K.okl.s[1] : K.strony[co]; if (!S || S.typ !== 'tekst' || S.ksiega) return;
-    const ob = (S.ob || []).map((o, oi) => [o, oi]).sort((a, b) => a[0].y - b[0].y), gora = ([o]) => o.y + o.w * o.r / 2 < PH / 2;
+    const ob = (S.ob || []).map((o, oi) => [o, oi]).sort((a, b) => a[0].y - b[0].y), gora = ([o]) => o.y + o.w * o.r / 2 < PH / 2, tekst = !!String(S.t || '').trim();
+    if (!ob.length && !tekst) return;                                             // pusta strona — bez znaczka
+    flush(); if (byla) { const z = document.createElement('div'); z.className = 'zwZn'; W.appendChild(z); } byla = true;   /* złoty znaczek między stronami, jak kartki w książce */
     ob.filter(gora).forEach(([o, oi]) => zdj(S, o, oi));
-    if (String(S.t || '').trim()) { const d = JSON.parse(JSON.stringify(S.d));
-      if (cur && S.ciag && typeof co === 'number' && cur.do === co - 1) { cur.d = laczD(cur.d, S.sep != null ? S.sep : ' ', d); cur.do = co; } else { flush(); cur = { d, h: co, do: co }; } }
-    ob.filter(x => !gora(x)).forEach(([o, oi]) => zdj(S, o, oi)); });
+    if (tekst) cur = { d: JSON.parse(JSON.stringify(S.d)), h: co, do: co };
+    ob.filter(x => !gora(x)).forEach(([o, oi]) => zdj(S, o, oi)); flush(); });
   flush(); }
 if (TEL && CZ) { let x0 = null, y0 = 0, wiele = false; $('scena').addEventListener('touchstart', e => { if (e.touches.length > 1) { wiele = true; x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });   /* dwa palce (zmniejszanie, rozciąganie) nie przewracają kartki */
   $('scena').addEventListener('touchend', e => { if (wiele) { if (!e.touches.length) wiele = false; x0 = null; return; } if (x0 == null) return; if (window.visualViewport && visualViewport.scale > 1.05) { x0 = null; return; }   /* powiększona strona: palec ją przesuwa, kartka się nie przewraca */ const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) telKrok(dx < 0 ? 1 : -1); }); }

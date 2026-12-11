@@ -52,7 +52,7 @@
   #widok { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; }
   .pasek { display: flex; align-items: center; gap: 10px; padding: 12px 16px; width: 100%; justify-content: center; flex-wrap: wrap; }
   .pasek input[type=text] { font: 600 14px 'Outfit', 'Segoe UI', sans-serif; color: var(--atrament); background: var(--kosc); border: 1px solid #3d2a18; border-radius: 6px; padding: 6px 10px; outline: none; user-select: text; }
-  #kTytul { width: 260px; } #kAutor { width: 170px; }
+  #kTytul { width: 170px; } #kAutor { width: 170px; }
   .kolory { display: flex; gap: 6px; }
   .kolory i { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,.25); }
   .kolory i.wyb { border-color: var(--zloto); }
@@ -105,7 +105,11 @@
   .ob q { position: absolute; display: none; left: 50%; top: -22px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--zloto); color: #2a1a0e; font: 700 13px/20px sans-serif; text-align: center; cursor: grab; quotes: none; } .ob q::before, .ob q::after { content: none; } .ob:hover q { display: block; }   /* NAKLEJKA: kółko ⟳ nad obrazkiem — obrót */
   .ob.celN img { outline: 2px dashed var(--zloto); outline-offset: 3px; } #sNaklejka { cursor: grab; }
   /* „DLA DOROSŁYCH”: przycisk na górnym pasku — włączony stawia na okładce tomiku dwie linie z napisem (zapisuje się w książce jako napis okładki, więc widać go też na półkach) */
-  #kDor.wl { background: var(--zloto); color: #2a1a0e; border-color: #a98540; }
+  #kDor.wl, #kNow.wl { background: var(--zloto); color: #2a1a0e; border-color: #a98540; }
+  /* NOWOŚĆ: przycisk na górnym pasku — włączony zaznacza książkę (now); w edytorze ma ona złotą obramówkę i napis „Nowość” tak długo, aż półka pójdzie do publikacji.
+     „Zapisz zip do publikacji” wpisuje zaznaczonym książkom datę publikacji (nowData — zostaje w książce na stałe, bez ramki) i zdejmuje ramki ze wszystkich książek. */
+  .okladka.now { box-shadow: inset 0 0 0 .6em #e8c66a; }
+  .okladka.now::after { content: 'Nowość'; position: absolute; top: 0; right: 0; padding: .25em .7em .3em; border-radius: 0 .7em 0 .5em; background: #e8c66a; color: #2a1a0e; font: 700 1.7em/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .03em; }
   .okladka .tyt { white-space: pre-line; }
   .okladka .wzor.napis { text-transform: none; letter-spacing: .03em; font: italic 700 2.15em/1.3 Georgia, serif; top: 52%; left: 15%; right: 10%; padding: .3em 0; }
   /* YOUTUBE: miniaturka własnego filmu na stronie książki. Przycisk „YouTube” → pole na link → przycisk przeciągnięty na stronę stawia miniaturkę (przesuwa się i rozciąga jak zdjęcie).
@@ -296,6 +300,7 @@ body.czyt #prawaKol { display: none !important; }
     <button id="doPolki">← Półka</button><button id="kSerce" class="tylkoCz" hidden>♡</button>
     <input type="text" id="kTytul" placeholder="Tytuł" maxlength="80">
     <input type="text" id="kAutor" placeholder="Autor" maxlength="60">
+    <button id="kNow" title="Zaznacza tomik jako nowość — do publikacji">Nowość</button>
     <div class="kolory" id="kKolory"></div>
     <button id="kDor" title="Tomik dla dorosłych — na okładce staje napis „Dla dorosłych”">Dla dorosłych</button>
     <button id="kCofnij" title="Cofa ostatnią zmianę w tej książce (Ctrl+Z)" disabled>↶ Cofnij</button>
@@ -486,7 +491,8 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
   const nazwa = nazwaPolki(), esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;'), gdzie = ZRODLO.indexOf('<div id="polka">');
   if (gdzie < 0) return napisNaChwile(b, 'Nie udało się zapisać');
   /* zdjęcia z książek (i z pieśni) wychodzą do folderu foto; w półce zostaje tylko ścieżka foto/… — te same zdjęcia raz */
-  const ksiazki = JSON.parse(JSON.stringify(doZapisu())), foto = [], juz = new Map();
+  const ksiazki = JSON.parse(JSON.stringify(doZapisu())), foto = [], juz = new Map(), teraz = Date.now();
+  ksiazki.forEach(B => { if (B.now) B.nowData = teraz; delete B.now; });   /* nowości: do publikacji idą z datą tej publikacji, bez znaku z edytora */
   const wynies = src => { if (typeof src !== 'string' || !/^data:/.test(src)) return src; if (juz.has(src)) return juz.get(src); const x = zDataUrl(src); if (!x) return src;
     const n = 'foto/zdjecie-' + String(foto.length + 1).padStart(3, '0') + '.' + x.roz; foto.push({ n, d: x.d }); juz.set(src, n); return n; };
   ksiazki.forEach(B => { (B.strony || []).concat((B.okl && B.okl.s) || []).forEach(S => (S.ob || []).forEach(o => { o.src = wynies(o.src); }));
@@ -497,6 +503,8 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
   if (window.showSaveFilePicker) { try { const h = await showSaveFilePicker({ suggestedName: plik, types: [{ description: 'Półka do czytania', accept: { 'application/zip': ['.zip'] } }] }); const w = await h.createWritable(); await w.write(zip); await w.close(); }
     catch (e) { if (e && e.name === 'AbortError') return; return napisNaChwile(b, 'Nie udało się zapisać'); } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(zip); a.download = plik; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  /* półka opublikowana: złote ramki znikają ze wszystkich książek, a opublikowanym nowościom zostaje data publikacji */
+  const byly = KS.filter(B => B.now); if (byly.length) { byly.forEach(B => { if (!B.demo) B.nowData = teraz; delete B.now; }); await bazaRob('readwrite', st => byly.forEach(B => st.put(JSON.parse(JSON.stringify(B))))); if (K) cofStart(); nowPrzycisk(); zmianaP(); rysujPolke(); }
   napisNaChwile(b, 'Zapisano'); }
 /* HTML DO PRZEGLĄDANIA: jeden plik — półka do czytania ze zdjęciami w środku (cięższy, ale wystarczy go wysłać i otworzyć) */
 async function zapiszHtmlPrzegl(b) { if (K) { clearTimeout(zapCzas); await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(K)))); }
@@ -527,12 +535,12 @@ function cofZapamietaj() { clearTimeout(cofCzas); if (!K || CZ || !cofStan) retu
 function cofNotuj() { clearTimeout(cofCzas); cofCzas = setTimeout(cofZapamietaj, 450); }
 function cofnij() { if (!K || CZ || leci) return; cofZapamietaj(); if (!cofStos.length) return; const i = KS.indexOf(K), zs = s;
   K = norma(klon(cofStos.pop())); if (i >= 0) KS[i] = K;
-  $('kTytul').value = K.tytul; $('kAutor').value = K.autor; $('kFormat').value = K.format; rysujKolory(); dorPrzycisk(); SVGC.clear(); SVGL.clear(); SVGD.clear();
+  $('kTytul').value = K.tytul; $('kAutor').value = K.autor; $('kFormat').value = K.format; rysujKolory(); dorPrzycisk(); nowPrzycisk(); SVGC.clear(); SVGL.clear(); SVGD.clear();
   wymiary(); ulozWszystko(); skala(); s = Math.max(-1, Math.min(maxS(), zs)); akt = null; rysuj(); cofStan = klon(K); cofOd = odcisk(K); cofPrzycisk(); zapiszTeraz(); }
 const zapiszTeraz = () => { clearTimeout(zapCzas); cofZapamietaj(); if (K && !CZ) { zmiana(true); return bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(K)))); } };
 const zapiszPozniej = () => { clearTimeout(zapCzas); cofNotuj(); zapCzas = setTimeout(zapiszTeraz, 500); };
 
-const nowaStr = o => { const S = { typ: 'tekst', t: '', f: 13, sr: false, ciag: false, ob: [], ...(o || {}) }; if (S.d) ustawD(S, S.d); else S.d = zTekstu(S.t); return S; };   /* d tekst z formatowaniem (akapity), t ten sam tekst goły, f wielkość liter, sr na środku, ciag = ciąg dalszy poprzedniej strony, ob obrazki */
+const nowaStr = o => { const S = { typ: 'tekst', t: '', f: 22, sr: false, ciag: false, ob: [], ...(o || {}) }; if (S.d) ustawD(S, S.d); else S.d = zTekstu(S.t); return S; };   /* d tekst z formatowaniem (akapity), t ten sam tekst goły, f wielkość liter, sr na środku, ciag = ciąg dalszy poprzedniej strony, ob obrazki */
 /* TEKST POD NUTAMI: należy do pieśni (U.pod), leży na jej ostatniej stronie pod ostatnią pięciolinią; y — o ile linia graniczna jest zsunięta w dół. T(i) = to, co na stronie i trzyma tekst (zwykła strona albo U.pod). */
 /* OPRAWA: ile milimetrów przy grzbiecie zabiera (zakładka) — wartości wyjściowe, do poprawienia w kratce; „Pokaż łamanie” rysuje to czerwonym paskiem na każdej stronie */
 const UKLADY = ['srodek', 'gora', 'rog', 'stopka', 'ozdobnik'];
@@ -576,7 +584,7 @@ const miejscePod = i => PH - MB / Q - 16 - goraPod(i) >= 18;                    
 const nowaKsiazka = () => ({ id: Date.now() + Math.floor(Math.random() * 1000), tytul: 'Nowa książka', autor: '', kolor: KOLORY[KS.length % KOLORY.length], format: 'pion', marg: { l: 0, p: 0 }, piesni: {}, oprawa: { typ: 'klej', mm: 0, pokaz: false }, okl: { pokaz: false, s: [nowaStr(), nowaStr(), nowaStr(), nowaStr()] }, uklad: { typ: 'srodek', od: 1 }, strony: [nowaStr(), nowaStr()] });
 
 // ===== PÓŁKA =====
-function okladkaEl(B) { const d = document.createElement('div'); d.className = 'okladka'; d.style.setProperty('--kol', B.kolor);
+function okladkaEl(B) { const d = document.createElement('div'); d.className = 'okladka' + (!CZ && B.now ? ' now' : ''); d.style.setProperty('--kol', B.kolor);
   const t = document.createElement('div'); t.className = 'tyt'; t.textContent = B.tytul; const a = document.createElement('div'); a.className = 'aut'; a.textContent = B.autor; d.append(t, a);
   if (B.napis) { const w = document.createElement('div'); w.className = 'wzor napis'; w.textContent = B.napis; d.appendChild(w); }   /* napis na środku okładki, np. „Dla dorosłych” */
   if (!CZ && B.id === 'demo-alicja-gotuje') { const w = document.createElement('div'); w.className = 'wzor'; w.innerHTML = 'wzór<small>nie zapisuje się</small>'; d.appendChild(w); }   /* w edytorze: ta książka to wzór, jak układać własną */
@@ -749,7 +757,7 @@ function idz(cel, potem) {
   kartka.addEventListener('transitionend', fin); setTimeout(fin, 1000); }
 
 function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart();
-  $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory(); dorPrzycisk();
+  $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory(); dorPrzycisk(); nowPrzycisk();
   $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
   setTimeout(() => { if (K === B && s === -1) { if (TEL) telIdz(0); else idz(0); } }, 520); }                 // okładka wjeżdża i sama się otwiera
@@ -927,6 +935,8 @@ $('sOlowek').onclick = e => { e.currentTarget.blur(); olWlacz(); };
 const DOR = 'Dla dorosłych';
 function dorPrzycisk() { $('kDor').classList.toggle('wl', !!K && K.napis === DOR); }
 $('kDor').onclick = e => { e.currentTarget.blur(); if (!K) return; if (K.napis === DOR) delete K.napis; else K.napis = DOR; dorPrzycisk(); zapiszPozniej(); rysuj(); };
+function nowPrzycisk() { $('kNow').classList.toggle('wl', !!K && !!K.now); }
+$('kNow').onclick = e => { e.currentTarget.blur(); if (!K) return; if (K.now) delete K.now; else K.now = 1; nowPrzycisk(); zapiszPozniej(); rysuj(); };
 $('sYT').onclick = e => { ytPole($('sYTLink').hidden); };
 $('sYTLink').oninput = e => { ytWkl = idFilmu(e.target.value); $('sYT').classList.toggle('got', !!ytWkl); e.target.classList.toggle('zle', !!e.target.value.trim() && !ytWkl); if (ytWkl) ytPole(false); ytLapka(!!ytWkl); };
 $('sYTLink').onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape' || e.key === 'Enter') ytPole(false); };

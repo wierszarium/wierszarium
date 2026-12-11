@@ -338,6 +338,14 @@ body.czyt #prawaKol { display: none !important; }
 .wbP { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .wbP button { padding: 15px 10px; border-radius: 12px; font: 18px Georgia, serif; background: rgba(10,20,28,.35); border: 1px solid rgba(216,180,106,.6); color: #f3ead6; }
 .wbP button:hover { background: rgba(216,180,106,.25); } .wbP button:first-child { grid-column: 1 / -1; background: rgba(216,180,106,.28); color: #fff3cf; font-weight: 700; }
+/* PÓŁKA PISARZA z bliska */
+#bPolka { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(8,4,2,.55); }
+.bpOkno { width: min(1000px, 94vw); padding: 22px 26px 24px; border-radius: 16px; background: radial-gradient(ellipse at 50% 0%, #4a2e1a, #1c0f07 80%); border: 1.5px solid rgba(216,180,106,.6); box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: szWej .28s ease-out both; }
+.bpGlowa { display: flex; align-items: center; gap: 16px; margin: 0 6px 14px; color: #f3ead6; font-family: Georgia, serif; }
+.bpGlowa img { width: 62px; height: 76px; object-fit: cover; border-radius: 4px; border: 2px solid #d8b46a; }
+.bpGlowa b { display: block; font: italic 700 28px Georgia, serif; color: #f1d48a; } .bpGlowa span { font: italic 16px Georgia, serif; opacity: .75; }
+#bpDeska .deska { margin: 0; } #bpDeska .tabl { cursor: default; }
+#bpWyjdz { display: block; margin: 16px auto 0; padding: 10px 40px; border-radius: 12px; font: 18px Georgia, serif; background: rgba(10,20,28,.35); border: 1px solid rgba(216,180,106,.6); color: #f3ead6; }
 /* SZAFA GRAJĄCA: ta sama szklana tafla co przy szybie */
 #bSzafa { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
 #bSzafa .szOkno { width: min(560px, 90vw); height: auto; max-height: 80vh; display: flex; flex-direction: column; padding: 26px 30px; }
@@ -1986,6 +1994,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 <div id="bCiemno"></div>
 <div id="bSzyba" hidden><div class="szOkno"><div class="szSz"><input id="szWej" type="text" placeholder="Szukaj miejscowości lub pisarza…" autocomplete="off" spellcheck="false"><div id="szLista"></div></div><div id="szMapa"></div></div></div>
 <div id="bSzafa" hidden><div class="szOkno"><h3>Szafa grająca</h3><div id="sfLista"></div><button id="sfStop">Stop</button></div></div>
+<div id="bPolka" hidden><div class="bpOkno"><div class="bpGlowa"><img id="bpFoto" alt=""><div><b id="bpKto"></b><span id="bpGdzie"></span></div></div><div id="bpDeska"></div><button id="bpWyjdz">Wyjdź</button></div></div>
 <div id="bWybor" hidden><div class="wbOkno"><b id="wbKto"></b><span id="wbGdzie"></span><div class="wbP"><button data-j="od">Przenieś mnie od razu</button><button data-j="pieszo">Idę pieszo</button><button data-j="hul" hidden>Hulajnoga</button><button data-j="quad" hidden>Quad</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -2302,11 +2311,14 @@ function kol(x, z, hw, hd, h, y) { wCols.push({ x, z, hw, hd, h: h || 3, y: y ||
   const b = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, h || 3, hd * 2)); b.position.set(x, (y || 0) + (h || 3) / 2, z); b.updateMatrixWorld(); bloki.push(b); }
 function sciana(x0, z0, x1, z1, h, m) { const x = (x0 + x1) / 2, z = (z0 + z1) / 2, w = Math.abs(x1 - x0), d = Math.abs(z1 - z0); bryla(w, h, d, m || M.sciana, x, h / 2, z); kol(x, z, w / 2, d / 2, h); }
 const wypelniacz = [], RAMY = [];   // RAMY: deski, boki, plecy i korony regałów — też po jednej siatce na materiał
-function rb(G, m, w, h, d, x, y, z) { RAMY.push({ G, m, w, h, d, x, y, z }); }   // książki „do ozdoby” — jedna siatka na wszystkie (InstancedMesh)
+function rb(G, m, w, h, d, x, y, z) { RAMY.push({ G, m, w, h, d, x, y, z }); }
+/* KAWAŁKI KORYTARZA: co 4 miejsca na regał — wszystko, co na nich stoi (regały, tomiki, zdjęcia, ozdobne książki), rysuje się tylko z bliska.
+   Dalej korytarz jest ciemny; idąc, zapalasz kolejne lampy i pojawiają się kolejne regały. Dzięki temu długi korytarz niczego nie zwalnia. */
+let KAWAL = null;   // książki „do ozdoby” — jedna siatka na wszystkie (InstancedMesh)
 const KOLORY_K = ['#5a1f1a', '#1f3a5a', '#234a2e', '#4a2a17', '#3b2a55', '#6b5a2a', '#2b2b2b', '#7a3b1e', '#2f4f4f', '#5e2a3a', '#40351f', '#1e2f40'];
 
 /* REGAŁ: 3,2 m szeroki, 7 m wysoki, 8 desek; ry — obrót (0 = przód do +z). p — pisarz albo null (regał tylko z ozdobnymi książkami) */
-function regal(cx, cz, ry, p) { const G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; scene.add(G);
+function regal(cx, cz, ry, p) { const G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; scene.add(G); G.userData.kaw = KAWAL; if (KAWAL) KAWAL.objs.push(G);
   const W = 3.2, D = 0.6, H = 7, poz = l => 0.12 + l * 0.98 + 0.025;
   rb(G, 'drewno2', W, H, 0.06, 0, H / 2, -D / 2 + 0.03); [-1, 1].forEach(s => rb(G, 'drewno', 0.09, H, D, s * (W / 2 - 0.045), H / 2, 0));
   for (let l = 0; l < 8; l++) rb(G, 'deska', W - 0.1, 0.05, D - 0.04, 0, poz(l) - 0.025, 0);
@@ -2338,13 +2350,14 @@ function regal(cx, cz, ry, p) { const G = new THREE.Group(); G.position.set(cx, 
     if (Math.random() < 0.06) { x += 0.08 + Math.random() * 0.25; continue; }   // przerwa między książkami
     const pochyl = Math.random() < 0.05 ? 0.18 : 0; wypelniacz.push({ G, x: x + t / 2 + (pochyl ? 0.04 : 0), y: poz(l) + h / 2, z: 0.02 + Math.random() * 0.04, t, h, d: 0.22 + Math.random() * 0.06, r: pochyl, k: KOLORY_K[(Math.random() * KOLORY_K.length) | 0] }); x += t + 0.004; } });
   return G; }
-function zrobRamy() { const o = new THREE.Object3D(), grupy = {}; RAMY.forEach(r => (grupy[r.m] = grupy[r.m] || []).push(r));
-  for (const k in grupy) { const L = grupy[k], im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M[k], L.length);
-    L.forEach((r, i) => { o.position.set(r.x, r.y, r.z); o.rotation.set(0, 0, 0); o.scale.set(r.w, r.h, r.d); o.updateMatrix(); o.matrix.premultiply(r.G.matrixWorld); im.setMatrixAt(i, o.matrix); }); scene.add(im); } }
-function zrobWypelniacz() { zrobRamy(); if (!wypelniacz.length) return; const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff, { roughness: .75 }), wypelniacz.length);
-  const o = new THREE.Object3D(), c = new THREE.Color();
-  wypelniacz.forEach((k, i) => { o.position.set(k.x, k.y, k.z); o.rotation.set(0, 0, k.r); o.scale.set(k.t, k.h, k.d); o.updateMatrix(); o.matrix.premultiply(k.G.matrixWorld); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(k.k).multiplyScalar(.8 + Math.random() * .4)); });
-  scene.add(im); }
+function zrobRamy() { const o = new THREE.Object3D(), grupy = new Map(); RAMY.forEach(r => { const k = r.m + '|' + (r.G.userData.kaw ? r.G.userData.kaw.id : 'hol'); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(r); });
+  grupy.forEach(L => { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M[L[0].m], L.length);
+    L.forEach((r, i) => { o.position.set(r.x, r.y, r.z); o.rotation.set(0, 0, 0); o.scale.set(r.w, r.h, r.d); o.updateMatrix(); o.matrix.premultiply(r.G.matrixWorld); im.setMatrixAt(i, o.matrix); }); scene.add(im); const kw = L[0].G.userData.kaw; if (kw) kw.objs.push(im); }); }
+function zrobWypelniacz() { zrobRamy(); if (!wypelniacz.length) return; const m0 = mat(0xffffff, { roughness: .75 }), grupy = new Map();
+  wypelniacz.forEach(k => { const kw = k.G.userData.kaw || null; if (!grupy.has(kw)) grupy.set(kw, []); grupy.get(kw).push(k); });
+  grupy.forEach((L, kw) => { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), m0, L.length), o = new THREE.Object3D(), c = new THREE.Color();
+    L.forEach((k, i) => { o.position.set(k.x, k.y, k.z); o.rotation.set(0, 0, k.r); o.scale.set(k.t, k.h, k.d); o.updateMatrix(); o.matrix.premultiply(k.G.matrixWorld); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(k.k).multiplyScalar(.8 + Math.random() * .4)); });
+    scene.add(im); if (kw) kw.objs.push(im); }); }
 
 /* ---------- postać (ta sama co w Tabby) ---------- */
 function osoba(kol) { const G = new THREE.Group(), P = {};
@@ -2490,7 +2503,7 @@ function planPietra(W8) { const K = W8.map((W, i) => { let n = 5; while (pojemno
 const przejscie = (C, q, j) => { const D = q < 0 ? C.sasN : C.sasS; return !!D && j % 4 === 3 && j < Math.min(C.nP, D.nP); };   // q −1: ściana od strony dalszego korytarza
 const xMiejsca = (C, j) => C.s * (NAWA.w + 2.6 + j * 3.6 + 1.6);
 function holIKorytarze(WOJ16) { PRAWDZIWA = scene;
-  [0, 1].forEach(f => nowePietro(f).plan = planPietra(WOJ16.slice(f * 8, f * 8 + 8))); PIETRA.forEach(P => budujNa(P, () => hol(P.f, P.plan)));   /* plany obu pięter najpierw — plan pięter na parterze pokazuje oba */
+  [0, 1].forEach(f => nowePietro(f).plan = planPietra(WOJ16.slice(f * 8, f * 8 + 8))); PIETRA.forEach(P => budujNa(P, () => hol(P.f, P.plan))); zimaZaOknem();   /* plany obu pięter najpierw — plan pięter na parterze pokazuje oba */
   zmienPietro(0); }
 function hol(f, K) {
   const podloga = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ map: parkiet, roughness: .7 })); podloga.rotation.x = -Math.PI / 2; scene.add(podloga);
@@ -2498,7 +2511,7 @@ function hol(f, K) {
   const dyw = new THREE.Mesh(new THREE.PlaneGeometry(4, dlN - 1), M.dywan); dyw.rotation.x = -Math.PI / 2; dyw.position.set(0, 0.012, sN); scene.add(dyw);
   [-1, 1].forEach(s => { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.14, dlN - 1), M.zloto); b.rotation.x = -Math.PI / 2; b.position.set(s * 1.95, 0.014, sN); scene.add(b); });
   bryla(NAWA.w * 2 + 1.2, 0.4, dlN + 1.2, M.sufit, 0, NAWA.h + 0.2, sN);
-  sciana(-NAWA.w - 0.6, NAWA.zS, NAWA.w + 0.6, NAWA.zS + 0.6, NAWA.h); sciana(-NAWA.w - 0.6, NAWA.zE - 0.6, NAWA.w + 0.6, NAWA.zE, NAWA.h);
+  sciana(-NAWA.w - 0.6, NAWA.zS, NAWA.w + 0.6, NAWA.zS + 0.6, NAWA.h); scianaZOknem();
   /* ściany boczne holu z otworami na korytarze (i na parterze — wnęka bibliotekarki) */
   [-1, 1].forEach(s => { const otw = K.filter(C => C.s === s).map(C => ({ zc: C.zc, hw: KW, h: KH }));
     if (s > 0 && f === 0) otw.push({ zc: WN.zc, hw: WN.hw, h: WN.h }); otw.sort((a, b) => b.zc - a.zc);
@@ -2593,11 +2606,62 @@ function korytarz(f, C) { const s = C.s, zc = C.zc, nP = C.nP, CL = 2.6 + nP * 3
   sciana(x1 + (s < 0 ? -0.6 : 0), zc - KW - 0.6, x1 + (s > 0 ? 0.6 : 0), zc + KW + 0.6, KH, M.sciana);
   bryla(CL, 0.3, KW * 2 + 1.2, M.sufit, s * (NAWA.w + 0.6 + CL / 2), KH + 0.15, zc);
   const dyw = new THREE.Mesh(new THREE.PlaneGeometry(CL, 2.8), M.dywan); dyw.rotation.x = -Math.PI / 2; dyw.position.set(xs, 0.012, zc); scene.add(dyw);
-  let n = 0; for (let j = 0; j < nP; j++) [-1, 1].forEach(q => { if (przejscie(C, q, j)) return; const p = lista[n++] || null, x = xMiejsca(C, j), z = zc + q * (KW - 0.3);
-    regal(x, z, q < 0 ? 0 : Math.PI, p); if (p) { p.spot = { x: x + (q < 0 ? -0.75 : 0.75), z: z - q * 1.9 };   /* stoi trochę z boku, żeby postać nie zasłaniała tomików */ p.patrz = q < 0 ? 0 : Math.PI; p.zc = zc; p.s = s; p.x = x; p.z = z; p.f = f; } });
-  for (let x = 4; x < CL; x += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 })); b.position.set(s * (NAWA.w + x), KH - 0.6, zc); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, s * (NAWA.w + x), KH - 0.2, zc); }
+  const KW_ = PIETRA[f].kawalki || (PIETRA[f].kawalki = []), LP = PIETRA[f].lampy || (PIETRA[f].lampy = []);
+  let n = 0; for (let j = 0; j < nP; j++) { if (j % 4 === 0) { KAWAL = { id: f + ':' + C.i + ':' + j, objs: [], x: s * (NAWA.w + 2.6 + (j + 2) * 3.6), z: zc }; KW_.push(KAWAL); } [-1, 1].forEach(q => { if (przejscie(C, q, j)) return; const p = lista[n++] || null, x = xMiejsca(C, j), z = zc + q * (KW - 0.3);
+    regal(x, z, q < 0 ? 0 : Math.PI, p); if (p) { p.spot = { x: x + (q < 0 ? -0.75 : 0.75), z: z - q * 1.9 };   /* stoi trochę z boku, żeby postać nie zasłaniała tomików */ p.patrz = q < 0 ? 0 : Math.PI; p.zc = zc; p.s = s; p.x = x; p.z = z; p.f = f; } }); } KAWAL = null;
+  for (let x = 4; x < CL; x += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x3a2a18 })); LP.push({ m: b, x: s * (NAWA.w + x), z: zc, v: 0 }); b.position.set(s * (NAWA.w + x), KH - 0.6, zc); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, s * (NAWA.w + x), KH - 0.2, zc); }
   const T = tabTex([{ t: duzaW(C.woj), r: 96, k: 'bold #px Georgia', y: .42 }, { t: lista.length ? odm(lista.length, 'pisarz', 'pisarzy', 'pisarzy') : '—', r: 40, k: 'italic #px Georgia', y: .78 }], 1024, 256);
   const tb = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(s * (NAWA.w - 0.02), KH + 1.4, zc); tb.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(tb); }
+
+/* ===== OKNO ZA WINDĄ: w ścianie na końcu holu (na obu piętrach) — za oknem zimowa noc: góry, śnieg, księżyc, gwiazdy. Mgła biblioteki tego nie zasłania. =====
+   Góry liczone tym samym szumem co losowe góry w Tabby (tbTerrNoise, kilka oktaw), tylko wyższe i dalej. */
+const OK = { x0: -4, x1: 4, y0: 2, y1: 9 };
+function tbTerrNoise(seed){ // szum simplex 2D z ziarnem — z Tabby
+  var a=seed|0;function rnd(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+  var p=new Uint8Array(256),i,j,t;for(i=0;i<256;i++)p[i]=i;for(i=255;i>0;i--){j=Math.floor(rnd()*(i+1));t=p[i];p[i]=p[j];p[j]=t;}
+  var P=new Uint8Array(512);for(i=0;i<512;i++)P[i]=p[i&255];
+  var G=[1,1,-1,1,1,-1,-1,-1,1,0,-1,0,0,1,0,-1],F2=0.5*(Math.sqrt(3)-1),G2=(3-Math.sqrt(3))/6;
+  function c(gi,x,y){var tt=0.5-x*x-y*y;if(tt<=0)return 0;tt*=tt;gi=(gi&7)*2;return tt*tt*(G[gi]*x+G[gi+1]*y);}
+  return function(x,y){var s=(x+y)*F2,i=Math.floor(x+s),j=Math.floor(y+s),t=(i+j)*G2,x0=x-(i-t),y0=y-(j-t),i1=x0>y0?1:0,j1=1-i1,ii=i&255,jj=j&255;
+    return 70*(c(P[ii+P[jj]],x0,y0)+c(P[ii+i1+P[jj+j1]],x0-i1+G2,y0-j1+G2)+c(P[ii+1+P[jj+1]],x0-1+2*G2,y0-1+2*G2));};
+}
+function scianaZOknem() { const z0 = NAWA.zE - 0.6, z1 = NAWA.zE, zc = (z0 + z1) / 2, H = NAWA.h, W = NAWA.w + 0.6;
+  bryla(W + OK.x0, H, 0.6, M.sciana, (-W + OK.x0) / 2, H / 2, zc); bryla(W - OK.x1, H, 0.6, M.sciana, (W + OK.x1) / 2, H / 2, zc);
+  bryla(OK.x1 - OK.x0, OK.y0, 0.6, M.sciana, 0, OK.y0 / 2, zc); bryla(OK.x1 - OK.x0, H - OK.y1, 0.6, M.sciana, 0, (H + OK.y1) / 2, zc);
+  kol(0, zc, W, 0.3, H);   // szyba: przejść się nie da
+  /* rama, parapet, szprosy, szyba */
+  const zr = z1 + 0.06, w = OK.x1 - OK.x0, h = OK.y1 - OK.y0, ym = (OK.y0 + OK.y1) / 2;
+  bryla(w + 0.5, 0.25, 0.25, M.drewno, 0, OK.y1 + 0.12, zr); bryla(w + 0.7, 0.14, 0.45, M.drewno, 0, OK.y0 - 0.07, zr + 0.1);
+  [-1, 1].forEach(s => bryla(0.25, h + 0.5, 0.25, M.drewno, s * (w / 2 + 0.12), ym, zr));
+  bryla(0.12, h, 0.12, M.drewno2, 0, ym, zc); [1, 2].forEach(k => bryla(w, 0.1, 0.12, M.drewno2, 0, OK.y0 + h * k / 3, zc));
+  const sz = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x9fc4e8, transparent: true, opacity: .08, depthWrite: false })); sz.position.set(0, ym, zc); scene.add(sz); }
+let SNIEG = null;
+function zimaZaOknem() { const S = PRAWDZIWA, Z = NAWA.zE - 0.6, noF = { fog: false };
+  /* niebo: granat u góry, jaśniejszy przy horyzoncie, gwiazdy */
+  const nT = plotno(1024, 512, (x, W, H) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050a1c'); g.addColorStop(.6, '#0f1c3a'); g.addColorStop(1, '#2a3a5e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 420; i++) { const r = Math.random(); x.fillStyle = `rgba(255,255,255,${.3 + r * .7})`; x.fillRect(Math.random() * W, Math.random() * H * .75, r < .9 ? 1 : 2, r < .9 ? 1 : 2); } });
+  const niebo = new THREE.Mesh(new THREE.PlaneGeometry(900, 450), new THREE.MeshBasicMaterial({ map: nT, ...noF })); niebo.position.set(0, 150, Z - 330); S.add(niebo);
+  /* księżyc z poświatą */
+  const kT = plotno(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 30, 128, 128, 128); g.addColorStop(0, 'rgba(255,250,225,.55)'); g.addColorStop(.35, 'rgba(200,215,255,.18)'); g.addColorStop(1, 'rgba(160,180,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#fbf6e2'; x.beginPath(); x.arc(128, 128, 34, 0, 7); x.fill(); x.fillStyle = 'rgba(190,185,160,.45)'; [[116, 118, 7], [140, 134, 5], [124, 144, 4], [138, 112, 3]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); });
+  const ks = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: kT, transparent: true, depthWrite: false, ...noF })); ks.position.set(38, 95, Z - 318); S.add(ks);
+  /* góry z szumu Tabby: siatka, wysokość = oktawy szumu, szczyty ośnieżone, kolory policzone od księżyca */
+  const N = tbTerrNoise(42), nx = 120, nz = 70, Wd = 640, Dd = 300, geo = new THREE.PlaneGeometry(Wd, Dd, nx, nz); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, kol = new Float32Array(pos.count * 3), wys = (x, z) => { let a = 1, f = 1 / 70, s = 0, n = 0; for (let o = 0; o < 4; o++) { s += N(x * f, z * f) * a; n += a; a *= .5; f *= 2; }
+    const dal = Math.max(0, Math.min(1, (-z - 15) / 230)); return Math.max(0, (s / n * 0.5 + 0.5)) * (3 + 55 * Math.pow(dal, 1.3)) - 1; };   /* blisko niskie pagórki, daleko wysokie szczyty */
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i) - Dd / 2; pos.setY(i, wys(x, z)); pos.setZ(i, z); }
+  geo.computeVertexNormals(); const nr = geo.attributes.normal, ksD = new V3(0.35, 0.55, -0.75).normalize();
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), sw = Math.max(0, nr.getX(i) * -ksD.x + nr.getY(i) * ksD.y + nr.getZ(i) * -ksD.z), snieg = y > 18 + Math.sin(pos.getX(i) * .05) * 6 || nr.getY(i) > .9;
+    const b = snieg ? [0.42, 0.47, 0.6] : [0.07, 0.09, 0.14], m = 0.3 + 0.8 * sw; kol[i * 3] = b[0] * m; kol[i * 3 + 1] = b[1] * m; kol[i * 3 + 2] = b[2] * m * 1.05; }
+  geo.setAttribute('color', new THREE.BufferAttribute(kol, 3));
+  const gory = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, ...noF })); gory.position.set(0, -0.6, Z - 6); S.add(gory);
+  /* śnieg: chmura płatków przed oknem, spada i wraca na górę */
+  const n = 1600, sp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { sp[i * 3] = (Math.random() - .5) * 60; sp[i * 3 + 1] = Math.random() * 30; sp[i * 3 + 2] = Z - 1 - Math.random() * 40; }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const pT = plotno(32, 32, (x) => { const g = x.createRadialGradient(16, 16, 1, 16, 16, 15); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); });
+  SNIEG = new THREE.Points(sg, new THREE.PointsMaterial({ map: pT, size: 0.22, transparent: true, depthWrite: false, opacity: .9, ...noF })); S.add(SNIEG); SNIEG.userData.dryf = new Float32Array(n).map(() => Math.random() * 6.28); }
+function sniegTik(dt) { if (!SNIEG) return; const p = SNIEG.geometry.attributes.position, a = p.array, d = SNIEG.userData.dryf, t = teraz;
+  for (let i = 0; i < d.length; i++) { a[i * 3 + 1] -= dt * (1.1 + (i % 7) * 0.12); a[i * 3] += Math.sin(t * 0.7 + d[i]) * dt * 0.35; if (a[i * 3 + 1] < -0.5) a[i * 3 + 1] += 30; } p.needsUpdate = true; }
 
 /* ===== KOT (model i ruchy wzięte z kota z Pokoju Alicji / straszny-dwor-ruiny-2: chodzi, siada, kładzie się, macha ogonem, mruga) =====
    Na każdym piętrze jeden kot: obchodzi hol dookoła i po drodze zagląda w wejścia korytarzy. Gdy podejdziesz blisko, patrzy na ciebie. */
@@ -2763,8 +2827,15 @@ function teleport(p) { const c = g('bCiemno'); c.classList.add('jest'); setTimeo
 /* zmienna patrz: w którą stronę zwrócony jest przód regału; postać staje przodem do regału */
 
 /* ---------- czytanie: ten sam czytnik co na półce; „← Półka” wraca do biblioteki ---------- */
+/* PÓŁKA PISARZA z bliska: zwykły kursor, tomiki stoją przodem (te same okładki co na półce Wierszarium), strzałki przewijają, klik otwiera książkę; „Wyjdź” — z powrotem do ludzika */
+function otworzPolke(p) { stan = 'polka'; zwolnijMysz(); g('bPodp').hidden = true; g('bPolka').hidden = false;
+  g('bpKto').textContent = p.nazwa; g('bpGdzie').textContent = p.miasto + ', ' + p.woj; const F = g('bpFoto'); F.hidden = !p.a.foto; if (p.a.foto) F.src = p.a.foto;
+  const tomy = p.ks.map(B => { const d = document.createElement('div'); d.className = 'tom'; d.appendChild(okladkaEl(B)); d.onclick = () => czytaj(B); return d; });
+  const D = deskaA(p.nazwa, tomy, null, 'bp'); g('bpDeska').replaceChildren(D); requestAnimationFrame(() => { const t = D.querySelector('.tasma'); if (t) t.dispatchEvent(new Event('scroll')); }); }
+function wyjdzZPolki() { g('bPolka').hidden = true; pauza(); wejdz(); }
+g('bpWyjdz').onclick = wyjdzZPolki; g('bPolka').onpointerdown = e => { if (e.target === g('bPolka')) wyjdzZPolki(); };
 function czytaj(B) { stan = 'czyta'; zwolnijMysz(); g('bPodp').hidden = true; g('bDymek').hidden = true; g('bCel').hidden = true; otworz(B); }
-new MutationObserver(() => { if (g('widok').hidden && stan === 'czyta') { pauza(); g('bCel').hidden = !celP; } }).observe(g('widok'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { if (g('widok').hidden && stan === 'czyta') { if (!g('bPolka').hidden) stan = 'polka'; else { pauza(); g('bCel').hidden = !celP; } } })   /* po zamknięciu książki wraca się na półkę pisarza */.observe(g('widok'), { attributes: true, attributeFilter: ['hidden'] });
 
 /* ---------- sterowanie ---------- */
 function wejdz() { const d = document.documentElement; try { if (!(document.fullscreenElement || document.webkitFullscreenElement)) { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { const r = f.call(d); if (r && r.catch) r.catch(() => {}); } } } catch (e) {}
@@ -2776,11 +2847,12 @@ document.addEventListener('mousemove', e => { if (stan !== 'gra' || !document.po
   camPitch = camStyle === 'fps' && !jazda ? ogr(camPitch, -1, 1) : ogr(camPitch, jazda ? -0.25 : -0.26, 1.2); });   /* ujemny = kamera nisko za plecami, patrzy w górę — najniżej tyle, żeby kamera z pełnej odległości ledwie dotknęła podłogi (bez przybliżania) */
 const KL = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ShiftLeft: 'sh', ShiftRight: 'sh', Space: 'sp' };
 document.addEventListener('keydown', e => { if (stan === 'czyta') return;
+  if (stan === 'polka') { if (e.code === 'Escape') { e.preventDefault(); wyjdzZPolki(); } return; }
   if (stan === 'szafa') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); zamknijUI(); } return; }
   if (stan === 'szyba' || stan === 'wybor') { if (e.code === 'Escape') { e.preventDefault(); zamknijUI(); } else if (stan === 'szyba' && document.activeElement !== g('szWej')) { if (e.code === 'KeyF' && tryb !== 'mapa') otworzSzybe('mapa'); else if (e.code === 'KeyE' && tryb !== 'szuk') otworzSzybe('szuk'); else if (e.code === 'KeyE' || e.code === 'KeyF') zamknijUI(); } return; }
   if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
   if (e.code === 'Tab') { e.preventDefault(); if (!jazda) { camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; } }
-  if (e.code === 'KeyE') { if (jazda) zsiadz(); else if (blisko === 'szyba') otworzSzybe('szuk'); else if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'drzwi') location.href = DOM; else if (blisko && blisko.G) wsiadz(blisko); else if (celK) czytaj(celK.userData.B); }
+  if (e.code === 'KeyE') { if (jazda) zsiadz(); else if (blisko === 'szyba') otworzSzybe('szuk'); else if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'drzwi') location.href = DOM; else if (blisko && blisko.G) wsiadz(blisko); else if (blisko && blisko.pis) otworzPolke(blisko.pis); }
   if (e.code === 'KeyF' && blisko === 'szyba' && !jazda) otworzSzybe('mapa'); });
 document.addEventListener('keyup', e => { if (KL[e.code]) keys[KL[e.code]] = 0; });
 addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
@@ -2800,13 +2872,10 @@ function rozejrzyj() { blisko = null; const P = g('bPodp'); let t = '';
   else if (cur === 0 && Math.hypot(cX - SZ.x, cZ - (SZ.z - 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
   else if (cur === 0 && Math.hypot(cX - drzwiP.x, cZ - drzwiP.z) < 2.2) { blisko = 'drzwi'; t = 'E — wróć do Wierszarium'; }
   else for (const k in POJ) { const v = POJ[k]; if (Math.hypot(cX - v.G.position.x, cZ - v.G.position.z) < v.P.r + 1.3) { blisko = v; t = 'E — wsiądź na ' + v.nazwa; break; } }
-  /* książka: promień ze środka ekranu, nie dalej niż na wyciągnięcie ręki */
-  let nowa = null; if (!jazda && !blisko) { rc.setFromCamera({ x: 0, y: 0 }, cam); rc.far = 12; const h = rc.intersectObjects(ksiazki3, false)[0];
-    if (h) nowa = h.object; else { const b = rc.intersectObjects(bloki, false)[0]; if (b) { let n = 0.45; ksiazki3.forEach(k => { const d = k.getWorldPosition(new V3()).distanceTo(b.point); if (d < n) { n = d; nowa = k; } }); } }   /* trochę obok książki też ją łapie */
-    if (nowa) { const w = nowa.getWorldPosition(new V3()); if (Math.hypot(w.x - cX, w.z - cZ) > 2.8) nowa = null; } }
-  if (nowa !== celK) { if (celK) { celK.position.z = celK.userData.z0; celK.userData.front.emissive.setHex(0); } celK = nowa; if (celK) { celK.position.z = celK.userData.z0 + 0.07; celK.userData.front.emissive.setHex(0x3a2a08); } }
-  if (celK) t = 'E — czytaj „' + String(celK.userData.B.tytul || '').replace(/\s+/g, ' ').trim() + '”';
-  P.textContent = t; P.hidden = !t || stan !== 'gra'; g('bMuszka').hidden = stan !== 'gra' || !!jazda;
+  /* regał pisarza: stoisz przed nim — E otwiera jego półkę (tomiki przodem, jak na półce Wierszarium) */
+  if (!jazda && !blisko) { let n = 2.4; PIS.forEach(p => { if (p.f !== cur || p.x == null) return; const fx = p.x + Math.sin(p.patrz) * 1.3, fz = p.z + Math.cos(p.patrz) * 1.3, d = Math.hypot(cX - fx, cZ - fz); if (d < n) { n = d; blisko = { pis: p }; } });
+    if (blisko) t = 'E — półka: ' + blisko.pis.nazwa; }
+  P.textContent = t; P.hidden = !t || stan !== 'gra'; g('bMuszka').hidden = true;
   /* dymek bibliotekarki nad jej głową */
   const D = g('bDymek'); if (blisko === 'szyba' && stan === 'gra') { const w = bibl.P.head.getWorldPosition(new V3()); w.y += 0.55; w.project(cam); D.style.left = ((w.x + 1) / 2 * innerWidth) + 'px'; D.style.top = ((1 - w.y) / 2 * innerHeight) + 'px'; D.hidden = false; } else D.hidden = true; }
 
@@ -2821,7 +2890,14 @@ function update(dt) {
     if (keys.sp && onGr) { vY = JF; onGr = false; } vY -= GR * dt; cY += vY * dt; if (cY <= 0) { cY = 0; vY = 0; onGr = true; }
     gracz.G.position.set(cX, cY, cZ); gracz.G.rotation.set(0, cAng, 0); animCh(dt); }
   kamera(jazda ? 5.5 : 4.6); }
-let teraz = 0;
+let teraz = 0, kawT = 0;
+const ZASIEG = 40, LAMPY_Z = 17, ciepla = new THREE.Color(0xffe2a8), zgaszona = new THREE.Color(0x3a2a18);
+let mgla = 1;
+function kawalkiTik(dt) { const P = PIETRA[cur]; if (!P) return; kawT -= dt;
+  /* mgła: w holu jasno jak dawniej (daleka mgła), w korytarzu blisko — dalsza część korytarza tonie w ciemności */
+  const wHolu = Math.abs(cX) <= NAWA.w + 0.6 ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;
+  if (kawT <= 0) { kawT = 0.2; (P.kawalki || []).forEach(k => { const v = Math.hypot(cX - k.x, cZ - k.z) < ZASIEG; if (k.vis !== v) { k.vis = v; k.objs.forEach(o => o.visible = v); } }); }
+  (P.lampy || []).forEach(L => { const cel = Math.hypot(cX - L.x, cZ - L.z) < LAMPY_Z ? 1 : 0; if (L.v === cel) return; L.v += Math.sign(cel - L.v) * Math.min(Math.abs(cel - L.v), dt * 2.5); L.m.material.color.copy(zgaszona).lerp(ciepla, L.v); }); }
 /* WINDA bez drzwi: stań na platformie — po chwili rusza (w górę z parteru, w dół z piętra 1); na nowym piętrze trzeba z niej zejść, żeby pojechała znowu */
 const WJ = { t: 0, czeka: 0, zeszla: true };
 function windaTik(dt) { if (jazda || !PIETRA[cur]) return; const w = PIETRA[cur].winda, na = Math.hypot(cX - w.x, cZ - w.z) < 1.0 && cY < 0.2;
@@ -2838,7 +2914,7 @@ function petla(t) { requestAnimationFrame(petla); const dt = Math.min(clock.getD
   /* bibliotekarka: patrzy na podchodzącego, poza tym pisze na szybie */
   if (bibl) { const bw = bibl.G.getWorldPosition(new V3()), dx = cX - bw.x, dz = cZ - bw.z, d = Math.hypot(dx, dz), H = bibl.P.head; const cel = d < 9 ? ogr(kat(Math.atan2(-dx, -dz), bibl.kat), -0.9, 0.9) : Math.sin(teraz * 0.4) * 0.25;
     H.rotation.y += (cel - H.rotation.y) * Math.min(1, dt * 4); H.rotation.x = d < 9 ? 0.1 : -0.22; const pis = d < 4 ? 0 : 1; bibl.P.armL.rotation.x = 1.15 + Math.sin(teraz * 9) * 0.06 * pis; bibl.P.armR.rotation.x = 1.15 + Math.sin(teraz * 9 + 1.7) * 0.06 * pis; }
-  if (scene && czajnik) para(dt); if (scene) szafaTik(dt); if (PIETRA[cur] && PIETRA[cur].kot) kotTick(PIETRA[cur].kot, dt); czytelnicyTik(dt);
+  kawalkiTik(dt); sniegTik(dt); if (scene && czajnik) para(dt); if (scene) szafaTik(dt); if (PIETRA[cur] && PIETRA[cur].kot) kotTick(PIETRA[cur].kot, dt); czytelnicyTik(dt);
   if (szybaM) szybaM.opacity = blisko === 'szyba' ? 0.8 : 0.5 + Math.sin(teraz * 2) * 0.05;
   if (sciezka) { sciezka.children.forEach(m => m.material.map.offset.y -= dt * 1.3); if (stan === 'gra' && (teraz - sciezkaT > 0.5) && Math.hypot(cX - sciezkaOd.x, cZ - sciezkaOd.z) > 1.2) { sciezkaT = teraz; rysujSciezke(); } }
   if (slup) slup.userData.r.rotation.z += dt; if (celP) { const d = Math.hypot(cX - celP.spot.x, cZ - celP.spot.z); g('bCel').textContent = celP.nazwa + ' · ' + (celP.f === cur ? Math.round(d) + ' m' : NAZWY_P[celP.f]); if (celP.f === cur && d < (jazda ? 3 : 2)) ustawCel(null); }
@@ -2846,8 +2922,8 @@ function petla(t) { requestAnimationFrame(petla); const dt = Math.min(clock.getD
   renderer.render(scene, cam); }
 
 /* ---------- start ---------- */
-function init() { scene = new THREE.Scene(); scene.background = new THREE.Color(0x120a05); scene.fog = new THREE.Fog(0x120a05, 26, 75);
-  cam = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.05, 300); renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+function init() { scene = new THREE.Scene(); scene.background = new THREE.Color(0x120a05); scene.fog = new THREE.Fog(0x120a05, 14, 44);
+  cam = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.05, 900); renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   g('b3d').appendChild(renderer.domElement); clock = new THREE.Clock();
   scene.add(new THREE.HemisphereLight(0xffe2b8, 0x3a2414, 0.75), new THREE.AmbientLight(0xffe8cc, 0.25)); lampaG = new THREE.PointLight(0xffd59a, 1.1, 17, 1.5); scene.add(lampaG);
   gracz = osoba({ koszula: 0x3366cc, spodnie: 0x444455, wlosy: 0x443322 }); bp = gracz.P; gracz.G.position.set(cX, 0, cZ);

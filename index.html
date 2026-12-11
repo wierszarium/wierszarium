@@ -2275,6 +2275,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 .skrzat, .zegarP { position: absolute; z-index: 1; pointer-events: none; animation: tPokaz .5s ease-out both; }
 .skrzat svg, .zegarP svg { display: block; overflow: visible; }
 .skrzat { left: 3px; top: 118.3px; width: 132.9px; height: 124px; }
+.skrzat.prawy { left: auto; right: 3px; transform: scaleX(-1); }   /* „Wszyscy pisarze”: drugi skrzat na półce z wyszukiwarką, oparty o prawy bok */
 .skrzat .skOko { transform-box: fill-box; transform-origin: 50% 50%; animation: skMrug 5.3s infinite; }
 @keyframes skMrug { 0%, 93.5%, 98.5%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
 .skrzat .skKartka { transform-box: view-box; transform-origin: 78.5px 69px; opacity: 0; animation: skKartka 11s infinite; }
@@ -2312,6 +2313,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     kreski +
     '<path class="zG" d="M50 55 V35" stroke="#2a1a0e" stroke-width="3.2" stroke-linecap="round"/><path class="zM" d="M50 56 V25.5" stroke="#2a1a0e" stroke-width="2.2" stroke-linecap="round"/>' +
     '<path class="zS" d="M50 59 V24" stroke="#a9302c" stroke-width="1" stroke-linecap="round"/><circle cx="50" cy="52" r="2.6" fill="#8a5f2a"/></svg>');
+  const skrzat2 = skrzat.cloneNode(true); skrzat2.classList.add('prawy');
   const zG = zegar.querySelector('.zG'), zM = zegar.querySelector('.zM'), zS = zegar.querySelector('.zS');
   function czas() { const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, g = d.getHours() % 12 + m / 60;
     zG.setAttribute('transform', 'rotate(' + (g * 30).toFixed(2) + ' 50 52)'); zM.setAttribute('transform', 'rotate(' + (m * 6).toFixed(2) + ' 50 52)'); zS.setAttribute('transform', 'rotate(' + s * 6 + ' 50 52)'); }
@@ -2321,9 +2323,11 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
   function ustaw() { const P = document.getElementById('polka'), L = P && !P.hidden ? [...document.querySelectorAll('#regal > .rzad')] : [];
     const gora = L.length && L[0] === document.querySelector('#regal > :first-child') && !L[0].querySelector('.tom.pisz') ? L[0] : null, dol = L.find(R => R.querySelector('.tom.pisz')) || null;
     if (gora) { if (skrzat.parentNode !== gora) gora.appendChild(skrzat); skrzat.hidden = false; skrzat.hidden = koliduje(skrzat, gora); } else if (skrzat.parentNode) skrzat.remove();
-    if (dol) { if (zegar.parentNode !== dol) dol.appendChild(zegar); zegar.hidden = false; zegar.hidden = koliduje(zegar, dol); } else if (zegar.parentNode) zegar.remove(); }
+    if (dol) { if (zegar.parentNode !== dol) dol.appendChild(zegar); zegar.hidden = false; zegar.hidden = koliduje(zegar, dol); } else if (zegar.parentNode) zegar.remove();
+    const szuk = P && !P.hidden ? document.querySelector('#regal > .deska[data-k="szuk"]') : null;
+    if (szuk) { if (skrzat2.parentNode !== szuk) szuk.appendChild(skrzat2); const a = skrzat2.getBoundingClientRect(); skrzat2.hidden = false; skrzat2.hidden = [...szuk.querySelectorAll('.nowP:not([hidden]) .nowG, .szukGora')].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right + 8 && a.right > b.left - 8 && a.top < b.bottom; }); } else if (skrzat2.parentNode) skrzat2.remove(); }
   new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
-  addEventListener('resize', ustaw); ustaw();
+  addEventListener('resize', ustaw); addEventListener('resize-nowosci', ustaw); ustaw();
 })();
 </script>
 <style>
@@ -2365,6 +2369,49 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     if (dol) { if (el.parentNode !== dol) dol.appendChild(el); el.hidden = false; lancuch(); el.hidden = koliduje(dol); } else if (el.parentNode) el.remove(); }
   new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', ustaw); ustaw();
+})();
+</script>
+<style>
+/* ===== NOWOŚCI (tylko półka główna, „Wszyscy pisarze”, półka z wyszukiwarką): do 10 ostatnio opublikowanych nowości ze wszystkich półek sieci — książki z datą publikacji (nowData) wpisaną przez edytor
+   przy „Zapisz zip do publikacji”. Stoją grzbietami, o połowę niższe od zwykłych książek, lekko pochylone; najnowsza z lewej. Klik otwiera książkę. Gdy wyszukiwarka pokazuje podpowiedzi, grzbiety się chowają. ===== */
+.nowP { position: absolute; left: 50%; top: 130px; z-index: 1; height: 106px; display: flex; align-items: flex-end; gap: 4px; padding-right: 16px; transform: translateX(-50%); animation: tPokaz .5s ease-out both; }
+.nowP[hidden], .nowNap[hidden] { display: none; }
+.nowG { position: relative; flex: none; width: 27px; height: 106px; padding: 0; border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer; transform: rotate(7deg); transform-origin: 100% 100%; transition: transform .25s;
+  background: linear-gradient(90deg, rgba(0,0,0,.42) 0, rgba(255,255,255,.14) 22%, rgba(255,255,255,.04) 55%, rgba(0,0,0,.34) 100%), var(--kol, #5a1f1a); box-shadow: 2px 3px 5px rgba(0,0,0,.55); }
+.nowG::before { content: ''; position: absolute; left: 3px; right: 3px; top: 7px; bottom: 7px; border-top: 1.5px solid rgba(216,180,106,.8); border-bottom: 1.5px solid rgba(216,180,106,.8); }
+.nowG span { position: absolute; left: 0; right: 0; top: 12px; bottom: 12px; writing-mode: vertical-rl; font: 700 10px/27px Georgia, 'Times New Roman', serif; letter-spacing: .03em; color: var(--zloto); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nowG:hover { transform: rotate(7deg) translateY(-7px); }
+.nowP::after { content: ''; position: absolute; right: 0; bottom: 0; width: 13px; height: 62px; border-radius: 2px 5px 0 0; background: linear-gradient(90deg, #f0d593, #b58a3c 60%, #7a5a22); box-shadow: 2px 2px 4px rgba(0,0,0,.6); }   /* podpórka — o nią opiera się ostatnia książka */
+.nowNap { position: absolute; left: 30px; top: 178px; z-index: 1; display: flex; align-items: center; gap: 9px; pointer-events: none; font: italic 700 21px/1 Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: var(--zloto); text-shadow: 0 0 12px rgba(216,180,106,.45), 0 2px 3px rgba(0,0,0,.8); animation: nowLew 2.8s ease-in-out infinite alternate; }
+.nowNap svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.7)); }
+@keyframes nowLew { from { transform: translateY(-5px); } to { transform: translateY(4px); } }
+body.tel .nowP { top: 108px; height: 100px; gap: 3px; } body.tel .nowG { width: 24px; height: 100px; } body.tel .nowG span { line-height: 24px; } body.tel .nowG:hover { transform: rotate(7deg); }
+@media (prefers-reduced-motion: reduce) { .nowNap { animation: none; } }
+</style>
+<script>
+(function(){
+  if (!window.POLKA_CZYTANIE || !document.body.classList.contains('glowna')) return;
+  const ILE = 10, TEL = document.body.classList.contains('tel');
+  const P = document.createElement('div'); P.className = 'nowP'; P.hidden = true;
+  const N = document.createElement('div'); N.className = 'nowNap'; N.hidden = true;
+  N.innerHTML = '<span>Nowości</span><svg viewBox="0 0 46 18" width="46" height="18"><path d="M2 9h36" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M31 2.5l10 6.5-10 6.5" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  let L = [], lista = null;
+  /* nowości: książki z półek sieci z datą publikacji; data z przyszłości (źle ustawiony zegar u pisarza) się nie liczy */
+  function zbierz() { const granica = Date.now() + 864e5;
+    L = SIEC.flatMap(p => p.ksiazki.map(B => ({ B, p }))).filter(x => +x.B.nowData > 0 && +x.B.nowData <= granica).sort((a, b) => b.B.nowData - a.B.nowData).slice(0, ILE);
+    P.innerHTML = ''; L.forEach(x => { const g = document.createElement('button'), t = document.createElement('span'), tyt = String(x.B.tytul || '').replace(/\s+/g, ' ').trim();
+      g.className = 'nowG'; g.style.setProperty('--kol', x.B.kolor); g.title = [tyt, nazwaA(x.p)].filter(Boolean).join(' — '); t.textContent = tyt; g.appendChild(t); g.onclick = () => { g.blur(); otworz(x.B); }; P.appendChild(g); });
+    ustaw(); }
+  function ustaw() { const pol = document.getElementById('polka'), D = pol && !pol.hidden ? document.querySelector('#regal > .deska[data-k="szuk"]') : null; if (!D) return;
+    if (P.parentNode !== D) D.append(P, N);
+    const l = D.querySelector('.szukLista'); if (l && l !== lista) { lista = l; new MutationObserver(ustaw).observe(l, { childList: true }); }
+    P.hidden = !L.length || !!(l && l.children.length);   /* podpowiedzi wyszukiwarki rozwijają się w tym samym miejscu */
+    N.hidden = true; if (!P.hidden && !TEL) { N.hidden = false; N.hidden = N.getBoundingClientRect().right + 14 > P.getBoundingClientRect().left; }
+    dispatchEvent(new Event('resize-nowosci')); }
+  new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true });
+  new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', ustaw);
+  wczytajSiec().then(zbierz);
 })();
 </script>
 </body>

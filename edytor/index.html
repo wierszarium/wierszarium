@@ -245,6 +245,7 @@ body.czyt #prawaKol { display: none !important; }
   .szukRzad { padding: 3px 10px; color: #e6d3a3; cursor: pointer; border-radius: 6px; } .szukRzad:hover { background: rgba(214,178,106,.12); }
   .szukNazwa { color: var(--zloto); } .szukTyp { opacity: .6; font-style: italic; }
   body.tel .szukBlok { height: 208px; padding: 0 14px; } body.tel .szukGora { flex-direction: column; gap: 8px; } body.tel .szukPole { width: 100%; } body.tel .szukStos, body.tel .szukCien, body.tel .szukWej { height: 44px; line-height: 44px; }
+  .mapaLok { display: flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; background: #fff; cursor: pointer; }   /* znaczek „gdzie jestem” na mapie (telefon) */
   #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
   #mapaM { position: relative; flex: 1; background: #2a1a0e; } .mapaLista button { display: block; width: 100%; margin: 4px 0; padding: 5px 10px; font: 14px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 6px; cursor: pointer; } .mapaLista button:hover { background: #f3e3c3; } body.tel .szukLista { min-height: 80px; }
@@ -1918,14 +1919,31 @@ function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi',
   szukDeska = D; return D; }
 /* MAPA POEZJI: każdy pisarz z zaznaczonym miejscem natchnienia to złota kropka; klik prowadzi na jego półkę (jak wyszukiwarka) */
 let mapaP = null, mapaWarstwa = null;
+/* GDZIE JESTEM (tylko telefon): znaczek pod + i − na mapie poezji — klik pyta o zgodę na lokalizację, pokazuje niebieską kropkę z kółkiem dokładności
+   i ustawia mapę na ciebie; kropka idzie razem z tobą. Po zamknięciu mapy telefon przestaje śledzić położenie. */
+const LOK = { watch: null, kropka: null, kolo: null, pierwszy: true };
+function lokStop() { if (LOK.watch != null) { navigator.geolocation.clearWatch(LOK.watch); LOK.watch = null; } }
+function lokalizacja(L) { if (!navigator.geolocation) return;
+  const C = L.Control.extend({ options: { position: 'topleft' }, onAdd() { const b = L.DomUtil.create('a', 'leaflet-bar mapaLok'); b.href = '#'; b.title = 'Gdzie jestem';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4" fill="#1a73e8"/><circle cx="12" cy="12" r="8" fill="none" stroke="#1a73e8" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#1a73e8" stroke-width="2"/></svg>';
+    L.DomEvent.on(b, 'click', e => { L.DomEvent.stop(e); lokStart(L); }); return b; } });
+  new C().addTo(mapaP); }
+function lokStart(L) { LOK.pierwszy = true; if (LOK.kropka) mapaP.setView(LOK.kropka.getLatLng(), Math.max(mapaP.getZoom(), 13));
+  if (LOK.watch != null) return;
+  LOK.watch = navigator.geolocation.watchPosition(p => { const ll = [p.coords.latitude, p.coords.longitude], r = p.coords.accuracy || 30;
+      if (!LOK.kropka) { LOK.kolo = L.circle(ll, { radius: r, color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: .12, interactive: false }).addTo(mapaP);
+        LOK.kropka = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }).addTo(mapaP); }
+      else { LOK.kropka.setLatLng(ll); LOK.kolo.setLatLng(ll).setRadius(r); }
+      if (LOK.pierwszy) { LOK.pierwszy = false; mapaP.setView(ll, Math.max(mapaP.getZoom(), 13)); } },
+    () => { lokStop(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }); }
 function otworzMapePoezji() { let o = $('mapaP');
   if (!o) { document.body.insertAdjacentHTML('beforeend', '<div id="mapaP" hidden><div class="mapaGora"><button id="mapaWroc">← Półka</button><b>Mapa poezji</b></div><div id="mapaM"></div></div>'); o = $('mapaP');
-    $('mapaWroc').onclick = () => { o.hidden = true; }; o.addEventListener('keydown', e => { if (e.key === 'Escape') o.hidden = true; }); }
+    $('mapaWroc').onclick = () => { o.hidden = true; lokStop(); }; o.addEventListener('keydown', e => { if (e.key === 'Escape') { o.hidden = true; lokStop(); } }); }
   o.hidden = false;
-  wczytajLeaflet().then(L => { if (!mapaP) { mapaP = L.map('mapaM', { zoomControl: true }); kafle(L).addTo(mapaP); mapaP.setView([52.1, 19.4], 6); }
+  wczytajLeaflet().then(L => { if (!mapaP) { mapaP = L.map('mapaM', { zoomControl: true }); kafle(L).addTo(mapaP); mapaP.setView([52.1, 19.4], 6); if (TEL) lokalizacja(L); }
     mapaP.invalidateSize(); if (mapaWarstwa) mapaWarstwa.remove(); mapaWarstwa = L.layerGroup().addTo(mapaP);
     const A = AUTORZY(), grupy = new Map(); A.forEach(a => { if (!a.miejsce) return; const k = a.miejsce.lat + '|' + a.miejsce.lng; if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(a); });
-    const idz = a => { o.hidden = true; wybierzA(a.woj, a.miasto, nrA(a, A)); }, pkt = [];
+    const idz = a => { o.hidden = true; lokStop(); wybierzA(a.woj, a.miasto, nrA(a, A)); }, pkt = [];
     grupy.forEach(G => { const p = [G[0].miejsce.lat, G[0].miejsce.lng]; pkt.push(p);
       const k = L.circleMarker(p, { radius: 9, color: '#7a5418', weight: 2, fillColor: '#e2b955', fillOpacity: .95 }).addTo(mapaWarstwa);
       k.bindTooltip(G.map(nazwaA).join(', '), { direction: 'top', offset: [0, -8] });

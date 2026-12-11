@@ -683,7 +683,7 @@ const telCo = () => { const c = coWidac(s); return telStr === 'l' ? c.l : c.p; }
 const telLista = () => ['okl'].concat([...Array(K.strony.length).keys()]);
 function telNa(co) { if (co === 'okl') { s = -1; telStr = 'p'; } else { s = rozkladowkaStrony(co); telStr = co % 2 === 1 ? 'l' : 'p'; } akt = null; rysuj(); telSkala(); }
 function telIdz(co, wst, potem) { if (!K) return; if (co === telCo()) { if (potem) potem(); return; } const P = $('ksiazkaPole'); telLeci = true; P.classList.toggle('wst', !!wst); P.classList.add('telZ');
-  setTimeout(() => { telNa(co); P.classList.remove('telZ'); telLeci = false; if (potem) potem(); }, 180); }
+  setTimeout(() => { if (K) telNa(co); P.classList.remove('telZ'); telLeci = false; if (K && potem) potem(); }, 180); }
 function telKrok(d) { if (!K || telLeci) return; const L = telLista(), i = Math.max(0, L.indexOf(telCo())), j = Math.max(0, Math.min(L.length - 1, i + d)); if (j !== i) telIdz(L[j], d < 0); }
 if (TEL && CZ) { let x0 = null, y0 = 0; $('scena').addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
   $('scena').addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) telKrok(dx < 0 ? 1 : -1); }); }
@@ -754,7 +754,7 @@ function idz(cel, potem) {
   if (naprzod) wstaw($('pPrawa'), nowe.p); else wstaw($('pLewa'), nowe.l);     // pod kartką od razu to, co się odsłoni
   s = cel;
   requestAnimationFrame(() => requestAnimationFrame(() => { kartka.style.transform = `rotateY(${naprzod ? -180 : 180}deg)`; }));
-  let koniec = false; const fin = () => { if (koniec) return; koniec = true; kartka.remove(); leci = false; rysuj(); if (potem) potem(); };
+  let koniec = false; const fin = () => { if (koniec) return; koniec = true; kartka.remove(); leci = false; if (!K) return; rysuj(); if (potem) potem(); };   /* książka zamknięta w trakcie przewracania (powrót na półkę) — nie ma już czego rysować */
   kartka.addEventListener('transitionend', fin); setTimeout(fin, 1000); }
 
 function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart();

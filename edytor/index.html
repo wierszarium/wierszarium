@@ -492,7 +492,8 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
   if (gdzie < 0) return napisNaChwile(b, 'Nie udało się zapisać');
   /* zdjęcia z książek (i z pieśni) wychodzą do folderu foto; w półce zostaje tylko ścieżka foto/… — te same zdjęcia raz */
   const ksiazki = JSON.parse(JSON.stringify(doZapisu())), foto = [], juz = new Map(), teraz = Date.now();
-  ksiazki.forEach(B => { if (B.now) B.nowData = teraz; delete B.now; });   /* nowości: do publikacji idą z datą tej publikacji, bez znaku z edytora */
+  const pustaK = B => (B.strony || []).every(S => S.typ === 'tekst' && !S.t && !(S.ob || []).length);   /* pusta książka nie jest nowością — znak zostaje jej w edytorze do czasu, aż coś w niej będzie */
+  ksiazki.forEach(B => { if (B.now && !pustaK(B)) B.nowData = teraz; delete B.now; });   /* nowości: do publikacji idą z datą tej publikacji, bez znaku z edytora */
   const wynies = src => { if (typeof src !== 'string' || !/^data:/.test(src)) return src; if (juz.has(src)) return juz.get(src); const x = zDataUrl(src); if (!x) return src;
     const n = 'foto/zdjecie-' + String(foto.length + 1).padStart(3, '0') + '.' + x.roz; foto.push({ n, d: x.d }); juz.set(src, n); return n; };
   ksiazki.forEach(B => { (B.strony || []).concat((B.okl && B.okl.s) || []).forEach(S => (S.ob || []).forEach(o => { o.src = wynies(o.src); }));
@@ -504,7 +505,7 @@ async function zapiszDoCzytania(b) { if (K) { clearTimeout(zapCzas); await bazaR
     catch (e) { if (e && e.name === 'AbortError') return; return napisNaChwile(b, 'Nie udało się zapisać'); } }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(zip); a.download = plik; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   /* półka opublikowana: złote ramki znikają ze wszystkich książek, a opublikowanym nowościom zostaje data publikacji */
-  const byly = KS.filter(B => B.now); if (byly.length) { byly.forEach(B => { if (!B.demo) B.nowData = teraz; delete B.now; }); await bazaRob('readwrite', st => byly.forEach(B => st.put(JSON.parse(JSON.stringify(B))))); if (K) cofStart(); nowPrzycisk(); zmianaP(); rysujPolke(); }
+  const byly = KS.filter(B => B.now && !pustaK(B)); if (byly.length) { byly.forEach(B => { if (!B.demo) B.nowData = teraz; delete B.now; }); await bazaRob('readwrite', st => byly.forEach(B => st.put(JSON.parse(JSON.stringify(B))))); if (K) cofStart(); nowPrzycisk(); zmianaP(); rysujPolke(); }
   napisNaChwile(b, 'Zapisano'); }
 /* HTML DO PRZEGLĄDANIA: jeden plik — półka do czytania ze zdjęciami w środku (cięższy, ale wystarczy go wysłać i otworzyć) */
 async function zapiszHtmlPrzegl(b) { if (K) { clearTimeout(zapCzas); await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(K)))); }
@@ -581,7 +582,7 @@ const nrNa = (i, pid) => (naStronie(i).find(x => x.pid === pid) || { nr: 0 }).nr
 const T = i => { if (jOkl(i)) return K.okl.s[+i[1]] || null; if (typeof i === 'string') { const S = K.strony[parseInt(i)], U = S && S.typ === 'nuty' && S.nr === 0 ? K.piesni[S.pid] : null; return U ? U.nad : null; } const S = K.strony[i]; if (!S) return null; if (S.typ === 'tekst') return S; const pp = podPid(i); return pp ? K.piesni[pp].pod : null; };
 const goraPod = i => { const S = K.strony[i]; if (!S || S.typ !== 'nuty') return null; const D = dolStr(i), U = K.piesni[D.pid], dl = (SVGD.get(D.pid) || [])[D.nr] || MB; return Math.max(GT(), Math.round(dl / Q + 10 + (U.pod.y || 0) / Q)); };   // góra pola tekstu pod nutami (jednostki ekranu)
 const miejscePod = i => PH - MB / Q - 16 - goraPod(i) >= 18;                    // czy pod nutami jest miejsce choć na linijkę
-const nowaKsiazka = () => ({ id: Date.now() + Math.floor(Math.random() * 1000), tytul: 'Nowa książka', autor: '', kolor: KOLORY[KS.length % KOLORY.length], format: 'pion', marg: { l: 0, p: 0 }, piesni: {}, oprawa: { typ: 'klej', mm: 0, pokaz: false }, okl: { pokaz: false, s: [nowaStr(), nowaStr(), nowaStr(), nowaStr()] }, uklad: { typ: 'srodek', od: 1 }, strony: [nowaStr(), nowaStr()] });
+const nowaKsiazka = () => ({ id: Date.now() + Math.floor(Math.random() * 1000), tytul: 'Nowa książka', autor: '', now: 1, kolor: KOLORY[KS.length % KOLORY.length], format: 'pion', marg: { l: 0, p: 0 }, piesni: {}, oprawa: { typ: 'klej', mm: 0, pokaz: false }, okl: { pokaz: false, s: [nowaStr(), nowaStr(), nowaStr(), nowaStr()] }, uklad: { typ: 'srodek', od: 1 }, strony: [nowaStr(), nowaStr()] });
 
 // ===== PÓŁKA =====
 function okladkaEl(B) { const d = document.createElement('div'); d.className = 'okladka' + (!CZ && B.now ? ' now' : ''); d.style.setProperty('--kol', B.kolor);

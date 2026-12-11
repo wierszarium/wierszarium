@@ -18,7 +18,7 @@
   /* ===== PÓŁKA ===== */
   #polka { position: absolute; inset: 0; overflow-y: auto; padding: 34px 5vw 60px; }
   .polkaPasek { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -12px 0 30px; } .polkaPasek input { width: 190px; font: 600 15px 'Outfit', 'Segoe UI', sans-serif; color: var(--atrament); background: var(--kosc); border: 1px solid #3d2a18; border-radius: 8px; padding: 7px 10px; outline: none; user-select: text; }
-  body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki):not(#kSerce), body.czyt .dol > :not(#kIle) { display: none !important; }
+  body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki):not(#kSerce):not(#kLubie), body.czyt .dol > :not(#kIle) { display: none !important; }
   button.zm { border-color: var(--zloto); color: var(--zloto); }
   #polka h1 { font: 700 26px Georgia, 'Times New Roman', serif; letter-spacing: .08em; color: var(--zloto); text-align: center; margin: 0 0 30px; }
   .regal { max-width: 1100px; margin: 0 auto; }
@@ -259,7 +259,9 @@ body.czyt #prawaKol { display: none !important; }
   .ulP { position: absolute; right: 28px; top: 233px; z-index: 2; height: 24px; padding: 0 12px 0 9px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; font: 700 13px/22px Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #f1d48a; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); cursor: pointer; }
   .ulP:hover { filter: brightness(1.2); } .ulP.wl { color: #2a1a08; background: linear-gradient(180deg, #f0d894, #c9a14a); border-color: #f3e2ae; } .ulP.wl span { color: #a3201a; } .ulP span { color: #e0443a; font-size: 14px; line-height: 1; } body.tel .ulP { top: 205px; right: 14px; }
   .deska > .ulP { top: 233px; }
-  body.czyt #kSerce { display: inline-block; font-size: 19px; line-height: 1; padding: 6px 13px; } body.czyt #kSerce[hidden] { display: none; } #kSerce.wl { color: #e0443a; border-color: #e0443a; }
+  body.czyt #kSerce { display: inline-block; } body.czyt #kSerce[hidden] { display: none; } #kSerce.wl { color: #e0443a; border-color: #e0443a; }
+  /* POLUBIENIE: serduszko z liczbą obok „Ulubione” — klik dolicza 1 (drugi klik cofa); liczba wspólna dla tomiku, gdziekolwiek jest czytany */
+  body.czyt #kLubie { display: inline-flex; align-items: center; gap: 7px; line-height: 1; padding: 6px 13px; } body.czyt #kLubie[hidden] { display: none; } #kLubie span { font-size: 19px; line-height: 1; } #kLubie b { font-weight: 600; } #kLubie b:empty { display: none; } #kLubie.wl { color: #e0443a; border-color: #e0443a; }
   #ulRamka { position: fixed; inset: 0; z-index: 60; background: rgba(15,8,3,.55); display: flex; align-items: center; justify-content: center; }
   .ulOkno { background: #f3ead6; color: #2a1a0e; border: 2px solid #d6b26a; border-radius: 12px; padding: 18px 22px; box-shadow: 0 14px 40px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; gap: 12px; font-family: Georgia, 'Times New Roman', serif; }
   .ulOkno b { font-size: 18px; } .ulPola { display: flex; align-items: center; gap: 8px; } .ulPola i { font-style: normal; font-size: 20px; color: #5a3a22; }
@@ -311,7 +313,7 @@ body.czyt #prawaKol { display: none !important; }
 
 <div id="widok" hidden>
   <div class="pasek">
-    <button id="doPolki">← Półka</button><button id="kSerce" class="tylkoCz" hidden>♡</button>
+    <button id="doPolki">← Półka</button><button id="kSerce" class="tylkoCz" hidden>Ulubione</button><button id="kLubie" class="tylkoCz" hidden><span>♡</span><b></b></button>
     <input type="text" id="kTytul" placeholder="Tytuł" maxlength="80">
     <input type="text" id="kAutor" placeholder="Autor" maxlength="60">
     <div class="kolory" id="kKolory"></div>
@@ -1751,8 +1753,25 @@ function ulDociagnij() { const juz = new Set(SIEC.flatMap(p => p.ksiazki.map(B =
     fetch(a, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r.text() : null).then(h => { const d = h && daneZPolki(h, a); if (!d) return;
       UL.obce.set(bezWww(a), (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'u' + UL.obce.size + n + '-' + B.id, _adr: a, _id0: B.id }))); ulOdswiez(); }).catch(() => {}).finally(() => clearTimeout(t)); }); }
 function ulOdswiez() { ulSerce(); if (CZ && !$('polka').hidden && trybA === 'moja') rysujPolke(); }
-function ulSerce() { const b = $('kSerce'); if (!b) return; b.hidden = !UL.ks; const j = ulJest(UL.ks); b.textContent = j ? '♥' : '♡'; b.classList.toggle('wl', j); b.title = j ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'; }
-function ulKsiazka(B) { UL.ks = ulKlucz(B); ulSerce(); }
+function ulSerce() { const b = $('kSerce'); if (!b) return; b.hidden = !UL.ks; const j = ulJest(UL.ks); b.classList.toggle('wl', j); b.title = j ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'; }
+function ulKsiazka(B) { UL.ks = ulKlucz(B); ulSerce(); lbKsiazka(); }
+/* ===== POLUBIENIA: każdy tomik ma w Firebase swoją liczbę serduszek (liczniki/serce-…, pole count — obok licznika wejść). Tomik = adres półki + numer książki, więc liczba jest ta sama
+   na półce pisarza i na Wierszarium. Kto polubił, pamięta przeglądarka (jedno serduszko na tomik); kod ulubionych nie jest do tego potrzebny. Bez serduszka są te same książki co bez ulubionych. ===== */
+const LB = { ks: null, id: '', n: null, leci: false };
+const lbSkrot = t => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x85ebca6b) + (b >>> 13) | 0; } return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0'); };
+const lbDok = id => 'projects/' + UL.projekt + '/databases/(default)/documents/liczniki/' + id;
+const lbMoje = () => { try { const L = JSON.parse(localStorage.getItem('wierszarium-polubione') || '[]'); return Array.isArray(L) ? L.map(String) : []; } catch (e) { return []; } };
+const lbZapMoje = L => { try { localStorage.setItem('wierszarium-polubione', JSON.stringify(L.slice(-2000))); } catch (e) {} };
+function lbRysuj() { const b = $('kLubie'); if (!b) return; b.hidden = !LB.ks; if (!LB.ks) return; const j = lbMoje().includes(LB.id); b.classList.toggle('wl', j); b.firstChild.textContent = j ? '♥' : '♡'; b.lastChild.textContent = LB.n > 0 ? LB.n.toLocaleString('pl-PL') : ''; b.title = j ? 'Cofnij polubienie' : 'Lubię to'; }
+function lbKsiazka() { LB.ks = UL.ks; LB.n = null; LB.id = LB.ks ? 'serce-' + lbSkrot(bezWww(LB.ks.a) + '|' + LB.ks.i) : ''; lbRysuj(); if (!LB.ks) return; const id = LB.id;
+  fetch('https://firestore.googleapis.com/v1/' + lbDok(id) + '?key=' + UL.klucz, { cache: 'no-store' }).then(r => r.status === 404 ? { fields: {} } : r.ok ? r.json() : null).then(o => { if (!o || LB.id !== id) return; const v = o.fields && o.fields.count; LB.n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); lbRysuj(); }).catch(() => {}); }
+async function lbPrzelacz() { if (!LB.ks || LB.leci) return; const id = LB.id, stare = lbMoje(), byl = stare.includes(id), d = byl ? -1 : 1, n0 = LB.n; LB.leci = true;
+  lbZapMoje(byl ? stare.filter(x => x !== id) : stare.concat([id])); if (LB.n != null) LB.n = Math.max(0, LB.n + d); lbRysuj();
+  try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + UL.projekt + '/databases/(default)/documents:commit?key=' + UL.klucz, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: [{ update: { name: lbDok(id) }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: String(d) } }] }] }) }); if (!r.ok) throw 0;
+    const o = await r.json(), v = o && o.writeResults && o.writeResults[0] && o.writeResults[0].transformResults && o.writeResults[0].transformResults[0]; if (v && LB.id === id) LB.n = Math.max(0, +(v.integerValue || v.doubleValue) || 0); }
+  catch (e) { lbZapMoje(stare); if (LB.id === id) LB.n = n0; ulInfo('Nie udało się zapisać polubienia'); }
+  LB.leci = false; if (LB.id === id) lbRysuj(); }
 async function ulPrzelacz() { const k = UL.ks; if (!k) return; const stara = UL.lista;
   if (ulJest(k)) UL.lista = stara.filter(e => !ulTen(e, k)); else { if (stara.length >= UL.max) return ulInfo('Na liście ulubionych mieści się ' + UL.max + ' książek'); UL.lista = stara.concat([k]); }
   ulSerce(); try { await ulZapisz(); } catch (e) { UL.lista = stara; ulSerce(); ulInfo('Nie udało się zapisać ulubionych'); } }
@@ -1780,7 +1799,7 @@ function ulDeska() { const D = deskaA('Ulubione', UL.lista.map(ulZnajdz).filter(
   D.appendChild(ulPrzycisk()); return D; }
 function ulNaGore(P) { if (!CZ || !UL.otw || !UL.kod) return; const D = ulDeska(), f = P.querySelector('.rzad'); if (UL.wjazd) { D.classList.add('wchodzi'); UL.wjazd = false; } else D.querySelectorAll('.tom').forEach(x => x.style.animation = 'none');
   if (f && (!GLOWNA || P.children.length > 1)) f.replaceWith(D); else P.prepend(D); requestAnimationFrame(() => { const t = D.querySelector('.tasma'); if (t) t.dispatchEvent(new Event('scroll')); }); }
-if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrzelacz(); else ulRamka(ulPrzelacz); };
+if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrzelacz(); else ulRamka(ulPrzelacz); }; $('kLubie').onclick = e => { e.currentTarget.blur(); lbPrzelacz(); };
   let k = ''; try { k = sessionStorage.getItem('wierszarium-ulubione') || ''; } catch (e) {}
   if (/^[A-Z]{4}-[0-9]{4}$/.test(k)) ulCzytaj(k).then(L => { UL.kod = k; UL.lista = L; ulDociagnij(); ulOdswiez(); }).catch(() => {}); }
 /* ===== KSIĄŻKI REDAKCJI (tylko półka główna): środek książki leży w osobnym pliku obok index.html — folder/ksiazka.json, zwykły plik z „Zapisz książkę” w edytorze.
@@ -2275,7 +2294,9 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 .skrzat, .zegarP { position: absolute; z-index: 1; pointer-events: none; animation: tPokaz .5s ease-out both; }
 .skrzat svg, .zegarP svg { display: block; overflow: visible; }
 .skrzat { left: 3px; top: 118.3px; width: 132.9px; height: 124px; }
-.skrzat.prawy { left: auto; right: 3px; transform: scaleX(-1); }   /* „Wszyscy pisarze”: drugi skrzat na półce z wyszukiwarką, oparty o prawy bok */
+.skrzat.prawy { left: auto; right: 3px; transform: scaleX(-1); }
+/* TAJNE PRZEJŚCIE: tabliczka pod skrzatem na półce z wyszukiwarką — klik otwiera w tej samej karcie folder tajne/ leżący obok index.html (osobna strona, osobny kod) */
+.tabl.tajna { left: auto; right: 8px; cursor: pointer; } .tabl.tajna[hidden] { display: none; } .tabl.tajna:hover { filter: brightness(1.08); }   /* „Wszyscy pisarze”: drugi skrzat na półce z wyszukiwarką, oparty o prawy bok */
 .skrzat .skOko { transform-box: fill-box; transform-origin: 50% 50%; animation: skMrug 5.3s infinite; }
 @keyframes skMrug { 0%, 93.5%, 98.5%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
 .skrzat .skKartka { transform-box: view-box; transform-origin: 78.5px 69px; opacity: 0; animation: skKartka 11s infinite; }
@@ -2314,6 +2335,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     '<path class="zG" d="M50 55 V35" stroke="#2a1a0e" stroke-width="3.2" stroke-linecap="round"/><path class="zM" d="M50 56 V25.5" stroke="#2a1a0e" stroke-width="2.2" stroke-linecap="round"/>' +
     '<path class="zS" d="M50 59 V24" stroke="#a9302c" stroke-width="1" stroke-linecap="round"/><circle cx="50" cy="52" r="2.6" fill="#8a5f2a"/></svg>');
   const skrzat2 = skrzat.cloneNode(true); skrzat2.classList.add('prawy');
+  const tajna = document.createElement('div'); tajna.className = 'tabl tajna'; tajna.textContent = 'Tajna ukryta biblioteka'; tajna.onclick = () => { location.href = /^https?:$/.test(location.protocol) ? 'tajne/' : 'https://www.wierszarium.pl/tajne/'; };
   const zG = zegar.querySelector('.zG'), zM = zegar.querySelector('.zM'), zS = zegar.querySelector('.zS');
   function czas() { const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, g = d.getHours() % 12 + m / 60;
     zG.setAttribute('transform', 'rotate(' + (g * 30).toFixed(2) + ' 50 52)'); zM.setAttribute('transform', 'rotate(' + (m * 6).toFixed(2) + ' 50 52)'); zS.setAttribute('transform', 'rotate(' + s * 6 + ' 50 52)'); }
@@ -2325,7 +2347,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     if (gora) { if (skrzat.parentNode !== gora) gora.appendChild(skrzat); skrzat.hidden = false; skrzat.hidden = koliduje(skrzat, gora); } else if (skrzat.parentNode) skrzat.remove();
     if (dol) { if (zegar.parentNode !== dol) dol.appendChild(zegar); zegar.hidden = false; zegar.hidden = koliduje(zegar, dol); } else if (zegar.parentNode) zegar.remove();
     const szuk = P && !P.hidden ? document.querySelector('#regal > .deska[data-k="szuk"]') : null;
-    if (szuk) { if (skrzat2.parentNode !== szuk) szuk.appendChild(skrzat2); const a = skrzat2.getBoundingClientRect(); skrzat2.hidden = false; skrzat2.hidden = [...szuk.querySelectorAll('.nowP:not([hidden]) .nowG, .szukGora')].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right + 8 && a.right > b.left - 8 && a.top < b.bottom; }); } else if (skrzat2.parentNode) skrzat2.remove(); }
+    if (szuk) { if (skrzat2.parentNode !== szuk) szuk.appendChild(skrzat2); const a = skrzat2.getBoundingClientRect(); skrzat2.hidden = false; skrzat2.hidden = [...szuk.querySelectorAll('.nowP:not([hidden]) .nowG, .szukGora')].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right + 8 && a.right > b.left - 8 && a.top < b.bottom; }); if (tajna.parentNode !== szuk) szuk.appendChild(tajna); tajna.hidden = skrzat2.hidden; } else { if (skrzat2.parentNode) skrzat2.remove(); if (tajna.parentNode) tajna.remove(); } }
   new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', ustaw); addEventListener('resize-nowosci', ustaw); ustaw();
 })();

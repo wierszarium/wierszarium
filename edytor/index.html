@@ -260,6 +260,14 @@ body.czyt #prawaKol { display: none !important; }
   #zwKg .zwKgK > .strona { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 4px 14px rgba(0,0,0,.25); border-radius: 6px; }
   #zwKg .zwKgL, #zwKg .zwKgP { position: absolute; top: 50%; width: 34px; height: 34px; margin-top: -17px; font-size: 13px; color: #f1e2bb; background: rgba(42,26,14,.7); border: 0; } #zwKg .zwKgL { left: 0; } #zwKg .zwKgP { right: 0; } #zwKg .strz:disabled { opacity: .3; }
   .ob.zwZ { position: relative; width: 100%; margin: 4px 0 26px; touch-action: auto; cursor: default; } .ob.zwZ img { width: 100%; height: 100%; object-fit: cover; }
+  /* TELEFON — GRZBIET: okładka ze zdjęciem autora po dotknięciu albo przesunięciu w lewo obraca się i zostaje sam grzbiet; opis zajmuje całą półkę */
+  body.tel .tom.pisarz .okladka { transform-origin: left center; transition: transform .6s ease, opacity .6s ease; }
+  body.tel .tom.pisarz.grzb .okladka { transform: perspective(500px) rotateY(85deg); opacity: 0; }
+  .grzbA { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; z-index: 3; border-radius: .25em .35em .35em .25em; background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.08) 45%, rgba(0,0,0,.3)), var(--kol); box-shadow: inset 0 9px 0 -6px rgba(216,180,106,.8), inset 0 -9px 0 -6px rgba(216,180,106,.8);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .45s ease .15s; }
+  .grzbA span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 600 12px Georgia, serif; letter-spacing: .04em; color: #f1d48a; }
+  .tom.pisarz.grzb .grzbA { opacity: 1; pointer-events: auto; }
+  body.tel .opisA { transition: opacity 1s ease, left .6s ease, width .6s ease; }
   #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
   #mapaM { position: relative; flex: 1; background: #2a1a0e; } .mapaLista button { display: block; width: 100%; margin: 4px 0; padding: 5px 10px; font: 14px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 6px; cursor: pointer; } .mapaLista button:hover { background: #f3e3c3; } body.tel .szukLista { min-height: 80px; }
@@ -2015,11 +2023,16 @@ function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = 
   if (!T || !dol || !a) return; const ok = () => nr === aRuch && T.isConnected, czekaj = (ms, f) => setTimeout(() => { if (ok()) f(); }, bezRuchu ? 0 : ms);
   const ustaw = natychmiast => { const rD = D.getBoundingClientRect(), tas = T.parentNode, rT = tas.getBoundingClientRect(), x0 = rD.left + T.offsetLeft - tas.scrollLeft, dx = rT.left + (parseFloat(getComputedStyle(tas).paddingLeft) || 0) - x0;   /* książka pisarza jedzie po prostu do lewej krawędzi półki */
     T.style.setProperty('--poz', `translate(${dx}px, 0)`); if (natychmiast) T.style.transition = 'none'; T.style.transform = `translate(${dx}px, 0)`; if (natychmiast) { T.offsetWidth; T.style.transition = ''; }
-    const O = D.querySelector('.opisA'); if (O) { const lewy = x0 + dx + T.offsetWidth - rD.left + (TEL ? 16 : 34), pr = rD.width - (TEL ? 12 : 56);   /* opis do prawego końca półki, nigdy dalej */ O.style.left = lewy + 'px'; O.style.width = Math.max(150, pr - lewy) + 'px'; } };
+    const O = D.querySelector('.opisA'); if (O) { const lewy = x0 + dx + (T.classList.contains('grzb') ? 26 : T.offsetWidth) - rD.left + (TEL ? 16 : 34), pr = rD.width - (TEL ? 12 : 56);   /* opis do prawego końca półki, nigdy dalej */ O.style.left = lewy + 'px'; O.style.width = Math.max(150, pr - lewy) + 'px'; } };
   czekaj(380, () => { T.classList.add('lot'); ustaw(bezRuchu);
     czekaj(650, () => { const O = document.createElement('div'); O.className = 'opisA'; const h = document.createElement('h3'), gd = document.createElement('div'), tx = document.createElement('div'); h.textContent = nazwaA(a); gd.className = 'gdzie'; gd.textContent = a.miasto + ', ' + a.woj; tx.textContent = a.opis; O.append(h, gd, tx); D.appendChild(O); ustaw(true);
       O.addEventListener('wheel', e => e.stopPropagation(), { passive: true }); if (bezRuchu) O.classList.add('jest'); else requestAnimationFrame(() => O.classList.add('jest'));
-      const nowo = () => { if (!ok()) return removeEventListener('resize', nowo); ustaw(true); }; addEventListener('resize', nowo); }); }); }
+      const nowo = () => { if (!ok()) return removeEventListener('resize', nowo); ustaw(true); }; addEventListener('resize', nowo);
+      if (TEL) { const g = document.createElement('div'); g.className = 'grzbA'; g.style.setProperty('--kol', kolA(nazwaA(a))); g.innerHTML = '<span></span>'; g.firstChild.textContent = nazwaA(a); T.appendChild(g);   /* telefon: okładka ⇄ grzbiet */
+        const zmien = zam => { if (zam === T.classList.contains('grzb')) return; T.classList.toggle('grzb', zam); ustaw(false); };
+        let x0 = null, y0 = 0, przes = false; T.addEventListener('touchstart', e => { if (e.touches.length > 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; przes = false; }, { passive: true });
+        T.addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { przes = true; zmien(dx < 0); } });
+        T.addEventListener('click', () => { if (przes) { przes = false; return; } zmien(!T.classList.contains('grzb')); }); } }); }); }
 $('pMoja').onclick = e => { e.currentTarget.blur(); if (trybA === 'moja') return; ustawTrybA('moja'); aRuch++; rysujPolke(); };
 $('pWsz').onclick = e => { e.currentTarget.blur(); ustawTrybA('wsz'); aWoj = aMiasto = aAut = null; rysujAutorow(); };
 

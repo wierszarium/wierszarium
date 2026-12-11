@@ -1337,7 +1337,8 @@ function czytEl(d, co) { if (!('speechSynthesis' in window) || typeof co !== 'nu
   [['🔊', 0, 'Czytaj tę stronę'], ['▸ all', 1, 'Czytaj od tej strony do końca']].forEach(([tx, a, tt]) => { const x = document.createElement('span'); x.textContent = tx; x.title = tt; x.dataset.a = a; x.classList.toggle('on', on && !!a === czyt.all);
     x.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); }; x.onclick = e => { e.stopPropagation(); czytStart(co, !!a); }; b.appendChild(x); }); d.appendChild(b); }
 addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) {} });
-async function naPolke() { czytStop(); await zapiszTeraz(); K = null; ZW.on = false; document.body.classList.remove('zwojT'); $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); }
+async function naPolke() { czytStop(); $('widok').querySelectorAll('iframe').forEach(f => f.remove());   /* film z YouTube gaśnie razem z wyjściem z książki */
+  await zapiszTeraz(); K = null; ZW.on = false; document.body.classList.remove('zwojT'); $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); }
 $('doPolki').onclick = naPolke;
 addEventListener('pointerdown', e => { { const b = $('sUsun'); if (e.target !== b && b.classList.contains('pewny')) { b.classList.remove('pewny'); b.textContent = 'Usuń stronę'; } } }, true);
 addEventListener('keydown', e => { if (!K || $('widok').hidden || !$('autForm').hidden) return; if (CZ && e.key === 'ArrowRight') $('wPrawo').click(); if (CZ && e.key === 'ArrowLeft') $('wLewo').click(); if (e.key === 'PageDown') { e.preventDefault(); $('wPrawo').click(); } if (e.key === 'PageUp') { e.preventDefault(); $('wLewo').click(); } });

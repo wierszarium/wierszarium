@@ -243,6 +243,10 @@ body.czyt #prawaKol { display: none !important; }
   .zwB { margin: 0 0 24px; } .zwB .czB { position: static !important; justify-content: flex-end; margin: 0 0 6px; }
   .zt { white-space: pre-wrap; overflow-wrap: break-word; user-select: text; } .zt > div { min-height: 1.6em; } .zt [style] { font-size: inherit !important; }
   .zwZn { width: 300px; max-width: 80%; height: 14px; margin: 10px auto 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23d8b46a' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23d8b46a'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23d8b46a' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23d8b46a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='6.4' width='128' height='1.2' fill='url(%23l)'/%3E%3Crect x='172' y='6.4' width='128' height='1.2' fill='url(%23p)'/%3E%3Cpath d='M150 1.5l7 5.5-7 5.5-7-5.5z' fill='%23d8b46a'/%3E%3Ccircle cx='136' cy='7' r='1.6' fill='%23d8b46a'/%3E%3Ccircle cx='164' cy='7' r='1.6' fill='%23d8b46a'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }   /* znaczek spod napisu Wierszarium — między stronami */
+  .zwKgN { text-align: center; margin: 0 0 14px; } .zwKgN .kg, .zwKgN .kgTyt, .zwKgN .kgOp { position: static; } .zwKgN .kgTyt { font-size: 54px; margin-bottom: 14px; } .zwKgN .kgOp { margin: 0 6px; }   /* zwój: napis Księgi gości */
+  #zwKg { position: relative; margin: 0 -18px 10px; padding: 0 38px; } #zwKg .zwKgK { position: relative; transition: opacity .18s, transform .18s; } #zwKg .zwKgK.telZ { opacity: 0; }
+  #zwKg .zwKgK > .strona { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 4px 14px rgba(0,0,0,.25); border-radius: 6px; }
+  #zwKg .zwKgL, #zwKg .zwKgP { position: absolute; top: 50%; width: 34px; height: 34px; margin-top: -17px; font-size: 13px; color: #f1e2bb; background: rgba(42,26,14,.7); border: 0; } #zwKg .zwKgL { left: 0; } #zwKg .zwKgP { right: 0; } #zwKg .strz:disabled { opacity: .3; }
   .ob.zwZ { position: relative; width: 100%; margin: 4px 0 26px; touch-action: auto; cursor: default; } .ob.zwZ img { width: 100%; height: 100%; object-fit: cover; }
   #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
@@ -709,14 +713,28 @@ function telNa(co) { if (co === 'okl') { s = -1; telStr = 'p'; } else if (co ===
 function telIdz(co, wst, potem) { if (!K) return; if (co === telCo()) { if (potem) potem(); return; } const P = $('ksiazkaPole'); telLeci = true; P.classList.toggle('wst', !!wst); P.classList.add('telZ');
   setTimeout(() => { if (K) telNa(co); P.classList.remove('telZ'); telLeci = false; if (K && potem) potem(); }, 180); }
 function telKrok(d) { if (!K || telLeci) return; const L = telLista(), i = Math.max(0, L.indexOf(telCo())), j = Math.max(0, Math.min(L.length - 1, i + d)); if (j !== i) telIdz(L[j], d < 0); }
-/* TELEFON — ZWÓJ: każda książka oprócz „Poznajmy się” (ona zostaje kartkami przesuwanymi palcem) czytana na telefonie jako jeden ciągły tekst przewijany w dół:
+/* TELEFON — ZWÓJ: każda książka czytana na telefonie jako jeden ciągły tekst przewijany w dół:
    okładka, potem tekst stron — jedna czcionka, jedna wielkość; akapity, pogrubienia, kursywa i wyśrodkowanie jak w książce — i zdjęcia na szerokość ekranu.
    Między stronami złoty znaczek, jak kartki w książce (także w środku zwrotki czy zdania). Zdjęcie z górnej połowy strony stoi przed tekstem tej strony, z dolnej — za nim.
    Czytanie na głos zostaje: znaczek 🔊 nad każdym kawałkiem tekstu, zwój sam przewija się do czytanego kawałka. */
 const ZW = { on: false, ost: null };
-const zwojMoze = B => TEL && !!CZ && B.id !== 'demo-poznajmy';
+const zwojMoze = B => TEL && !!CZ;
 const zwojB = i => [...document.querySelectorAll('#zwoj .zwB')].find(x => +x.dataset.h <= i && i <= +x.dataset.do) || null;
 function zwojDo(i) { const b = zwojB(i); if (b && b !== ZW.ost) { ZW.ost = b; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+/* ZWÓJ — KSIĘGA GOŚCI: na dole zwoju napis „Księga gości” z opisem, a pod nim jedna kartka księgi jak dotąd — piszesz palcem (kolory, grubość, ↶, ✕, ✓),
+   strzałki ◀ ▶ po bokach przewracają kartki księgi. Nowe wpisy dochodzą same, przybywa kartek — strzałka ▶ prowadzi dalej. */
+const zwKgLista = () => K ? K.strony.map((S, i) => S.ksiega && S.ksiega !== 'naglowek' ? i : -1).filter(i => i >= 0) : [];
+function zwKgStrz() { const P = $('zwKg'); if (!P) return; const n = zwKgLista().length; ZW.kgI = Math.max(0, Math.min(n - 1, ZW.kgI || 0)); P.querySelector('.zwKgL').disabled = ZW.kgI <= 0; P.querySelector('.zwKgP').disabled = ZW.kgI >= n - 1; }
+function zwKgSkala() { const P = $('zwKg'); if (!P) return; const B = P.querySelector('.zwKgK'), st = B.firstChild; if (!st) return; const k = B.clientWidth / PW;
+  st.style.width = PW + 'px'; st.style.height = PH + 'px'; st.style.transform = `scale(${k})`; B.style.height = PH * k + 'px'; }
+function zwKgRys() { const P = $('zwKg'); if (!P) return; const L = zwKgLista(); zwKgStrz(); const B = P.querySelector('.zwKgK'); B.innerHTML = ''; const co = L[ZW.kgI]; if (co == null) return;
+  const st = elStrony(co, false); if (st) { B.appendChild(st); zwKgSkala(); } }
+function zwKgIdz(d) { const n = zwKgLista().length, j = Math.max(0, Math.min(n - 1, (ZW.kgI || 0) + d)); if (j === ZW.kgI) return; ZW.kgI = j; const B = $('zwKg').querySelector('.zwKgK');
+  B.classList.add('telZ'); setTimeout(() => { zwKgRys(); B.classList.remove('telZ'); }, 180); }
+function zwKgBuduj(W) { const P = document.createElement('div'); P.id = 'zwKg'; P.innerHTML = '<div class="zwKgK"></div><button class="strz zwKgL" title="Poprzednia kartka">◀</button><button class="strz zwKgP" title="Następna kartka">▶</button>';
+  P.querySelector('.zwKgL').onclick = e => { e.currentTarget.blur(); zwKgIdz(-1); }; P.querySelector('.zwKgP').onclick = e => { e.currentTarget.blur(); zwKgIdz(1); };
+  W.appendChild(P); ZW.kgI = 0; zwKgRys(); }
+addEventListener('resize', () => { if (ZW.on) zwKgSkala(); });
 function zwojBuduj() { let Z = $('zwoj'); if (!Z) { Z = document.createElement('div'); Z.id = 'zwoj'; $('widok').insertBefore(Z, $('scena')); }
   Z.innerHTML = ''; Z.scrollTop = 0; ZW.ost = null; const W = document.createElement('div'); W.className = 'zwW'; Z.appendChild(W);
   const ok = document.createElement('div'); ok.className = 'tom zwOkl'; ok.appendChild(okladkaEl(K)); W.appendChild(ok);
@@ -726,7 +744,9 @@ function zwojBuduj() { let Z = $('zwoj'); if (!Z) { Z = document.createElement('
     const t = document.createElement('div'); t.className = 'zt'; t.innerHTML = htmlD(cur.d); b.appendChild(t); W.appendChild(b); cur = null; };
   const zdj = (S, o, oi) => { flush(); const d = elObrazu(S, o, oi, false); d.style.cssText = ''; d.classList.add('zwZ'); d.style.aspectRatio = String(1 / (o.r || .75)); W.appendChild(d); };
   let byla = false;
-  telLista().filter(co => co !== 'okl').forEach(co => { const S = co === 'o1' ? K.okl.s[1] : K.strony[co]; if (!S || S.typ !== 'tekst' || S.ksiega) return;
+  telLista().filter(co => co !== 'okl').forEach(co => { const S = co === 'o1' ? K.okl.s[1] : K.strony[co]; if (!S || S.typ !== 'tekst') return;
+    if (S.ksiega) { const zn = () => { flush(); if (byla) { const z = document.createElement('div'); z.className = 'zwZn'; W.appendChild(z); } byla = true; };   /* księga gości */
+      if (S.ksiega === 'naglowek') { zn(); const h = document.createElement('div'); h.className = 'zwKgN'; kgEl(h, S); W.appendChild(h); } else if (!$('zwKg')) { if (!W.querySelector('.zwKgN')) zn(); zwKgBuduj(W); } return; }
     const ob = (S.ob || []).map((o, oi) => [o, oi]).sort((a, b) => a[0].y - b[0].y), gora = ([o]) => o.y + o.w * o.r / 2 < PH / 2, tekst = !!String(S.t || '').trim();
     if (!ob.length && !tekst) return;                                             // pusta strona — bez znaczka
     flush(); if (byla) { const z = document.createElement('div'); z.className = 'zwZn'; W.appendChild(z); } byla = true;   /* złoty znaczek między stronami, jak kartki w książce */
@@ -964,7 +984,7 @@ const kgRysuj = () => KG.rysy.forEach(f => f());
 function kgKartki() { const B = KS.find(b => b.id === 'demo-poznajmy'); if (!B) return; const i0 = B.strony.findIndex(S => S.ksiega === 'pad'); if (i0 < 0) return;
   const ile = KG.wpisy.reduce((m, w) => Math.max(m, w.k + 2), 1), jest = B.strony.length - i0; if (jest >= ile) return;
   for (let k = jest; k < ile; k++) B.strony.push({ ...JSON.parse(JSON.stringify(B.strony[i0])), ksiega: { tab: k } });
-  if (K === B && !$('widok').hidden) { const sp = s; ulozWszystko(); s = Math.min(sp, maxS()); rysuj(); } }
+  if (K === B && !$('widok').hidden) { const sp = s; ulozWszystko(); s = Math.min(sp, maxS()); rysuj(); if (ZW.on) zwKgStrz(); } }
 function kgEl(d, S) { d.classList.add('kgStr'); const el = document.createElement('div'); el.className = 'kg'; d.appendChild(el); const stop = e => e.stopPropagation(); ['pointerdown', 'touchstart', 'touchend', 'keydown', 'click', 'contextmenu'].forEach(t => el.addEventListener(t, stop));
   if (S.ksiega === 'naglowek') { el.innerHTML = '<div class="kgTyt">Księga gości</div><div class="kgOp">Zostaw ślad po sobie — kilka słów, podpis, mały rysunek.<br>Pisz palcem albo myszką na następnej kartce.</div>'; return; }
   if (S.ksiega !== 'pad' && !(S.ksiega && S.ksiega.tab >= 0)) return; const tab = S.ksiega === 'pad' ? 0 : S.ksiega.tab, P = () => KG.pend[tab] || (KG.pend[tab] = []);

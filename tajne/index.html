@@ -2406,8 +2406,8 @@ let bibl, szybaM, drzwiP = { x: 0, z: NAWA.zS - 1.3 }, swiatla = [];
 const WN = { x0: NAWA.w, gl: 4.6, zc: 7.2, hw: 3.5, h: 7.6 }, szybaP = { x: WN.x0 + 0.7 - 1.6, z: WN.zc };
 const PARA = [], klebv = [];
 /* SZAFA GRAJĄCA na ścianie z drzwiami, po prawej od wejścia, przodem do holu */
-const SZ = { x: 5.2, z: NAWA.zS - 0.45 }; let szafaR = null;
-function szafaModel() { const G = new THREE.Group(); G.position.set(SZ.x, 0, SZ.z); scene.add(G);   // przód szafy (−z) patrzy w hol
+const SZ = { x: 5.2, z: NAWA.zS - 0.66 }; let szafaR = null;
+function szafaModel() { const G = new THREE.Group(); G.position.set(SZ.x, 0, SZ.z); G.scale.setScalar(1.6); scene.add(G);   // przód szafy (−z) patrzy w hol; 1,6 × większa
   const orzech = mat(0x5a2e16, { roughness: .45 }), chrom = mat(0xdfe3e8, { metalness: .9, roughness: .2 });
   bryla(1.3, 0.18, 0.72, mat(0x2a1408), 0, 0.09, 0, G); bryla(1.24, 1.0, 0.66, orzech, 0, 0.68, 0, G);
   const luk = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.66, 32, 1, false, Math.PI / 2, Math.PI), orzech); luk.rotation.x = Math.PI / 2; luk.position.set(0, 1.18, 0); G.add(luk);
@@ -2423,8 +2423,8 @@ function szafaModel() { const G = new THREE.Group(); G.position.set(SZ.x, 0, SZ.
   const gr = plotno(256, 128, (x, w, h) => { x.fillStyle = '#2a1408'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9a253'; x.lineWidth = 3; for (let i = 14; i < w; i += 14) { x.beginPath(); x.moveTo(i, 8); x.lineTo(i, h - 8); x.stroke(); } });
   const mg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45), new THREE.MeshStandardMaterial({ map: gr, roughness: .6 })); mg.position.set(0, 0.85, -0.332); mg.rotation.y = Math.PI; G.add(mg);
   const pas = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.16), new THREE.MeshBasicMaterial({ color: 0xffcc66 })); pas.position.set(0, 0.5, -0.334); pas.rotation.y = Math.PI; G.add(pas); swiec.push(pas);
-  kol(SZ.x, SZ.z, 0.66, 0.38, 1.9);
-  const L = new THREE.PointLight(0xffaa55, 0, 6, 2); L.position.set(SZ.x, 1.2, SZ.z - 0.9); scene.add(L);
+  kol(SZ.x, SZ.z, 0.66 * 1.6, 0.38 * 1.6, 3);
+  const L = new THREE.PointLight(0xffaa55, 0, 6, 2); L.position.set(SZ.x, 1.9, SZ.z - 1.3); scene.add(L);
   szafaR = { swiec, plyta, L }; }
 function szafaTik(dt) { if (!szafaR) return; const gra = SZAFA.gra(), c = new THREE.Color();
   szafaR.swiec.forEach((m, i) => { if (gra) c.setHSL(((teraz * 0.08 + i * 0.17) % 1), 0.85, 0.58); else c.setHSL(0.09, 0.5, 0.32); m.material.color.copy(c); });
@@ -2514,7 +2514,7 @@ function hol(f, K) {
   windaModel(f); [-1, 1].forEach(s => regal(s * 6.2, NAWA.zE + 0.3, 0, null));
   if (f === 0) { parterDodatki(); planPieter(); }
   else { const n = 2; for (let k = 0; k < n; k++) [-1, 1].forEach(s => regal(s * (2.9 + k * 3.4), NAWA.zS - 0.3, Math.PI, null)); }   // piętro 1: zamiast drzwi — regały
-  K.forEach(C => korytarz(f, C)); }
+  K.forEach(C => korytarz(f, C)); stoliki(f, K); przyRegalach(f, K); kotNowy(f, K); }
 function windaModel(f) { const w = winda(f), G = new THREE.Group(); G.position.set(w.x, 0, w.z); scene.add(G);
   const szk = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, NAWA.h, 32, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x9fd8ee, transparent: true, opacity: .18, side: THREE.DoubleSide, roughness: .1, depthWrite: false }));
   szk.position.y = NAWA.h / 2; szk.rotation.y = Math.PI; G.add(szk);
@@ -2593,6 +2593,111 @@ function korytarz(f, C) { const s = C.s, zc = C.zc, nP = C.nP, CL = 2.6 + nP * 3
   for (let x = 4; x < CL; x += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 })); b.position.set(s * (NAWA.w + x), KH - 0.6, zc); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, s * (NAWA.w + x), KH - 0.2, zc); }
   const T = tabTex([{ t: duzaW(C.woj), r: 96, k: 'bold #px Georgia', y: .42 }, { t: lista.length ? odm(lista.length, 'pisarz', 'pisarzy', 'pisarzy') : '—', r: 40, k: 'italic #px Georgia', y: .78 }], 1024, 256);
   const tb = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(s * (NAWA.w - 0.02), KH + 1.4, zc); tb.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(tb); }
+
+/* ===== KOT (model i ruchy wzięte z kota z Pokoju Alicji / straszny-dwor-ruiny-2: chodzi, siada, kładzie się, macha ogonem, mruga) =====
+   Na każdym piętrze jeden kot: obchodzi hol dookoła i po drodze zagląda w wejścia korytarzy. Gdy podejdziesz blisko, patrzy na ciebie. */
+const hMat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o));
+function hCatBox(G, w, h, d, m, x, y, z){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; G.add(b); return b; }
+function hCatBuild(){
+  const fur = hMat(0x1d1925, { roughness: .85 }), fur2 = hMat(0x2a2434, { roughness: .85 }), eye = new THREE.MeshBasicMaterial({ color: 0xc8ff4a }), pink = hMat(0x6b4757);
+  const g = new THREE.Group(), B = new THREE.Group(); g.add(B); const P = { B, legs: [], tail: [], eyes: [] };
+  hCatBox(B, .42, .42, .95, fur, 0, .58, 0); hCatBox(B, .44, .06, .2, fur2, 0, .8, -.15); hCatBox(B, .44, .06, .2, fur2, 0, .8, .15);
+  const hd = new THREE.Group(); hd.position.set(0, .88, .5); B.add(hd); P.head = hd;
+  hCatBox(hd, .44, .38, .36, fur, 0, .12, .06); hCatBox(hd, .22, .15, .12, fur2, 0, .03, .29); hCatBox(hd, .06, .04, .02, pink, 0, .08, .355);
+  [-1, 1].forEach(s => {
+    const e = new THREE.Mesh(new THREE.ConeGeometry(.1, .22, 4), fur); e.position.set(s * .13, .4, .02); e.rotation.y = Math.PI / 4; e.castShadow = true; hd.add(e);
+    const ey = new THREE.Mesh(new THREE.BoxGeometry(.08, .07, .02), eye); ey.position.set(s * .1, .17, .245); hd.add(ey); P.eyes.push(ey);
+  });
+  [[.13, .33], [-.13, .33], [.13, -.33], [-.13, -.33]].forEach(q => { const L = new THREE.Group(); L.position.set(q[0], .4, q[1]); B.add(L); hCatBox(L, .12, .38, .12, fur, 0, -.19, 0); P.legs.push(L); });
+  let par = B; const base = new THREE.Vector3(0, .66, -.47);
+  for (let k = 0; k < 4; k++){ const T = new THREE.Group(); T.position.copy(k ? new THREE.Vector3(0, 0, -.26) : base); par.add(T); hCatBox(T, .09, .09, .28, k % 2 ? fur2 : fur, 0, 0, -.13); P.tail.push(T); par = T; }
+  g.userData.P = P; return g;
+}
+/* droga kota na piętrze: pętla po holu (pasy x = ±4,6), a przy każdym korytarzu skok w głąb wejścia i z powrotem */
+function kotDroga(K) { const W = [], L = 4.6, zTop = 8.5, zBot = NAWA.zE + 6;
+  W.push([L, zTop]); K.filter(C => C.s > 0).sort((a, b) => b.zc - a.zc).forEach(C => { W.push([L, C.zc + 1.2], [NAWA.w + 5, C.zc + 1.2], [NAWA.w + 5, C.zc - 1.2], [L, C.zc - 1.2]); });
+  W.push([L, zBot], [-L, zBot]); K.filter(C => C.s < 0).sort((a, b) => a.zc - b.zc).forEach(C => { W.push([-L, C.zc - 1.2], [-NAWA.w - 5, C.zc - 1.2], [-NAWA.w - 5, C.zc + 1.2], [-L, C.zc + 1.2]); });
+  W.push([-L, zTop]); const D = []; let s = 0; for (let i = 0; i < W.length; i++) { const a = W[i], b = W[(i + 1) % W.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]); D.push(d); s += d; } return { W, D, obw: s }; }
+function kotPunkt(R, t) { let s = ((t % R.obw) + R.obw) % R.obw, i = 0; while (i < R.D.length - 1 && s > R.D[i]) { s -= R.D[i]; i++; } const A = R.W[i], B = R.W[(i + 1) % R.W.length], f = R.D[i] ? s / R.D[i] : 0; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; }
+function kotNowy(f, K) { const R = kotDroga(K), C = { g: hCatBuild(), R, t: Math.random() * R.obw, tt: 0, dir: 1, st: 'sit', czas: 0, dur: 3, wt: 0, low: 0, sit: 1, bl: 3, yaw: 0, glowa: 0 };
+  C.g.scale.setScalar(.55); scene.add(C.g); C.tt = C.t; PIETRA[f].kot = C; }
+function kotWybierz(C) { const d = 2 + Math.random() * 14; C.dir = Math.random() < .5 ? -1 : 1; C.tt = C.t + C.dir * d; C.st = 'walk'; C.czas = 0; }
+function kotTick(C, dt) {
+  dt = Math.min(dt, .05); C.czas += dt; const P = C.g.userData.P, tm = performance.now() * .001;
+  if ((C.st === 'lie' || C.st === 'sit') && C.czas > C.dur) { if (C.st === 'lie') { C.st = 'rise'; C.czas = 0; } else kotWybierz(C); }
+  else if (C.st === 'rise' && C.low < .03) kotWybierz(C);
+  let walking = false;
+  const p0 = kotPunkt(C.R, C.t), p1 = kotPunkt(C.R, C.t + C.dir * .05), want = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]);
+  if (C.st === 'walk') {
+    const dy = Math.atan2(Math.sin(want - C.yaw), Math.cos(want - C.yaw));
+    if (Math.abs(dy) > .04) C.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.4);
+    else { C.yaw = want; const d = C.tt - C.t, st = Math.min(Math.abs(d), dt * .75); C.t += Math.sign(d) * st; C.wt += st * 8 / .55 * .55; walking = true;
+      if (Math.abs(d) < .01) { const r = Math.random(); if (r < .35) { C.st = 'sit'; C.dur = 3 + Math.random() * 3; } else if (r < .7) { C.st = 'lie'; C.dur = 6 + Math.random() * 6; } else kotWybierz(C); C.czas = 0; } }
+  } else { const dy = Math.atan2(Math.sin(want - C.yaw), Math.cos(want - C.yaw)); if (Math.abs(dy) > .3 && Math.abs(dy) < 2.8) C.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2); }
+  C.low += ((C.st === 'lie' ? 1 : 0) - C.low) * Math.min(1, dt * (C.st === 'lie' ? 1.6 : 2.2)); C.sit += ((C.st === 'sit' ? 1 : 0) - C.sit) * Math.min(1, dt * 2.5);
+  const B = P.B, lo = C.low, si = C.sit, sw = walking ? Math.sin(C.wt) : 0;
+  B.position.y = -lo * .32 - si * .1 + (walking ? Math.abs(Math.sin(C.wt)) * .025 : 0); B.rotation.x = -si * .5;
+  P.legs[0].rotation.x = -1.45 * lo + sw * .55 - si * .15; P.legs[3].rotation.x = 1.4 * lo - sw * .55 - si * 1.3;
+  P.legs[1].rotation.x = -1.45 * lo - sw * .55 - si * .15; P.legs[2].rotation.x = 1.4 * lo + sw * .55 - si * 1.3;
+  const sws = Math.sin(tm * (walking ? 3 : 1.6)); P.tail[0].rotation.x = .55 - lo * .5 + si * .4; P.tail[0].rotation.y = lo * 1.0 + sws * (lo > .5 ? .15 : .35);
+  for (let k = 1; k < P.tail.length; k++) { P.tail[k].rotation.x = -.25 + lo * .15; P.tail[k].rotation.y = sws * .25 + lo * .35; }
+  const p = kotPunkt(C.R, C.t), dx = cX - p[0], dz = cZ - p[1], blisko = Math.hypot(dx, dz) < 3.5 && !walking;
+  const cel = blisko ? ogr(kat(Math.atan2(dx, dz), C.yaw), -1.1, 1.1) : (lo > .5 || si > .5) ? Math.sin(tm * .45) * .45 : 0;   /* blisko — patrzy na ciebie */
+  C.glowa += (cel - C.glowa) * Math.min(1, dt * 4); P.head.rotation.y = C.glowa; P.head.rotation.x = lo * .15;
+  C.bl -= dt; const bk = C.bl < .12; if (C.bl < 0) C.bl = 2.5 + Math.random() * 4; P.eyes.forEach(e => { e.scale.y = bk ? .15 : 1; });
+  C.g.position.set(p[0], 0, p[1]); C.g.rotation.y = C.yaw; }
+
+/* ===== STOLIKI W HOLU: po dwa z każdej strony, przy ścianie między wejściami do korytarzy; lampka z ciepłym światłem, przy stoliku ktoś czyta ===== */
+const CZYT = [];   // czytelnicy (siedzący i stojący przy regałach) — do animacji
+const UBR = [[0x7a3b1e, 0x2b2b3a, 0x3a2a1a, 1], [0x2f5d4a, 0x3a3226, 0x8a6a3a, 0], [0x5a4a8a, 0x2a2a2a, 0x222222, 1], [0x8a6a2a, 0x40403a, 0x5a3a22, 0], [0x3a5a8a, 0x2b2b3a, 0xb0a090, 1], [0x6a2a3a, 0x30303a, 0x2a1a10, 0]];
+function ksiazkaWRekach(G, kolor) { const K = new THREE.Group(), okl = mat(kolor), kart = mat(0xf3ead6);
+  [-1, 1].forEach(s => { const s1 = new THREE.Group(); s1.rotation.z = s * 0.35; K.add(s1); bryla(0.16, 0.012, 0.22, okl, s * 0.085, 0, 0, s1); bryla(0.15, 0.02, 0.2, kart, s * 0.08, 0.012, 0, s1); });
+  const kartka = new THREE.Group(); K.add(kartka); bryla(0.15, 0.004, 0.2, kart, 0.075, 0.025, 0, kartka); K.userData.kartka = kartka; G.add(K); return K; }
+function stoliki(f, K) { let n = 0;
+  [-1, 1].forEach(s => [0, 1].forEach(k => { const z = KZ0 - k * KS_ - KS_ / 2, x = s * (NAWA.w - 2.4), T = new THREE.Group(); T.position.set(x, 0, z); scene.add(T);
+    const blat = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.05, 28), M.drewno); blat.position.y = 0.76; T.add(blat);
+    const noga = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.74, 10), M.drewno2); noga.position.y = 0.37; T.add(noga);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.04, 20), M.drewno2); st.position.y = 0.02; T.add(st);
+    /* lampka: mosiężna nóżka i ciepły klosz; prawdziwe światło tylko w kółku wokół stolika */
+    bryla(0.16, 0.03, 0.16, M.zloto, 0.25, 0.8, -0.18, T); bryla(0.025, 0.32, 0.025, M.zloto, 0.25, 0.96, -0.18, T);
+    const kl = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.17, 0.16, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xe8b860, emissive: 0xc07a28, emissiveIntensity: .9, side: THREE.DoubleSide })); kl.position.set(0.25, 1.15, -0.18); T.add(kl);
+    const L = new THREE.PointLight(0xffc070, 0.7, 6, 2); L.position.set(x + 0.25, 1.05, z - 0.18); scene.add(L);
+    [0, 1, 2].forEach(i => bryla(0.24, 0.05, 0.17, mat(KOLORY_K[(i + n) % KOLORY_K.length]), -0.25, 0.81 + i * 0.05, 0.1, T));
+    /* dwa krzesła: od strony holu i od strony ściany; na jednym siedzi czytelnik */
+    [-1, 1].forEach(q => { const cz = new THREE.Group(); cz.position.set(-s * 0.95 * q * 0 + 0, 0, q * 0.95); cz.rotation.y = q < 0 ? Math.PI : 0; T.add(cz);
+      bryla(0.46, 0.05, 0.44, M.drewno2, 0, 0.47, 0, cz); bryla(0.46, 0.55, 0.05, M.drewno2, 0, 0.75, 0.2, cz); [[-.19, -.18], [.19, -.18], [-.19, .18], [.19, .18]].forEach(([a, b]) => bryla(0.04, 0.45, 0.04, M.drewno2, a, 0.225, b, cz)); });
+    kol(x, z, 0.65, 1.25, 1.2);
+    if ((s < 0) !== (k === 0)) { n++; return; }   /* czytelnik tylko przy dwóch stolikach na piętrze */
+    const U = UBR[(n + f * 4) % UBR.length], o = osoba({ koszula: U[0], spodnie: U[1], wlosy: U[2], kobieta: !!U[3] }); T.add(o.G); o.G.position.set(0, -0.2, 0.92); o.G.rotation.y = 0;   // przodem do stolika (−z)
+    o.P.legL.rotation.x = o.P.legR.rotation.x = 1.5; o.P.armL.rotation.set(1.2, 0, 0.25); o.P.armR.rotation.set(1.2, 0, -0.25); o.P.head.rotation.x = -0.35; o.P.cien.visible = false;
+    const ks = ksiazkaWRekach(T, KOLORY_K[(n * 5) % KOLORY_K.length]); ks.position.set(0, 0.88, 0.36); ks.rotation.x = -0.5; ks.scale.setScalar(1.8);
+    CZYT.push({ f, o, ks, typ: 'siedzi', t: Math.random() * 10 }); n++; })); }
+/* LUDZIKI PRZY REGAŁACH: po trzy na piętrze, stoją w korytarzach i przeglądają półki — czasem wyjmują książkę i ją kartkują */
+function przyRegalach(f, K) { [1, 4, 6].forEach((i, n) => { const C = K[i]; if (!C) return; const j = 1 + (n % 2), q = n % 2 ? 1 : -1, x = xMiejsca(C, j) + (q < 0 ? 0.4 : -0.4), z = C.zc + q * (KW - 0.3) - q * 1.25;
+    const U = UBR[(n * 2 + f * 3 + 1) % UBR.length], o = osoba({ koszula: U[0], spodnie: U[1], wlosy: U[2], kobieta: !!U[3] }); scene.remove(o.G); scene.add(o.G);
+    o.G.position.set(x, 0, z); o.G.rotation.y = q < 0 ? 0 : Math.PI;   // przodem do regału
+    const ks = ksiazkaWRekach(o.G, KOLORY_K[(n * 3 + f) % KOLORY_K.length]); ks.position.set(0, 1.12, -0.45); ks.rotation.x = -0.9; ks.scale.setScalar(1.8); ks.visible = false;
+    CZYT.push({ f, o, ks, typ: 'stoi', t: Math.random() * 12, C, x, z, ang: o.G.rotation.y, droga: [], wt: 0 }); }); }
+function czytelnicyTik(dt) { CZYT.forEach(c => { if (c.f !== cur) return; c.t += dt; const P = c.o.P;
+  if (c.typ === 'siedzi') { const k = c.ks.userData.kartka, f = (c.t % 9) / 9; k.rotation.z = f > 0.85 ? -Math.PI * (f - 0.85) / 0.15 : 0; P.head.rotation.y = Math.sin(c.t * 0.3) * 0.12; return; }
+  /* chodzący: idzie korytarzem do innego regału (najpierw na środek korytarza, wzdłuż, potem pod regał) */
+  if (c.droga.length) { const [tx, tz] = c.droga[0], dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz), v = 1.25 * dt;
+    if (d < v) { c.x = tx; c.z = tz; c.droga.shift(); if (!c.droga.length) { c.t = 0; } }
+    else { c.x += dx / d * v; c.z += dz / d * v; const a = Math.atan2(-dx, -dz); c.ang += kat(a, c.ang) * Math.min(1, dt * 6); }
+    if (!c.droga.length) c.ang = c.cel; c.wt += dt * 8; const sw = Math.sin(c.wt) * 0.45; c.ks.visible = false;
+    P.legL.rotation.x = sw; P.legR.rotation.x = -sw; P.armL.rotation.x = -sw * 0.8; P.armR.rotation.x = sw * 0.8; P.head.rotation.set(0, 0, 0);
+    c.o.G.position.set(c.x, 0, c.z); c.o.G.rotation.y = c.ang; return; }
+  P.legL.rotation.x *= 0.85; P.legR.rotation.x *= 0.85;
+  if (c.t > 16) { const C = c.C, wolne = []; for (let j = 0; j < C.nP; j++) [-1, 1].forEach(q => { if (!przejscie(C, q, j)) wolne.push([j, q]); });
+    const [j, q] = wolne[(Math.random() * wolne.length) | 0], x = xMiejsca(C, j) + (q < 0 ? 0.4 : -0.4), z = C.zc + q * (KW - 0.3) - q * 1.25, zs = C.zc + (Math.random() - 0.5) * 1.6;
+    c.droga = [[c.x, zs], [x, zs], [x, z]]; c.cel = q < 0 ? 0 : Math.PI; c.t = 0; return; }
+  /* stojący: rozgląda się po półce (głowa), potem bierze książkę: ręka do góry, książka w rękach, kartkuje, odkłada */
+  const T = c.t % 16; P.head.rotation.y = Math.sin(c.t * 0.5) * 0.35; P.head.rotation.x = Math.sin(c.t * 0.23) * 0.2 - 0.05;
+  if (T < 6) { P.armR.rotation.x = 0; P.armL.rotation.x = 0; c.ks.visible = false; }
+  else if (T < 7) { const a = (T - 6); P.armR.rotation.x = a * 1.9; }
+  else if (T < 14) { c.ks.visible = true; P.armR.rotation.x += (1.15 - P.armR.rotation.x) * Math.min(1, dt * 5); P.armL.rotation.x += (1.15 - P.armL.rotation.x) * Math.min(1, dt * 5); P.head.rotation.x = -0.4; P.head.rotation.y = 0;
+    const k = c.ks.userData.kartka, f = ((T - 7) % 3.5) / 3.5; k.rotation.z = f > 0.8 ? -Math.PI * (f - 0.8) / 0.2 : 0; }
+  else { c.ks.visible = false; P.armL.rotation.x *= 0.9; P.armR.rotation.x = Math.max(0, P.armR.rotation.x - dt * 2); } }); }
 
 /* ---------- dane: pisarze z sieci półek; wszystkie 16 województw zawsze (alfabetycznie: 8 na parterze, 8 na piętrze 1) ---------- */
 function zbierz() { const A = AUTORZY().filter(a => a && a.woj && a.miasto);
@@ -2687,7 +2792,7 @@ let blisko = null;
 function rozejrzyj() { blisko = null; const P = g('bPodp'); let t = '';
   if (jazda) t = 'E — zsiądź';
   else if (cur === 0 && Math.hypot(cX - szybaP.x, cZ - szybaP.z) < 2.1) blisko = 'szyba';
-  else if (cur === 0 && Math.hypot(cX - SZ.x, cZ - (SZ.z - 1.3)) < 1.6) { blisko = 'szafa'; t = 'E — szafa grająca'; }
+  else if (cur === 0 && Math.hypot(cX - SZ.x, cZ - (SZ.z - 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
   else if (cur === 0 && Math.hypot(cX - drzwiP.x, cZ - drzwiP.z) < 2.2) { blisko = 'drzwi'; t = 'E — wróć do Wierszarium'; }
   else for (const k in POJ) { const v = POJ[k]; if (Math.hypot(cX - v.G.position.x, cZ - v.G.position.z) < v.P.r + 1.3) { blisko = v; t = 'E — wsiądź na ' + v.nazwa; break; } }
   /* książka: promień ze środka ekranu, nie dalej niż na wyciągnięcie ręki */
@@ -2728,7 +2833,7 @@ function petla(t) { requestAnimationFrame(petla); const dt = Math.min(clock.getD
   /* bibliotekarka: patrzy na podchodzącego, poza tym pisze na szybie */
   if (bibl) { const bw = bibl.G.getWorldPosition(new V3()), dx = cX - bw.x, dz = cZ - bw.z, d = Math.hypot(dx, dz), H = bibl.P.head; const cel = d < 9 ? ogr(kat(Math.atan2(-dx, -dz), bibl.kat), -0.9, 0.9) : Math.sin(teraz * 0.4) * 0.25;
     H.rotation.y += (cel - H.rotation.y) * Math.min(1, dt * 4); H.rotation.x = d < 9 ? 0.1 : -0.22; const pis = d < 4 ? 0 : 1; bibl.P.armL.rotation.x = 1.15 + Math.sin(teraz * 9) * 0.06 * pis; bibl.P.armR.rotation.x = 1.15 + Math.sin(teraz * 9 + 1.7) * 0.06 * pis; }
-  if (scene && czajnik) para(dt); if (scene) szafaTik(dt);
+  if (scene && czajnik) para(dt); if (scene) szafaTik(dt); if (PIETRA[cur] && PIETRA[cur].kot) kotTick(PIETRA[cur].kot, dt); czytelnicyTik(dt);
   if (szybaM) szybaM.opacity = blisko === 'szyba' ? 0.8 : 0.5 + Math.sin(teraz * 2) * 0.05;
   if (sciezka) { sciezka.children.forEach(m => m.material.map.offset.y -= dt * 1.3); if (stan === 'gra' && (teraz - sciezkaT > 0.5) && Math.hypot(cX - sciezkaOd.x, cZ - sciezkaOd.z) > 1.2) { sciezkaT = teraz; rysujSciezke(); } }
   if (slup) slup.userData.r.rotation.z += dt; if (celP) { const d = Math.hypot(cX - celP.spot.x, cZ - celP.spot.z); g('bCel').textContent = celP.nazwa + ' · ' + (celP.f === cur ? Math.round(d) + ' m' : NAZWY_P[celP.f]); if (celP.f === cur && d < (jazda ? 3 : 2)) ustawCel(null); }

@@ -246,6 +246,15 @@ body.czyt #prawaKol { display: none !important; }
   .szukNazwa { color: var(--zloto); } .szukTyp { opacity: .6; font-style: italic; }
   body.tel .szukBlok { height: 208px; padding: 0 14px; } body.tel .szukGora { flex-direction: column; gap: 8px; } body.tel .szukPole { width: 100%; } body.tel .szukStos, body.tel .szukCien, body.tel .szukWej { height: 44px; line-height: 44px; }
   .mapaLok { display: flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; background: #fff; cursor: pointer; }   /* znaczek „gdzie jestem” na mapie (telefon) */
+  /* TELEFON — ZWÓJ: książka jako jeden ciągły tekst przewijany w dół (zamiast kartek) */
+  #zwoj { display: none; }
+  body.zwojT #scena, body.zwojT .dol, body.zwojT #wLewo, body.zwojT #wPrawo { display: none !important; }
+  body.zwojT #zwoj { display: block; flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .zwW { max-width: 640px; min-height: 100%; margin: 0 auto; padding: 26px 22px 70px; box-sizing: border-box; background: var(--kosc); font: 18px/1.6 Georgia, 'Times New Roman', serif; color: var(--atrament); }
+  .zwW .zwOkl { margin: 4px auto 34px; cursor: default; }
+  .zwB { margin: 0 0 24px; } .zwB .czB { position: static !important; justify-content: flex-end; margin: 0 0 6px; }
+  .zt { white-space: pre-wrap; overflow-wrap: break-word; user-select: text; } .zt > div { min-height: 1.6em; } .zt [style] { font-size: inherit !important; }
+  .ob.zwZ { position: relative; width: 100%; margin: 4px 0 26px; touch-action: auto; cursor: default; } .ob.zwZ img { width: 100%; height: 100%; object-fit: cover; }
   #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
   #mapaM { position: relative; flex: 1; background: #2a1a0e; } .mapaLista button { display: block; width: 100%; margin: 4px 0; padding: 5px 10px; font: 14px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 6px; cursor: pointer; } .mapaLista button:hover { background: #f3e3c3; } body.tel .szukLista { min-height: 80px; }
@@ -679,7 +688,7 @@ function skala() { if (TEL) return telSkala();
   $('ksiazka').style.transform = `scale(${k})`; $('ksiazkaPole').style.width = 2 * PW * k + 'px'; $('ksiazkaPole').style.height = PH * k + 'px'; return k; }
 /* TELEFON — jedna strona: pokazuję tylko lewą albo prawą połowę rozkładówki (telStr), całość przesunięta i dopasowana do ekranu */
 let telStr = 'p', telLeci = false;
-function telSkala() { const poz = PW > PH, pion = innerHeight > innerWidth; document.body.classList.toggle('obr', poz && pion);
+function telSkala() { const poz = PW > PH, pion = innerHeight > innerWidth; document.body.classList.toggle('obr', poz && pion && !ZW.on);
   const k = Math.max(.1, Math.min((innerWidth - 12) / PW, (innerHeight - 96) / PH)); $('ksiazka').style.transform = `scale(${k}) translateX(${telStr === 'p' ? -PW : 0}px)`;
   $('ksiazkaPole').style.width = PW * k + 'px'; $('ksiazkaPole').style.height = PH * k + 'px'; return k; }
 const telCo = () => { const c = coWidac(s); return telStr === 'l' ? c.l : c.p; };
@@ -688,8 +697,31 @@ function telNa(co) { if (co === 'okl') { s = -1; telStr = 'p'; } else { s = rozk
 function telIdz(co, wst, potem) { if (!K) return; if (co === telCo()) { if (potem) potem(); return; } const P = $('ksiazkaPole'); telLeci = true; P.classList.toggle('wst', !!wst); P.classList.add('telZ');
   setTimeout(() => { if (K) telNa(co); P.classList.remove('telZ'); telLeci = false; if (K && potem) potem(); }, 180); }
 function telKrok(d) { if (!K || telLeci) return; const L = telLista(), i = Math.max(0, L.indexOf(telCo())), j = Math.max(0, Math.min(L.length - 1, i + d)); if (j !== i) telIdz(L[j], d < 0); }
-if (TEL && CZ) { let x0 = null, y0 = 0; $('scena').addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
-  $('scena').addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) telKrok(dx < 0 ? 1 : -1); }); }
+/* TELEFON — ZWÓJ: każda książka oprócz „Poznajmy się” (ona zostaje kartkami przesuwanymi palcem) czytana na telefonie jako jeden ciągły tekst przewijany w dół:
+   okładka, potem tekst stron — jedna czcionka, jedna wielkość; akapity, pogrubienia, kursywa i wyśrodkowanie jak w książce — i zdjęcia na szerokość ekranu.
+   Strona będąca ciągiem dalszym poprzedniej dokleja się do jej tekstu. Zdjęcie z górnej połowy strony stoi przed tekstem tej strony, z dolnej — za nim.
+   Czytanie na głos zostaje: znaczek 🔊 nad każdym kawałkiem tekstu, zwój sam przewija się do czytanego kawałka. */
+const ZW = { on: false, ost: null };
+const zwojMoze = B => TEL && !!CZ && B.id !== 'demo-poznajmy';
+const zwojB = i => [...document.querySelectorAll('#zwoj .zwB')].find(x => +x.dataset.h <= i && i <= +x.dataset.do) || null;
+function zwojDo(i) { const b = zwojB(i); if (b && b !== ZW.ost) { ZW.ost = b; b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+function zwojBuduj() { let Z = $('zwoj'); if (!Z) { Z = document.createElement('div'); Z.id = 'zwoj'; $('widok').insertBefore(Z, $('scena')); }
+  Z.innerHTML = ''; Z.scrollTop = 0; ZW.ost = null; const W = document.createElement('div'); W.className = 'zwW'; Z.appendChild(W);
+  const ok = document.createElement('div'); ok.className = 'tom zwOkl'; ok.appendChild(okladkaEl(K)); W.appendChild(ok);
+  let cur = null;
+  const flush = () => { if (!cur) return; const b = document.createElement('div'); b.className = 'zwB';
+    if (typeof cur.h === 'number') { b.dataset.h = cur.h; b.dataset.do = cur.do; czytEl(b, cur.h); const c = b.querySelector('.czB'); if (c) c.dataset.do = cur.do; b.addEventListener('click', () => { ZW.ost = b; }, true); }
+    const t = document.createElement('div'); t.className = 'zt'; t.innerHTML = htmlD(cur.d); b.appendChild(t); W.appendChild(b); cur = null; };
+  const zdj = (S, o, oi) => { flush(); const d = elObrazu(S, o, oi, false); d.style.cssText = ''; d.classList.add('zwZ'); d.style.aspectRatio = String(1 / (o.r || .75)); W.appendChild(d); };
+  telLista().filter(co => co !== 'okl').forEach(co => { const S = co === 'o1' ? K.okl.s[1] : K.strony[co]; if (!S || S.typ !== 'tekst' || S.ksiega) return;
+    const ob = (S.ob || []).map((o, oi) => [o, oi]).sort((a, b) => a[0].y - b[0].y), gora = ([o]) => o.y + o.w * o.r / 2 < PH / 2;
+    ob.filter(gora).forEach(([o, oi]) => zdj(S, o, oi));
+    if (String(S.t || '').trim()) { const d = JSON.parse(JSON.stringify(S.d));
+      if (cur && S.ciag && typeof co === 'number' && cur.do === co - 1) { cur.d = laczD(cur.d, S.sep != null ? S.sep : ' ', d); cur.do = co; } else { flush(); cur = { d, h: co, do: co }; } }
+    ob.filter(x => !gora(x)).forEach(([o, oi]) => zdj(S, o, oi)); });
+  flush(); }
+if (TEL && CZ) { let x0 = null, y0 = 0, wiele = false; $('scena').addEventListener('touchstart', e => { if (e.touches.length > 1) { wiele = true; x0 = null; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });   /* dwa palce (zmniejszanie, rozciąganie) nie przewracają kartki */
+  $('scena').addEventListener('touchend', e => { if (wiele) { if (!e.touches.length) wiele = false; x0 = null; return; } if (x0 == null) return; if (window.visualViewport && visualViewport.scale > 1.05) { x0 = null; return; }   /* powiększona strona: palec ją przesuwa, kartka się nie przewraca */ const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) telKrok(dx < 0 ? 1 : -1); }); }
 const jakaSkala = () => $('ksiazka').getBoundingClientRect().width / (2 * PW);
 
 /* POLE TEKSTU na stronie; kl = klucz pola: numer strony (zwykły tekst albo tekst pod nutami) lub numer+'n' (tekst nad nutami) */
@@ -760,11 +792,12 @@ function idz(cel, potem) {
   let koniec = false; const fin = () => { if (koniec) return; koniec = true; kartka.remove(); leci = false; if (!K) return; rysuj(); if (potem) potem(); };   /* książka zamknięta w trakcie przewracania (powrót na półkę) — nie ma już czego rysować */
   kartka.addEventListener('transitionend', fin); setTimeout(fin, 1000); }
 
-function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart();
+function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
   $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory(); dorPrzycisk(); nowPrzycisk();
   $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
-  setTimeout(() => { if (K === B && s === -1) { if (TEL) telIdz(0); else idz(0); } }, 520); }                 // okładka wjeżdża i sama się otwiera
+  if (ZW.on) zwojBuduj();
+  setTimeout(() => { if (K === B && s === -1 && !ZW.on) { if (TEL) telIdz(0); else idz(0); } }, 520); }                 // okładka wjeżdża i sama się otwiera
 function rysujKolory() { const P = $('kKolory'); P.innerHTML = ''; KOLORY.slice(0, 3).forEach(k => { const i = document.createElement('i'); i.style.background = k; i.classList.toggle('wyb', k === K.kolor);
   i.onclick = () => { K.kolor = k; rysujKolory(); if (s < 0) rysuj(); zapiszPozniej(); }; P.appendChild(i); }); }
 
@@ -1262,17 +1295,18 @@ const glosAlicji = () => { const v = 'speechSynthesis' in window ? speechSynthes
 try { if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) {}
 const czytTekst = i => { const S = K && K.strony[i]; if (!S) return ''; if (S.typ === 'nuty') { const U = K.piesni[S.pid]; return S.nr === 0 && U && U.P && U.P.tytul ? String(U.P.tytul) : ''; } return S.t || ''; };
 const czytZdania = t => t.replace(/[\p{Extended_Pictographic}←-⇿☀-➿•*]/gu, ' ').split(/\n+|(?<=[.!?…])\s+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(x => /[\p{L}\d]/u.test(x));
-function czytZnak() { document.querySelectorAll('.czB').forEach(b => { const on = !!czyt && +b.dataset.i === czyt.i; b.classList.toggle('gra', on); b.querySelectorAll('span').forEach(x => x.classList.toggle('on', on && (x.dataset.a === '1') === czyt.all)); }); }
+function czytZnak() { document.querySelectorAll('.czB').forEach(b => { const on = !!czyt && (+b.dataset.i === czyt.i || (b.dataset.do != null && czyt.i > +b.dataset.i && czyt.i <= +b.dataset.do)); b.classList.toggle('gra', on); b.querySelectorAll('span').forEach(x => x.classList.toggle('on', on && (x.dataset.a === '1') === czyt.all)); }); }
 function czytStop() { const byl = czyt; czyt = null; if (byl) { try { speechSynthesis.cancel(); } catch (e) {} } czytZnak(); }
 function czytStart(i, all) { if (!('speechSynthesis' in window)) return; if (czyt && czyt.i === i && czyt.all !== !!all) { czyt.all = !!all; czytZnak(); return; }   /* ta sama strona, drugi znaczek: czyta dalej bez przerwy, zmienia się tylko „do końca strony / do końca książki” */
   const ten = czyt && czyt.i === i && czyt.all === !!all; czytStop(); if (ten) return; try { speechSynthesis.cancel(); } catch (e) {} czyt = { i, all: !!all, z: [], k: 0, K }; czytStrona(); }
 function czytStrona() { const c = czyt; if (!c) return; if (K !== c.K || c.i >= K.strony.length) return czytStop(); c.z = czytZdania(czytTekst(c.i)); c.k = 0;
   const dalej = () => { if (czyt !== c) return; czytZnak(); czytZdanie(); };
   const przejdz = () => { if (czyt !== c) return; if (K !== c.K || $('widok').hidden) return czytStop();
+    if (ZW.on) { const pauza = c.nast && zwojB(c.i) !== ZW.ost; c.nast = false; czytZnak(); zwojDo(c.i); return pauza ? setTimeout(dalej, 850) : dalej(); }   /* zwój: przewija się do czytanego kawałka */
     if (TEL) { const zm = telCo() !== c.i, pauza = c.nast; c.nast = false; czytZnak(); if (zm) return telIdz(c.i, false, () => setTimeout(dalej, pauza ? 850 : 0)); return pauza ? setTimeout(dalej, 850) : dalej(); }   /* telefon: strona czytana zawsze na ekranie */
     const cs = rozkladowkaStrony(c.i); if (cs === s) { if (c.nast) { c.nast = false; czytZnak(); return setTimeout(dalej, 850); } return dalej(); } c.nast = false;   /* następna strona na tej samej rozkładówce: taka sama przerwa, jaką daje przewracanie kartki (0,85 s) */ if (leci) return setTimeout(przejdz, 250); idz(cs, dalej); }; przejdz(); }
 function czytZdanie() { const c = czyt; if (!c) return; if (K !== c.K || $('widok').hidden) return czytStop();
-  if (c.k >= c.z.length) { if (!c.all) return czytStop(); c.i++; c.nast = true; while (c.i < K.strony.length && !czytZdania(czytTekst(c.i)).length) c.i++; return czytStrona(); }
+  if (c.k >= c.z.length) { if (!c.all) { const b = ZW.on && zwojB(c.i); if (!b || c.i + 1 > +b.dataset.do) return czytStop(); } c.i++; c.nast = true; while (c.i < K.strony.length && !czytZdania(czytTekst(c.i)).length) c.i++; return czytStrona(); }
   const t = c.z[c.k++]; let juz = false, tm = 0; const nast = () => { if (juz) return; juz = true; clearTimeout(tm); if (czyt === c) czytZdanie(); };
   try { const u = new SpeechSynthesisUtterance(t), g = glosAlicji(); if (g) u.voice = g; u.lang = 'pl-PL'; u.rate = CZYT_TEMPO; u.pitch = 1.05; u.onend = u.onerror = nast; speechSynthesis.speak(u); tm = setTimeout(nast, 4000 + t.length * 160); } catch (e) { czytStop(); } }
 function czytEl(d, co) { if (!('speechSynthesis' in window) || typeof co !== 'number') return; const b = document.createElement('div'); b.className = 'czB'; b.dataset.i = co; b.style[co % 2 ? 'left' : 'right'] = '8px';
@@ -1280,7 +1314,7 @@ function czytEl(d, co) { if (!('speechSynthesis' in window) || typeof co !== 'nu
   [['🔊', 0, 'Czytaj tę stronę'], ['▸ all', 1, 'Czytaj od tej strony do końca']].forEach(([tx, a, tt]) => { const x = document.createElement('span'); x.textContent = tx; x.title = tt; x.dataset.a = a; x.classList.toggle('on', on && !!a === czyt.all);
     x.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); }; x.onclick = e => { e.stopPropagation(); czytStart(co, !!a); }; b.appendChild(x); }); d.appendChild(b); }
 addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) {} });
-async function naPolke() { czytStop(); await zapiszTeraz(); K = null; $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); }
+async function naPolke() { czytStop(); await zapiszTeraz(); K = null; ZW.on = false; document.body.classList.remove('zwojT'); $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); }
 $('doPolki').onclick = naPolke;
 addEventListener('pointerdown', e => { { const b = $('sUsun'); if (e.target !== b && b.classList.contains('pewny')) { b.classList.remove('pewny'); b.textContent = 'Usuń stronę'; } } }, true);
 addEventListener('keydown', e => { if (!K || $('widok').hidden || !$('autForm').hidden) return; if (CZ && e.key === 'ArrowRight') $('wPrawo').click(); if (CZ && e.key === 'ArrowLeft') $('wLewo').click(); if (e.key === 'PageDown') { e.preventDefault(); $('wPrawo').click(); } if (e.key === 'PageUp') { e.preventDefault(); $('wLewo').click(); } });

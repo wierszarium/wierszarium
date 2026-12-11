@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>👻 Straszny dwór — makieta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10172a;        /* nocny granat */
+  --ink2:#1a2340;
+  --bone:#e9e0cb;       /* kość */
+  --bone2:#a9a08c;
+  --wax:#e3a33b;        /* wosk świecy */
+  --blood:#9b2f2f;      /* zaschnięta krew */
+  --moss:#6f7c58;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font-family:"Alegreya Sans",system-ui,sans-serif}
+canvas{display:block}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;margin:0}
+#panel{position:fixed;left:14px;top:14px;bottom:14px;width:262px;display:flex;flex-direction:column;gap:12px;
+  background:rgba(16,23,42,.86);border:1px solid rgba(233,224,203,.16);border-radius:4px 18px 4px 4px;padding:16px 16px 14px;backdrop-filter:blur(6px);overflow-y:auto}
+#panel h1{font-size:30px;line-height:1;letter-spacing:.01em}
+#panel h1 small{display:block;font:italic 500 16px "Cormorant Garamond",serif;color:var(--bone2);margin-top:4px}
+#clock{display:flex;align-items:baseline;gap:10px;border-top:1px solid rgba(233,224,203,.14);border-bottom:1px solid rgba(233,224,203,.14);padding:8px 0}
+#clock b{font:700 34px "Cormorant Garamond",serif;color:var(--wax);font-variant-numeric:tabular-nums}
+#clock span{font-size:13px;color:var(--bone2);line-height:1.3}
+.sec-t{font:italic 500 17px "Cormorant Garamond",serif;color:var(--bone2);margin-bottom:6px}
+/* przekrój pięter — kolejność jak w budynku */
+#levels{display:flex;flex-direction:column;gap:3px}
+#levels button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:3px;background:rgba(233,224,203,.05);font-size:15px;border-left:3px solid transparent}
+#levels button:hover{background:rgba(233,224,203,.12)}
+#levels button.on{background:rgba(227,163,59,.16);border-left-color:var(--wax);color:#fff}
+#levels button i{font-style:normal;font-size:12px;color:var(--bone2)}
+#levels .earth{height:0;border-top:2px dashed var(--moss);margin:4px 0;position:relative}
+#levels .earth:after{content:"ziemia";position:absolute;right:0;top:-9px;font-size:11px;color:var(--moss);background:var(--ink);padding:0 4px}
+#levels button.under{background:rgba(111,124,88,.08)}
+#levels button:focus-visible,.tg:focus-visible,#rooms li:focus-visible{outline:2px solid var(--wax);outline-offset:1px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px}
+.tg{all:unset;cursor:pointer;font-size:13px;padding:4px 9px;border:1px solid rgba(233,224,203,.22);border-radius:12px;color:var(--bone2)}
+.tg.on{border-color:var(--wax);color:var(--bone);background:rgba(227,163,59,.12)}
+#rooms{list-style:none;margin:0;padding:0;font-size:14px}
+#rooms li{cursor:pointer;padding:4px 6px;border-radius:3px;display:flex;gap:8px;align-items:baseline}
+#rooms li:hover{background:rgba(233,224,203,.08)}
+#rooms li em{font-style:normal;color:var(--bone2);font-size:12px;margin-left:auto;white-space:nowrap}
+#rooms li.ghost:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blood);flex:none;transform:translateY(-1px)}
+#rooms li:not(.ghost):before{content:"";width:6px;height:6px;border-radius:1px;background:var(--bone2);opacity:.5;flex:none;transform:translateY(-1px)}
+#help{font-size:12px;color:var(--bone2);line-height:1.45;margin-top:auto}
+#card{position:fixed;right:14px;bottom:14px;width:360px;max-width:calc(100vw - 300px);background:rgba(233,224,203,.96);color:#1f1a14;
+  border-radius:4px;padding:16px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.45);display:none;font-size:15px;line-height:1.45}
+#card.show{display:block}
+#card h2{font-size:26px;line-height:1.05;color:#2a1a10}
+#card .lv{font:italic 500 15px "Cormorant Garamond",serif;color:#6b5a44;margin:2px 0 10px}
+#card p{margin:0 0 8px}
+#card .row{display:grid;grid-template-columns:62px 1fr;gap:8px;margin-bottom:6px}
+#card .row b{font-size:12px;color:#7a6650;padding-top:2px}
+#card .when{color:#7b1f1f}
+#card .x{all:unset;cursor:pointer;position:absolute;right:12px;top:8px;font-size:22px;color:#7a6650}
+#timeline{position:fixed;right:14px;top:14px;width:300px;max-height:48vh !important;background:rgba(16,23,42,.86);border:1px solid rgba(233,224,203,.16);border-radius:4px;padding:12px 14px;font-size:13.5px;backdrop-filter:blur(6px);max-height:calc(100vh - 40px);overflow-y:auto}
+#timeline.hide{display:none}
+#timeline ol{list-style:none;margin:0;padding:0}
+#timeline li{display:grid;grid-template-columns:58px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid rgba(233,224,203,.07);color:var(--bone2)}
+#timeline li b{font:700 16px "Cormorant Garamond",serif;color:var(--bone);font-variant-numeric:tabular-nums}
+#timeline li.now{color:var(--bone)}
+#timeline li.now b{color:var(--wax)}
+#timeline li.next b:after{content:" ◂";color:var(--blood);font-size:12px}
+.lab{position:fixed;left:0;top:0;pointer-events:none;font:700 14px "Cormorant Garamond",serif;color:#fff;text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.02em}
+.lab.g{color:#ffd7d7;font-style:italic}
+#tip{position:fixed;pointer-events:none;background:rgba(16,23,42,.92);border:1px solid rgba(233,224,203,.2);padding:3px 8px;border-radius:3px;font-size:13px;display:none}
+@media (prefers-reduced-motion: reduce){ .lab{transition:none} }
+</style>
+</head>
+<body>
+<div id="panel">
+  <h1>Straszny dwór<small>makieta do zatwierdzenia</small></h1>
+  <div id="clock"><b id="clk">--:--</b><span id="clk2">czas warszawski</span></div>
+  <div>
+    <div class="sec-t">Przekrój</div>
+    <div id="levels">
+      <button data-m="99">Cały dwór <i>dachy</i></button>
+      <button data-m="2">Wieże <i>8 m i wyżej</i></button>
+      <button data-m="1">Piętro <i>4 m</i></button>
+      <button data-m="0">Parter i dziedzińce <i>0 m</i></button>
+      <div class="earth"></div>
+      <button class="under" data-m="-1">Lochy I <i>−4 m</i></button>
+      <button class="under" data-m="-2">Lochy II <i>−8 m</i></button>
+    </div>
+  </div>
+  <div class="tgs">
+    <button class="tg on" id="t-lab">Podpisy</button>
+    <button class="tg on" id="t-gh">Duchy</button>
+    <button class="tg on" id="t-night">Noc</button>
+    <button class="tg on" id="t-time">Godziny</button>
+  </div>
+  <div>
+    <div class="sec-t" id="rooms-t">Miejsca</div>
+    <ul id="rooms"></ul>
+  </div>
+  <div id="help">Lewy przycisk — obracanie • prawy — przesuwanie • kółko — zbliżanie • klik na podłogę, wieżę albo ducha — opis. Ludzik przy bramie ma 1,9 m.</div>
+</div>
+
+<div id="timeline">
+  <div class="sec-t">Co dzieje się o której (propozycja)</div>
+  <ol id="tl"></ol>
+</div>
+
+<div id="card"><button class="x" id="card-x" aria-label="Zamknij">×</button><h2 id="c-n"></h2><div class="lv" id="c-l"></div><div id="c-b"></div></div>
+<div id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// =====================================================================
+//  STRASZNY DWÓR — MAKIETA (Three.js r128, tylko proste bryły jak w Tabby:
+//  box, cylinder, cone, sphere — żeby łatwo przenieść do edytora)
+// =====================================================================
+const FH = 4;            // wysokość kondygnacji (m)
+const WH = 3.7;          // wysokość ściany na kondygnacji
+const LY = l => l * FH;  // poziom → wysokość podłogi
+const LVNAME = {'-2':'Lochy II (−8 m)','-1':'Lochy I (−4 m)','0':'Parter','1':'Piętro','2':'Wieża','3':'Wieża — wyżej','4':'Szczyt wieży','5':'Szczyt wieży'};
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.5, 900);
+const world = new THREE.Group(); scene.add(world);
+
+const tagged = [];      // wszystko, co zależy od przekroju
+const ROOMS = {};       // opisy miejsc
+const labels = [];
+const anim = [];        // rzeczy ruchome (duchy, świece)
+
+// ---------- materiały ----------
+const MC = {};
+function mat(c, o){
+  const k = c + JSON.stringify(o||{});
+  if(!MC[k]) MC[k] = new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:.92, metalness:0}, o||{}));
+  return MC[k];
+}
+const C = {
+  stone:'#8d8a82', stone2:'#77746d', dark:'#4f4c48', plaster:'#b9ad97', plaster2:'#a89b84',
+  roof:'#5a2f2a', roof2:'#3d3437', wood:'#5b4330', floor:'#6d5c4a', cobble:'#6f6c66',
+  grass:'#3f4a33', dirt:'#5a4c3b', dung:'#4a4640', dungF:'#3a3631', water:'#1c3140', bone:'#d9d0bb'
+};
+
+function add(m, lvl, kind){
+  m.userData.lvl = lvl; m.userData.kind = kind || '';
+  m.castShadow = true; m.receiveShadow = true;
+  world.add(m); tagged.push(m); return m;
+}
+// box: y = DÓŁ bryły
+function box(w,h,d,x,y,z,c,lvl,kind,o){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), o && o.isMaterial ? o : mat(c,o));
+  m.position.set(x, y+h/2, z); return add(m,lvl,kind);
+}
+function cyl(rt,rb,h,x,y,z,c,lvl,seg,kind,o){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16,1,!!(o&&o.open)), mat(c, o&&o.m));
+  m.position.set(x,y+h/2,z); return add(m,lvl,kind);
+}
+function cone(r,h,x,y,z,c,lvl,seg,kind){
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||16), mat(c));
+  m.position.set(x,y+h/2,z); return add(m,lvl,kind);
+}
+
+// ---------- ściany z otworami ----------
+// otwory: [a,b] = drzwi, [a,b,'w'] = okno, [a,b,'g'] = brama (wysoka)
+function segs(a,b,gaps){
+  const g = (gaps||[]).slice().sort((p,q)=>p[0]-q[0]); const out=[]; let c=a;
+  for(const q of g){ if(q[0]>c) out.push([c,q[0]]); c=Math.max(c,q[1]); }
+  if(c<b) out.push([c,b]); return out;
+}
+let lit = 0;
+function openings(alongX, fixed, gaps, y, h, t, c, lvl){
+  for(const q of gaps||[]){
+    const w=q[1]-q[0], mid=(q[0]+q[1])/2;
+    const top = q[2]==='g' ? Math.min(h, 5.2) : 2.7, sill = q[2]==='w' ? 1.1 : 0;
+    const put=(hh,yy)=>{ if(hh>0.01){ alongX ? box(w,hh,t,mid,yy,fixed,c,lvl) : box(t,hh,w,fixed,yy,mid,c,lvl); } };
+    put(h-top, y+top);
+    if(sill) {
+      put(sill, y);
+      // szyba: część okien świeci jak od świecy
+      const warm = (lit++ % 3)===0;
+      const gm = warm ? mat('#ffb55a',{emissive:'#d9822b',emissiveIntensity:.9,roughness:.4})
+                      : mat('#1f2f45',{roughness:.2,metalness:.3});
+      alongX ? box(w,top-sill,0.08,mid,y+sill,fixed,null,lvl,'',gm) : box(0.08,top-sill,w,fixed,y+sill,mid,null,lvl,'',gm);
+    }
+  }
+}
+function wallX(z,x0,x1,y,h,t,c,lvl,gaps){
+  for(const s of segs(x0,x1,gaps)) box(s[1]-s[0],h,t,(s[0]+s[1])/2,y,z,c,lvl);
+  openings(true,z,gaps,y,h,t,c,lvl);
+}
+function wallZ(x,z0,z1,y,h,t,c,lvl,gaps){
+  for(const s of segs(z0,z1,gaps)) box(t,h,s[1]-s[0],x,y,(s[0]+s[1])/2,c,lvl);
+  openings(false,x,gaps,y,h,t,c,lvl);
+}
+// obrys budynku na jednej kondygnacji; strona = false → bez ściany
+function shell(x0,z0,x1,z1,lvl,c,sides,h,t){
+  h = h||WH; t = t||0.6; const y = LY(lvl), e=t/2;
+  if(sides.n!==false) wallX(z0,x0-e,x1+e,y,h,t,c,lvl,sides.n);
+  if(sides.s!==false) wallX(z1,x0-e,x1+e,y,h,t,c,lvl,sides.s);
+  if(sides.w!==false) wallZ(x0,z0+e,z1-e,y,h,t,c,lvl,sides.w);
+  if(sides.e!==false) wallZ(x1,z0+e,z1-e,y,h,t,c,lvl,sides.e);
+}
+// podłoga = miejsce do kliknięcia
+function floor(x0,z0,x1,z1,lvl,c,id){
+  const top = LY(lvl)+0.12;
+  const m = box(x1-x0,0.32,z1-z0,(x0+x1)/2,top-0.32,(z0+z1)/2,c,lvl);
+  if(id){ m.userData.pick = id; ROOMS[id].cx=(x0+x1)/2; ROOMS[id].cz=(z0+z1)/2; ROOMS[id].cy=top; ROOMS[id].sz=Math.max(x1-x0,z1-z0); }
+  return m;
+}
+function room(id, d){ ROOMS[id] = Object.assign({id}, d); return id; }
+function windows(a,b,n,w){ const out=[],step=(b-a)/n; for(let i=0;i<n;i++){const c=a+step*(i+.5); out.push([c-w/2,c+w/2,'w']);} return out; }
+
+// dach dwuspadowy z walca o 3 bokach (graniastosłup trójkątny)
+function roofPrism(x0,z0,x1,z1,y,H,c,alongX){
+  const g = new THREE.CylinderGeometry(1,1,1,3); g.rotateX(-Math.PI/2); // wierzchołek do góry, oś wzdłuż z
+  const m = new THREE.Mesh(g, mat(c));
+  const span = alongX ? (z1-z0) : (x1-x0), len = alongX ? (x1-x0) : (z1-z0);
+  m.scale.set(span/1.732, H/1.5, len);
+  if(alongX) m.rotation.y = Math.PI/2;
+  m.position.set((x0+x1)/2, y + 0.5*H/1.5, (z0+z1)/2);
+  return add(m, 9, 'roof');
+}
+// blanki
+function merlons(points, y, c){
+  const g = new THREE.BoxGeometry(1,1.1,0.9), im = new THREE.InstancedMesh(g, mat(c), points.length), o = new THREE.Object3D();
+  points.forEach((p,i)=>{ o.position.set(p[0], y+0.55, p[1]); o.rotation.y = p[2]||0; o.updateMatrix(); im.setMatrixAt(i,o.matrix); });
+  im.castShadow = true; im.receiveShadow = true; im.userData.lvl = 9; im.userData.kind='roof'; world.add(im); tagged.push(im);
+}
+function merlonLineX(z,x0,x1,y,c,gaps){ const p=[]; for(let x=x0+0.5;x<x1;x+=2.2){ if(!(gaps||[]).some(g=>x>g[0]&&x<g[1])) p.push([x,z]); } merlons(p,y,c); }
+function merlonLineZ(x,z0,z1,y,c){ const p=[]; for(let z=z0+0.5;z<z1;z+=2.2) p.push([x,z,Math.PI/2]); merlons(p,y,c); }
+
+// schody proste: od poziomu lvl w górę o jedną kondygnację
+function stairs(x,z,dir,lvl,w,len,c){
+  const n=14, y=LY(lvl)+0.12, dh=FH/n, dl=len/n;
+  for(let i=0;i<n;i++){
+    const t=(i+.5)*dl - len/2, tl = lvl;
+    if(dir==='n') box(w,dh*(i+1),dl,x,y,z-t,c,tl);
+    if(dir==='s') box(w,dh*(i+1),dl,x,y,z+t,c,tl);
+    if(dir==='e') box(dl,dh*(i+1),w,x+t,y,z,c,tl);
+    if(dir==='w') box(dl,dh*(i+1),w,x-t,y,z,c,tl);
+  }
+}
+// schody kręcone w wieży
+function spiral(x,z,r,lvl,c,vis){
+  const n=16, y=LY(lvl)+0.12;
+  cyl(0.35,0.35,FH,x,y,z,c,vis);
+  for(let i=0;i<n;i++){
+    const a=i/n*Math.PI*2, m=box(r-0.5,0.22,1.0,0,y+i*FH/n,0,c,vis);
+    m.position.x = x+Math.cos(a)*(r/2); m.position.z = z+Math.sin(a)*(r/2); m.rotation.y = -a;
+  }
+}
+
+// okrągła wieża: poziomy od a do b, dach: 'cone' | 'ruin' | 'flat'
+function tower(x,z,r,a,b,c,roof,roofC,id){
+  for(let l=a;l<=b;l++){
+    const vis = Math.min(l,2), y=LY(l);
+    const sh = cyl(r,r,FH,x,y,z,c,vis,20,'',{open:true,m:{side:THREE.DoubleSide}});
+    if(roof==='ruin' && l===b){ sh.visible=false; tagged.pop(); world.remove(sh); }
+    const f = floor(x-r*0.92,z-r*0.92,x+r*0.92,z+r*0.92,l,C.wood, null);
+    f.geometry = new THREE.CylinderGeometry(r*0.95,r*0.95,0.32,20); f.position.set(x,LY(l),z);
+    if(id && ROOMS[id+l]){ f.userData.pick=id+l; Object.assign(ROOMS[id+l],{cx:x,cz:z,cy:LY(l)+0.12,sz:r*2}); }
+    if(l<b) spiral(x,z,r,l,C.stone2,vis);
+  }
+  const top = LY(b+1);
+  if(roof==='cone'){
+    cyl(r+0.5,r+0.5,0.6,x,top,z,c,9,20,'roof');
+    cone(r+1.2,r*2.4,x,top+0.6,z,roofC||C.roof,9,20,'roof');
+  } else if(roof==='flat'){
+    const p=[]; for(let i=0;i<18;i++){const q=i/18*Math.PI*2; p.push([x+Math.cos(q)*(r-0.2), z+Math.sin(q)*(r-0.2), -q]);}
+    merlons(p, top, c);
+  } else if(roof==='ruin'){
+    // poszarpany wierzchołek
+    const y=LY(b);
+    for(let i=0;i<22;i++){
+      const q=i/22*Math.PI*2, hh = 0.6 + Math.abs(Math.sin(i*1.7))*3.2*(i%5===0?0.15:1);
+      const m=box(1.9,hh,0.9,0,y,0,c,2); m.position.x=x+Math.cos(q)*r; m.position.z=z+Math.sin(q)*r; m.rotation.y=-q+Math.PI/2;
+    }
+  }
+}
+
+// ====================================================================
+//                          OPISY MIEJSC
+// ====================================================================
+room('brama',{name:'Brama z mostem zwodzonym',lvl:0,major:1,
+  wzor:'Bran (Rumunia) — wejście po skale; barbakan jak w zamkach krzyżackich.',
+  opis:'Jedyne wejście dla gości. Przez suchą fosę prowadzi most zwodzony. Dwie baszty pilnują wjazdu.',
+  kiedy:'O północy most sam się podnosi — kto jest w środku, zostaje do świtu. O 6:00 opada.'});
+room('podzamcze',{name:'Podzamcze (dziedziniec zewnętrzny)',lvl:0,major:1,
+  wzor:'Ogrodzieniec — szeroki dziedziniec zewnętrzny z budynkami gospodarczymi.',
+  opis:'Kaplica, stajnia, cmentarzyk i stary dąb. Tu gracze spotykają się po wejściu.',
+  kiedy:'Po zmroku mgła zbiera się nisko nad trawą.'});
+room('dziedziniec',{name:'Dziedziniec wewnętrzny ze studnią',lvl:0,major:1,
+  wzor:'Bran — wąski, ciasny dziedziniec otoczony skrzydłami, ze studnią pośrodku.',
+  opis:'Serce dworu. Ze wszystkich stron okna. Studnia schodzi aż do podziemnego jeziora.',
+  kiedy:'Kwadranse bije zegar nad holem — tutaj słychać go najgłośniej.'});
+room('parcham',{name:'Parcham — ścieżka między murami',lvl:0,
+  wzor:'Malbork, Czocha — wąski pas między murem zewnętrznym a dworem.',
+  opis:'Wąskie, ciemne przejście dookoła dworu. Dobre na skróty i ucieczki.',
+  kiedy:'Od 21:00 obchodzi go Czarny Pies.'});
+room('kaplica',{name:'Krwawa Kaplica',lvl:0,major:1,
+  wzor:'Leap Castle (Irlandia) — „Bloody Chapel”; za ścianą znaleziono loch-zapadnię pełen kości. Houska (Czechy) — kaplica zbudowana nad „bramą piekieł”.',
+  opis:'Ołtarz, ławy, dzwonek na dachu. W posadzce przy ołtarzu klapa — zapadnia do krypty.',
+  kiedy:'23:00 same zapalają się świece i słychać mszę. Kto stanie na klapie — spada.',
+  duch:'Ksiądz bez twarzy'});
+room('stajnia',{name:'Stajnia i wozownia',lvl:0,
+  wzor:'Typowy folwark przy dworze.',opis:'Puste boksy, stary powóz. Można tu znaleźć latarnię i klucze.',
+  kiedy:'O 4:00 słychać rżenie koni, których nie ma.'});
+room('cmentarz',{name:'Cmentarzyk',lvl:0,
+  wzor:'Przyzamkowe cmentarze rodowe.',opis:'Krzywe nagrobki rodu właścicieli. Jeden grób jest pusty.',
+  kiedy:'Podczas pełni księżyca (prawdziwy kalendarz) ziemia na pustym grobie jest świeża.'});
+room('dab',{name:'Stary dąb wisielców',lvl:0,
+  wzor:'Legendy o drzewach sądowych przy zamkach.',opis:'Martwe drzewo w środku podzamcza, widać je z każdego miejsca.',
+  kiedy:'O 3:00 skrzypi gałąź, choć nie ma wiatru.'});
+// parter dworu
+room('sien',{name:'Wielka Sień (hol)',lvl:0,major:1,
+  wzor:'Hol z reprezentacyjnymi schodami jak w dworach i pałacach.',
+  opis:'Główne wejście z dziedzińca. Szerokie schody na piętro i zejście do piwnic. Nad holem stoi wieża zegarowa.',
+  kiedy:'Co kwadrans zegar; o pełnej godzinie tyle uderzeń, która godzina. O północy 12.'});
+room('rycerska',{name:'Sala Rycerska (jadalnia)',lvl:0,
+  wzor:'Sale rycerskie w Malborku i Czosze.',opis:'Długi stół na 20 krzeseł, kominek, zbroje pod ścianami.',
+  kiedy:'O 20:00 stół sam się nakrywa — dla gości, których nie widać.'});
+room('kuchnia',{name:'Kuchnia',lvl:0,
+  wzor:'Kuchnie zamkowe z wielkim paleniskiem.',opis:'Palenisko, kotły, spiżarnia. Zejście dla służby do lochów.',
+  kiedy:'O 5:00 rano gotuje się coś w kotle.'});
+room('zbrojownia',{name:'Zbrojownia',lvl:0,
+  wzor:'Zbrojownie zamkowe (Wawel, Malbork).',opis:'Stojaki z bronią, tarcze. Tu gracze biorą wyposażenie.',
+  kiedy:'—'});
+room('salon',{name:'Salon muzyczny',lvl:0,
+  wzor:'Salony w dworach szlacheckich.',opis:'Fortepian pod oknem, fotele, gramofon.',
+  kiedy:'22:00 fortepian gra sam, zawsze tę samą melodię.'});
+// piętro
+room('galeria',{name:'Galeria portretów',lvl:1,
+  wzor:'Galerie przodków w zamkach (np. Glamis, Szkocja).',opis:'Antresola nad holem. Portrety całego rodu.',
+  kiedy:'O północy portrety otwierają oczy i patrzą za graczem.'});
+room('biblioteka',{name:'Biblioteka z tajnym przejściem',lvl:1,
+  wzor:'Czocha (Polska) — zamek pełen tajnych przejść, zapadni i ukrytych schodów; Bran — ukryte schody w murze.',
+  opis:'Regały pod sufit. Jeden regał to drzwi do ukrytych schodów w murze.',
+  kiedy:'Przejście otwiera się tylko o określonej godzinie (do ustalenia).'});
+room('sypialnia',{name:'Sypialnia hrabiny',lvl:1,
+  wzor:'Komnaty Białych Dam w polskich zamkach.',opis:'Łoże z baldachimem, lustro, toaletka. Przejście do Wieży Białej Damy.',
+  kiedy:'O północy w lustrze widać kogoś za plecami.'});
+room('dziecinny',{name:'Pokój dziecięcy',lvl:1,
+  wzor:'Chillingham (Anglia) — duch „Niebieskiego Chłopca” w Różowym Pokoju.',
+  opis:'Kołyska, konik na biegunach, mały kominek.',
+  kiedy:'1:00 płacz dziecka i błysk niebieskiego światła przy kominku.',duch:'Niebieski Chłopiec'});
+room('alchemik',{name:'Pracownia alchemika',lvl:1,
+  wzor:'Legendy o alchemikach na dworach (Praga, Kraków — Sędziwój, Twardowski).',
+  opis:'Kolby, piec, księgi. Tu można warzyć mikstury.',kiedy:'—'});
+// wieże
+room('pies0',{name:'Baszta Czarnego Psa',lvl:0,major:1,
+  wzor:'Ogrodzieniec (Polska) — ruiny, w których od wieków widywany jest ogromny czarny pies z łańcuchem.',
+  opis:'Na pół zrujnowana baszta. Góra rozwalona — widać niebo.',
+  kiedy:'Od 21:00 do świtu pies obchodzi parcham i mury. Słychać łańcuch.',duch:'Czarny Pies'});
+room('pies1',{name:'Baszta Czarnego Psa — piętro',lvl:1,wzor:'Ogrodzieniec.',opis:'Zawalone stropy, gruz.',kiedy:'—'});
+room('pies2',{name:'Baszta Czarnego Psa — ruina',lvl:2,wzor:'Ogrodzieniec.',opis:'Otwarty szczyt bez dachu.',kiedy:'Pełnia: na szczycie wyje pies.'});
+room('dama0',{name:'Wieża Białej Damy',lvl:0,major:1,
+  wzor:'Niedzica (Polska) — legenda o Białej Damie wypatrującej z wieży.',
+  opis:'Najwyższa okrągła wieża. Kręte schody na samą górę.',kiedy:'O północy Biała Dama schodzi z wieży i idzie przez sypialnię i galerię.',duch:'Biała Dama'});
+room('dama1',{name:'Wieża Białej Damy — I',lvl:1,wzor:'Niedzica.',opis:'Przejście do sypialni hrabiny.',kiedy:'—'});
+room('dama2',{name:'Wieża Białej Damy — II',lvl:2,wzor:'Niedzica.',opis:'Puste pomieszczenie z jednym krzesłem.',kiedy:'—'});
+room('dama3',{name:'Wieża Białej Damy — III',lvl:3,wzor:'Niedzica.',opis:'Coraz ciaśniej.',kiedy:'—'});
+room('dama4',{name:'Komnata Białej Damy',lvl:4,wzor:'Niedzica.',opis:'Na samej górze okno, z którego widać całą dolinę.',kiedy:'Od 0:00 do 0:15 jest pusta — wtedy można tu wejść.'});
+room('zegar2',{name:'Mechanizm zegara',lvl:2,major:1,
+  wzor:'Nasz własny — serce gry. Zegar chodzi według prawdziwego czasu (Europa/Warszawa).',
+  opis:'Koła zębate, wahadło. Stąd zegar wybija kwadranse i godziny.',kiedy:'Zawsze — to on odlicza czas całego świata.'});
+room('zegar3',{name:'Dzwonnica',lvl:3,wzor:'Wieże zegarowe ratuszy.',opis:'Dzwon i cztery tarcze zegara na cztery strony.',kiedy:'O północy 12 uderzeń.'});
+room('baszta',{name:'Baszty narożne',lvl:0,wzor:'Mury miejskie i zamkowe.',opis:'Małe strażnice w rogach murów, z blankami.',kiedy:'—'});
+// lochy I
+room('krypty',{name:'Krypty sklepione',lvl:-1,major:1,
+  wzor:'Edinburgh Vaults (Szkocja) — ciasne, ciemne sklepione piwnice pod mostem, uważane za jedno z najbardziej nawiedzonych miejsc.',
+  opis:'Korytarz i rząd małych komór pod całym skrzydłem północnym. Zejście z holu.',
+  kiedy:'Gasną świece, gdy w pobliżu jest duch.'});
+room('tortury',{name:'Komnata tortur',lvl:-1,major:1,
+  wzor:'Chillingham (Anglia) — słynna komnata tortur z oryginalnymi narzędziami.',
+  opis:'Łańcuchy, klatka, koło. Pod zachodnim skrzydłem.',
+  kiedy:'2:00 zgrzyt łańcuchów i kroki kata.',duch:'Kat'});
+room('cele',{name:'Cele „Ciasnota”',lvl:-1,
+  wzor:'Tower of London — cela „Little Ease”, w której nie da się ani stanąć, ani położyć.',
+  opis:'Rząd maleńkich cel pod wschodnim skrzydłem. W jednej coś jest.',kiedy:'—'});
+room('kostnica',{name:'Kostnica',lvl:-1,major:1,
+  wzor:'Katakumby paryskie — ściany ułożone z kości i czaszek.',
+  opis:'Pod dziedzińcem. Ściany z czaszek. Przez środek przechodzi szyb studni.',
+  kiedy:'Czaszki odwracają się za światłem latarki.'});
+room('krypta',{name:'Krypta pod kaplicą',lvl:-1,
+  wzor:'Leap Castle — tu ląduje się po upadku przez zapadnię (oubliette).',
+  opis:'Trumny rodu. Korytarz łączy kryptę z komnatą tortur.',kiedy:'—'});
+room('korytarz1',{name:'Korytarz grobowy',lvl:-1,wzor:'—',opis:'Łączy kryptę z lochami pod dworem.',kiedy:'—'});
+// lochy II
+room('pieklo',{name:'Studnia Piekieł',lvl:-2,major:1,
+  wzor:'Houska (Czechy) — zamek postawiony, by zamknąć dziurę uważaną za bramę do piekieł.',
+  opis:'Okrągła komora z bezdenną dziurą pośrodku, prosto pod kaplicą.',
+  kiedy:'3:00 „godzina duchów”: z dziury bije czerwone światło i wychodzi coś.'});
+room('grota',{name:'Grota z podziemnym jeziorem',lvl:-2,major:1,
+  wzor:'Bran — przez studnię na dziedzińcu prowadzi przejście w głąb skały.',
+  opis:'Naturalna jaskinia. Do jeziora zjeżdża wiadro ze studni.',kiedy:'—'});
+room('tunel',{name:'Tajny tunel ucieczki',lvl:-2,major:1,
+  wzor:'Książ (Polska) — podziemne korytarze wykute w skale pod zamkiem; Bran — tajne przejścia.',
+  opis:'Długi tunel pod podzamczem i fosą. Wychodzi w zboczu wzgórza.',
+  kiedy:'Jedyna droga na zewnątrz, gdy o północy podniesie się most.'});
+room('skarbiec',{name:'Skarbiec hrabiego',lvl:-2,
+  wzor:'—',opis:'Zamknięta komora. Cel gry? — do ustalenia przez Piotra.',kiedy:'—'});
+room('korytarz2',{name:'Korytarz do Studni Piekieł',lvl:-2,wzor:'—',opis:'Wąskie przejście w skale.',kiedy:'—'});
+
+// ====================================================================
+//                            BUDOWA
+// ====================================================================
+// --- ziemia (pod nią lochy) ---
+const ground = box(170,14,170,0,-14,10,C.grass,0,'ground'); ground.userData.pick='podzamcze';
+const gplane = new THREE.Mesh(new THREE.PlaneGeometry(170,170), new THREE.MeshBasicMaterial({color:'#6f7c58',transparent:true,opacity:.07,depthWrite:false}));
+gplane.rotation.x=-Math.PI/2; gplane.position.set(0,0.02,10); gplane.userData.lvl=-9; gplane.userData.kind='gplane'; world.add(gplane); tagged.push(gplane);
+// fosa sucha + most
+box(130,0.06,9,0,0,48,'#24221f',0,'ground');
+box(5.5,0.5,12,0,0,48,C.wood,0); 
+for(const sx of [-2.6,2.6]){ box(0.25,1.1,12,sx,0.5,48,C.wood,0); }
+// podzamcze i dziedziniec — podłogi
+floor(-48,-6,48,38,0,C.dirt,'podzamcze').position.y -= 0.06;
+floor(-18,-28,18,-6,0,C.cobble,'dziedziniec');
+floor(-48,-48,-30,-6,0,'#4b4a40','parcham'); floor(30,-48,48,-6,0,'#4b4a40',null).userData.pick='parcham';
+
+// --- mur zewnętrzny ---
+const MW=1.4;
+for(const L of [0,1]){
+  const h = L===0?WH:5;
+  wallX(38,-48,48,LY(L),h,MW,C.stone,L, L===0?[[-3,3,'g']]:[]);
+  wallX(-48,-48,48,LY(L),h,MW,C.stone,L);
+  wallZ(-48,-48,38,LY(L),h,MW,C.stone,L);
+  wallZ(48,-48,38,LY(L),h,MW,C.stone,L);
+}
+merlonLineX(38.3,-48,48,FH+5,C.stone,[[-8,8]]); merlonLineX(-48.3,-48,48,FH+5,C.stone);
+merlonLineZ(-48.3,-48,38,FH+5,C.stone); merlonLineZ(48.3,-48,38,FH+5,C.stone);
+// ganek straży na murze (chodnik)
+// baszty narożne
+for(const p of [[-48,38],[48,38],[-48,-48],[48,-48]]) tower(p[0],p[1],4,0,2,C.stone2,'flat',null,null);
+// brama — budynek bramny z dwiema basztami
+shell(-7,34,7,42,0,C.stone2,{n:[[-3,3,'g']],s:[[-3,3,'g']],e:false,w:false},WH);
+shell(-7,34,7,42,1,C.stone2,{n:windows(-7,7,3,1),s:windows(-7,7,3,1)},WH);
+box(14.6,0.3,8.6,0,LY(1),38,C.stone2,1);
+roofPrism(-7.6,33.6,7.6,42.4,LY(2),4,C.roof,true);
+tower(-8,42,3.5,0,2,C.stone,'cone',C.roof,null); tower(8,42,3.5,0,2,C.stone,'cone',C.roof,null);
+// marker bramy
+ROOMS.brama.cx=0;ROOMS.brama.cz=40;ROOMS.brama.cy=0.2;ROOMS.brama.sz=16;
+const gfl = floor(-3,34,3,42,0,C.cobble,null); gfl.userData.pick='brama';
+
+// --- DWÓR: skrzydło północne x -30..30, z -42..-28 ---
+const P0 = C.plaster, P1 = C.plaster2;
+// parter
+shell(-30,-42,30,-28,0,C.stone2,{
+  n:windows(-30,30,10,1.4),
+  s:[[-2,2]].concat(windows(-30,-18,2,1.4),windows(18,30,2,1.4),windows(-10,-4,1,1.4),windows(4,10,1,1.4)) });
+wallZ(-10,-42,-28,0,WH,0.4,P0,0,[[-36,-34]]); wallZ(10,-42,-28,0,WH,0.4,P0,0,[[-36,-34]]);
+floor(-30,-42,-10,-28,0,C.floor,'rycerska'); floor(-10,-42,10,-28,0,'#5d4d3e','sien'); floor(10,-42,30,-28,0,'#6b6156','kuchnia');
+// wyposażenie parteru
+box(14,0.8,2.2,-20,0.12,-35,C.wood,0);                         // stół rycerski
+for(let i=0;i<8;i++){ box(0.6,1.2,0.6,-26+i*1.7,0.12,-36.6,C.wood,0); box(0.6,1.2,0.6,-26+i*1.7,0.12,-33.4,C.wood,0); }
+box(3,2.6,0.9,-20,0.12,-41.3,C.dark,0);                        // kominek
+stairs(0,-37.5,'n',0,5,8,C.stone);                              // schody na piętro (galeria)
+box(3,0.05,3,-5,0.12,-35,'#0a0a0a',0);                          // zejście do krypt (otwór w posadzce)
+box(4,2.2,2,20,0.12,-40.6,C.dark,0); cyl(0.9,0.7,1.1,22,0.12,-36,'#2b2b2b',0,10); cyl(0.9,0.7,1.1,18,0.12,-36,'#2b2b2b',0,10); // palenisko, kotły
+// piętro
+shell(-30,-42,30,-28,1,P0,{ n:windows(-30,30,12,1.2), s:windows(-30,30,12,1.2) });
+wallZ(-10,-42,-28,LY(1),WH,0.4,P1,1,[[-31,-29]]); wallZ(10,-42,-28,LY(1),WH,0.4,P1,1,[[-31,-29]]);
+floor(-30,-42,-10,-28,1,'#5c4632','biblioteka');
+// galeria: antresola wokół otworu nad holem (otwór nad schodami)
+floor(-10,-32,10,-28,1,'#4c3a2c','galeria'); floor(-10,-42,-5,-32,1,'#4c3a2c',null).userData.pick='galeria'; floor(5,-42,10,-32,1,'#4c3a2c',null).userData.pick='galeria';
+floor(10,-42,30,-28,1,'#6a4a4a','sypialnia');
+for(let i=0;i<5;i++){ box(3.2,3.4,0.6,-28+i*4,LY(1)+0.12,-41.4,'#3a2a1c',1); }   // regały
+box(1.2,3.4,0.6,-28.5,LY(1)+0.12,-35,'#3a2a1c',1);                          // regał-drzwi
+box(3.6,0.7,4.4,24,LY(1)+0.12,-38,'#7a2f3a',1); for(const dx of[-1.7,1.7])for(const dz of[-2.1,2.1]) box(0.15,3,0.15,24+dx,LY(1)+0.12,-38+dz,C.wood,1); // łoże
+for(let i=0;i<6;i++) box(1.4,1.8,0.12,-8+i*3.2,LY(1)+1.2,-29.2,'#3b2c22',1);  // portrety
+box(60.8,0.3,14.6,0,LY(2)-0.02,-35,C.stone2,2);                                    // strop nad piętrem
+roofPrism(-30.6,-42.6,30.6,-27.4,LY(2),7,C.roof,true);
+
+// --- skrzydło zachodnie x -30..-18, z -28..-6 ---
+for(const L of [0,1]){
+  shell(-30,-28,-18,-6,L,L?P0:C.stone2,{ n:false, w:windows(-28,-6,4,1.3), e:L?windows(-28,-6,4,1.3):[[-12,-10]].concat(windows(-28,-14,2,1.3)), s:L?windows(-30,-18,2,1.2):[] });
+}
+floor(-30,-28,-18,-6,0,'#5a5a52','zbrojownia'); floor(-30,-28,-18,-6,1,'#7b6d6d','dziecinny');
+for(let i=0;i<4;i++) box(0.4,2.2,2.6,-29.4,0.12,-25+i*4.5,'#3d3d3d',0);  // stojaki z bronią
+box(1.2,0.9,0.8,-24,LY(1)+0.12,-12,'#9aa7c4',1);                       // kołyska
+stairs(-21,-25,'s',0,3,6,C.stone);                                    // schody na piętro skrzydła
+box(12.6,0.3,22.6,-24,LY(2)-0.02,-17,C.stone2,2);
+roofPrism(-30.6,-28,-17.4,-5.4,LY(2),5,C.roof,false);
+
+// --- skrzydło wschodnie x 18..30, z -28..-6 ---
+for(const L of [0,1]){
+  shell(18,-28,30,-6,L,L?P0:C.stone2,{ n:false, e:windows(-28,-6,4,1.3), w:L?windows(-28,-6,4,1.3):[[-12,-10]].concat(windows(-28,-14,2,1.3)), s:L?windows(18,30,2,1.2):[] });
+}
+floor(18,-28,30,-6,0,'#5e4b3c','salon'); floor(18,-28,30,-6,1,'#4e5340','alchemik');
+box(2.2,1.0,1.5,27,0.12,-20,'#151515',0);                               // fortepian
+box(2,2.6,2,26,LY(1)+0.12,-10,'#5a3d2a',1);                             // piec alchemika
+stairs(21,-25,'s',0,3,6,C.stone);
+box(12.6,0.3,22.6,24,LY(2)-0.02,-17,C.stone2,2);
+roofPrism(17.4,-28,30.6,-5.4,LY(2),5,C.roof,false);
+
+// --- mur wewnętrzny z bramą (między dziedzińcami) ---
+wallX(-6,-18,18,0,6,1.0,C.stone,0,[[-2.5,2.5,'g']]);
+box(7,3,3,0,6,-6,C.stone2,1); roofPrism(-3.6,-7.6,3.6,-4.4,9,2.6,C.roof,true);
+// studnia
+cyl(1.6,1.6,1,0,0,-17,C.stone,0,16); cyl(1.2,1.2,1.05,0,0,-17,'#111',0,16);
+box(0.25,2.6,0.25,-1.5,1,-17,C.wood,0); box(0.25,2.6,0.25,1.5,1,-17,C.wood,0); cone(2.4,1.3,0,3.6,-17,C.roof,0,4);
+
+// --- WIEŻA ZEGAROWA nad holem (kwadratowa 10×10) ---
+const TZ=-35;
+for(let L=2;L<=5;L++){
+  const sides = L===4 ? {n:[[-2.5,2.5,'w']],s:[[-2.5,2.5,'w']],e:[[TZ-2.5,TZ+2.5,'w']],w:[[TZ-2.5,TZ+2.5,'w']]} : {n:[],s:[],e:[],w:[]};
+  shell(-5,TZ-5,5,TZ+5,L,C.stone2,sides,FH,0.8);
+  const vis=2;
+  // shell oznacza poziom L — przeklasyfikuj na 2 (wszystko „Wieże”)
+}
+for(const m of tagged) if(m.userData.lvl>2 && m.userData.kind!=='roof') m.userData.lvl=2;
+floor(-4.6,TZ-4.6,4.6,TZ+4.6,2,C.wood,'zegar2'); ROOMS.zegar2.cy=LY(2);
+floor(-4.6,TZ-4.6,4.6,TZ+4.6,3,C.wood,'zegar3');
+for(const m of tagged) if(m.userData.lvl>2 && m.userData.kind!=='roof') m.userData.lvl=2;
+// koła zębate
+for(const g of [[-1.5,1.2,1.6],[1.4,0.8,1.0],[0,1.8,0.7]]){ const m=cyl(g[2],g[2],0.3,g[0],LY(2)+g[1],TZ,'#8a6a2a',2,12); m.rotation.x=Math.PI/2; anim.push({m,f:(m,t)=>m.rotation.y=t*0.3*(g[0]>0?-1:1)}); }
+// dzwon
+cone(1.6,2.2,0,LY(3)+1.4,TZ,'#9a7a3a',2,16).rotation.x=Math.PI;
+merlonLineX(TZ-5.2,-5,5,LY(6),C.stone2); merlonLineX(TZ+5.2,-5,5,LY(6),C.stone2);
+const pyr = cone(7.6,9,0,LY(6),TZ,C.roof2,9,4,'roof'); pyr.rotation.y=Math.PI/4;
+// tarcze zegara — prawdziwy czas
+const clocks=[];
+for(const s of [[0,TZ+5.45,0],[0,TZ-5.45,Math.PI],[5.45,TZ,Math.PI/2],[-5.45,TZ,-Math.PI/2]]){
+  const g=new THREE.Group(); g.position.set(s[0],LY(5)+2.0,s[1]); g.rotation.y=s[2];
+  const face=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,0.15,32), mat('#e9dfc4',{emissive:'#6b5320',emissiveIntensity:.35}));
+  face.rotation.x=Math.PI/2; g.add(face);
+  for(let i=0;i<12;i++){ const tk=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.4,0.05),mat('#222')); const a=i/12*Math.PI*2; tk.position.set(Math.sin(a)*1.85,Math.cos(a)*1.85,0.1); tk.rotation.z=-a; g.add(tk); }
+  const hh=new THREE.Group(), mm=new THREE.Group();
+  const hb=new THREE.Mesh(new THREE.BoxGeometry(0.18,1.15,0.06),mat('#151515')); hb.position.y=0.5; hh.add(hb);
+  const mb=new THREE.Mesh(new THREE.BoxGeometry(0.11,1.75,0.06),mat('#151515')); mb.position.y=0.8; mm.add(mb);
+  hh.position.z=0.14; mm.position.z=0.19; g.add(hh); g.add(mm);
+  g.traverse(o=>{o.userData.lvl=2;}); g.userData.lvl=2; g.userData.kind=''; world.add(g); tagged.push(g);
+  clocks.push({hh,mm});
+}
+
+// --- wieże narożne dworu ---
+tower(-34,-41,6,0,2,C.stone2,'ruin',null,'pies');
+tower(34,-41,6,0,4,C.stone2,'cone',C.roof2,'dama');
+for(const m of tagged) if(m.userData.lvl>2 && m.userData.kind!=='roof') m.userData.lvl=2;
+
+// --- KAPLICA x -40..-26, z 4..22 (wysoka nawa) ---
+shell(-40,4,-26,22,0,C.stone2,{n:windows(-40,-26,2,1.2), s:[[-34.5,-31.5]], w:windows(4,22,3,1.1), e:windows(4,22,3,1.1)},7.2,0.7);
+floor(-40,4,-26,22,0,'#4a3f3a','kaplica');
+box(4,1.2,1.6,-33,0.12,6.2,'#6b2222',0);                          // ołtarz
+for(let i=0;i<5;i++){ box(4,0.8,0.7,-36.2,0.12,10+i*2.2,C.wood,0); box(4,0.8,0.7,-29.8,0.12,10+i*2.2,C.wood,0); }
+cyl(1.1,1.1,0.14,-33,0.12,8.6,'#0a0a0a',0,16);                    // zapadnia
+roofPrism(-40.6,3.4,-25.4,22.6,7.2,6,C.roof2,false);
+box(2.2,3,2.2,-33,13,20,C.stone2,9,'roof'); cone(1.8,3,-33,16,20,C.roof2,9,4,'roof');
+// --- STAJNIA x 26..42, z 4..18 ---
+shell(26,4,42,18,0,'#6a5a48',{n:[], s:[[30,34],[36,40]], w:windows(4,18,2,1.0), e:[]},3.8,0.5);
+floor(26,4,42,18,0,'#4f4232','stajnia');
+for(let i=0;i<4;i++) box(0.2,1.4,4,28+i*4,0.12,7,C.wood,0);
+roofPrism(25.5,3.5,42.5,18.5,3.8,4,'#4a3a30',true);
+// --- CMENTARZ x 26..42, z 22..34 ---
+floor(26,22,42,34,0,'#36402c','cmentarz');
+for(const [a,b,c,d] of [[26,22,42,22],[26,34,42,34]]){ for(let x=a;x<=c;x+=1.6) box(0.12,1.2,0.12,x,0.12,b,'#1a1a1a',0); box(c-a,0.08,0.06,(a+c)/2,1.1,b,'#1a1a1a',0); }
+for(let z=22;z<=34;z+=1.6){ box(0.12,1.2,0.12,26,0.12,z,'#1a1a1a',0); box(0.12,1.2,0.12,42,0.12,z,'#1a1a1a',0); }
+for(let i=0;i<14;i++){ const x=28+(i%5)*3.1+(i*0.37%0.8), z=24.5+Math.floor(i/5)*3.6; const g=box(1,1.3+(i%3)*0.25,0.25,x,0.12,z,'#8a877e',0); g.rotation.z=((i*7)%5-2)*0.05; }
+// --- DĄB WISIELCÓW ---
+{ const x=-12,z=22; const t=cyl(0.7,1.0,7,x,0.12,z,'#2c241d',0,8); t.userData.pick='dab'; ROOMS.dab.cx=x;ROOMS.dab.cz=z;ROOMS.dab.cy=0.2;ROOMS.dab.sz=10;
+  for(let i=0;i<6;i++){ const b=cyl(0.15,0.35,5,x,4+i*0.5,z,'#2c241d',0,6); b.rotation.z=0.9+(i%2)*0.3; b.rotation.y=i*1.05; b.position.x+=Math.cos(i*1.05)*1.6; b.position.z-=Math.sin(i*1.05)*1.6; b.userData.pick='dab'; } }
+
+// ====================== LOCHY I (−4 m) =======================
+const D = C.dung, DF = C.dungF, DH = 3.4;
+// krypty sklepione pod skrzydłem północnym
+shell(-30,-42,30,-28,-1,D,{n:[],s:[[-24,-22],[-1.5,1.5],[22,24]],e:[],w:[]},DH,0.8);
+floor(-30,-42,30,-28,-1,DF,'krypty');
+for(let x=-30;x<30;x+=5){                                    // komory po obu stronach korytarza
+  wallZ(x,-42,-37,LY(-1),DH,0.5,D,-1); wallZ(x,-33,-28,LY(-1),DH,0.5,D,-1);
+}
+wallX(-37,-30,30,LY(-1),DH,0.5,D,-1,(()=>{const g=[];for(let x=-27.5;x<30;x+=5)g.push([x-0.8,x+0.8]);return g;})());
+wallX(-33,-30,30,LY(-1),DH,0.5,D,-1,(()=>{const g=[];for(let x=-27.5;x<30;x+=5)g.push([x-0.8,x+0.8]);return g;})());
+stairs(-6.5,-35,'e',-1,2.6,5,C.stone2);                    // ze sieni w dół (bieg w krypcie)
+// komnata tortur pod zach. skrzydłem
+shell(-30,-28,-18,-6,-1,D,{n:false,s:[],w:[[-18,-16]],e:[[-17,-15]]},DH,0.8);
+floor(-30,-28,-18,-6,-1,'#3b2e2b','tortury');
+box(2,2.2,2,-25,LY(-1)+0.12,-13,'#2a2a2a',-1); cyl(1.3,1.3,0.3,-21,LY(-1)+1.2,-20,'#4a3a2a',-1,12).rotation.x=Math.PI/2; // klatka, koło
+for(let i=0;i<5;i++) box(0.08,1.6,0.08,-29.4,LY(-1)+1.6,-26+i*1.2,'#555',-1); // łańcuchy
+// cele pod wsch. skrzydłem
+shell(18,-28,30,-6,-1,D,{n:false,s:[],w:[[-17,-15]],e:[]},DH,0.8);
+floor(18,-28,30,-6,-1,'#38342e','cele');
+for(let z=-28;z<-6;z+=2.2) wallX(z,25,30,LY(-1),DH,0.3,D,-1);
+wallZ(25,-28,-6,LY(-1),DH,0.3,'#3a3a3a',-1,(()=>{const g=[];for(let z=-27;z<-6;z+=2.2)g.push([z-0.4,z+0.4]);return g;})());
+// kostnica pod dziedzińcem
+shell(-16,-26,16,-8,-1,'#cfc6b0',{n:[[-1.5,1.5]],s:[],w:[[-17,-15]],e:[[-17,-15]]},DH,0.8);
+floor(-16,-26,16,-8,-1,'#4a443a','kostnica');
+cyl(1.25,1.25,DH,0,LY(-1),-17,C.stone,-1,16);               // szyb studni
+// czaszki — jedna siatka dla wszystkich
+{ const pts=[]; for(let x=-15.2;x<15.3;x+=0.7) for(let y=0.5;y<3.2;y+=0.55){ pts.push([x,y,-25.5]); pts.push([x,y,-8.5]); }
+  for(let z=-25.2;z<-8.5;z+=0.7) for(let y=0.5;y<3.2;y+=0.55){ if(!(z>-17.6&&z<-15.4)){ pts.push([-15.5,y,z]); pts.push([15.5,y,z]); } }
+  const im=new THREE.InstancedMesh(new THREE.SphereGeometry(0.22,8,6), mat(C.bone), pts.length), o=new THREE.Object3D();
+  pts.forEach((p,i)=>{o.position.set(p[0],LY(-1)+p[1],p[2]);o.updateMatrix();im.setMatrixAt(i,o.matrix);});
+  im.userData.lvl=-1; im.userData.kind=''; world.add(im); tagged.push(im); }
+// połączenia: kostnica ↔ tortury / cele / krypty (korytarzyki)
+box(2,0.3,2,-17,LY(-1)-0.2,-16,DF,-1); box(2,0.3,2,17,LY(-1)-0.2,-16,DF,-1);
+shell(-1.5,-28,1.5,-26,-1,D,{n:false,s:false},DH,0.5); floor(-1.5,-28,1.5,-26,-1,DF,null);
+// krypta pod kaplicą + korytarz grobowy
+shell(-40,4,-26,22,-1,D,{n:[[-36,-34]],s:[],w:[],e:[]},DH,0.8);
+floor(-40,4,-26,22,-1,'#33302c','krypta');
+for(let i=0;i<6;i++) box(0.9,0.7,2.2,-37.5+(i%2)*9,LY(-1)+0.12,9+Math.floor(i/2)*4,'#2a221c',-1);
+shell(-36,-18,-34,4,-1,D,{n:[],s:false,w:[],e:[[-18,-16]]},DH,0.5); floor(-36,-18,-34,4,-1,DF,'korytarz1');
+shell(-34,-18,-30,-16,-1,D,{w:false,e:false},DH,0.5); floor(-34,-18,-30,-16,-1,DF,null).userData.pick='korytarz1';
+cyl(1.1,1.1,FH,-33,LY(-1),8.6,'#050505',-1,16,'',{open:true,m:{side:THREE.DoubleSide}}); // szyb zapadni
+
+// ====================== LOCHY II (−8 m) =======================
+// Studnia Piekieł pod kaplicą
+{ const x=-33,z=13,r=7;
+  cyl(r,r,DH+0.4,x,LY(-2),z,'#3a2e2a',-2,24,'',{open:true,m:{side:THREE.DoubleSide}});
+  const f=cyl(r,r,0.3,x,LY(-2)-0.2,z,'#2b2220',-2,24); f.userData.pick='pieklo'; Object.assign(ROOMS.pieklo,{cx:x,cz:z,cy:LY(-2),sz:14});
+  cyl(2.6,2.6,0.32,x,LY(-2)-0.18,z,'#000',-2,24);
+  const glow=cyl(2.5,1.2,0.05,x,LY(-2)+0.13,z,'#ff2a10',-2,24,'',{m:{emissive:'#ff1a00',emissiveIntensity:1.6}});
+  anim.push({m:glow,f:(m,t)=>{m.material.emissiveIntensity=1.1+Math.sin(t*2.3)*0.6;}});
+  for(let i=0;i<10;i++){ const q=i/10*Math.PI*2; const rk=box(1.2,0.8+(i%3)*0.5,1.2,x+Math.cos(q)*4.5,LY(-2)+0.1,z+Math.sin(q)*4.5,'#463a33',-2); rk.rotation.y=q; }
+}
+// korytarz do studni piekieł
+shell(-28,-10,-26,9.5,-2,'#4a4038',{n:false,s:false},DH,0.6); floor(-28,-10,-26,9.5,-2,'#2e2a26','korytarz2');
+shell(-28,-12,-14,-10,-2,'#4a4038',{e:false,s:[[-28,-26]]},DH,0.6); floor(-28,-12,-14,-10,-2,'#2e2a26',null).userData.pick='korytarz2';
+// grota z jeziorem
+{ floor(-16,-30,16,-4,-2,'#3a3631','grota');
+  const wat = box(14,0.1,10,2,LY(-2)+0.13,-17,null,-2,'',mat(C.water,{roughness:.1,metalness:.5,emissive:'#0b2232',emissiveIntensity:.6}));
+  for(let i=0;i<34;i++){ const q=i/34*Math.PI*2, rx=15+Math.sin(i*2.1)*1.2, rz=12+Math.cos(i*1.7)*1.1;
+    const px=Math.cos(q)*rx, pz=-17+Math.sin(q)*rz;
+    if((px<-9&&pz>-14&&pz<-8)||(Math.abs(px)<3.5&&pz>-10)||(px>9&&pz>-20&&pz<-14)) continue; // wyjścia: korytarz, tunel, skarbiec
+    const s=box(3.6,DH+Math.sin(i)*0.6,3,px,LY(-2),pz,i%2?'#4a4440':'#3f3a36',-2); s.rotation.y=-q+(i%3)*0.3; }
+  for(let i=0;i<9;i++){ cone(0.4,1.4+(i%3)*0.5,-10+i*2.6,LY(-2)+DH-1.6-(i%3)*0.5,-24+(i%4)*3,'#55504a',-2,6).rotation.x=Math.PI; }
+  cyl(0.6,0.5,0.6,0,LY(-2)+0.2,-17,'#5b4330',-2,10); // wiadro
+  box(0.04,FH*2.2,0.04,0,LY(-2)+0.8,-17,'#888',-2);  // lina ze studni
+}
+// tajny tunel — z groty na południe, pod fosą, wyjście w zboczu
+shell(-1.4,-4,1.4,60,-2,'#4a4038',{n:false,s:false},3,0.6);
+floor(-1.4,-4,1.4,60,-2,'#2e2a26','tunel');
+for(let z=0;z<60;z+=6){ box(2.6,0.3,0.3,0,LY(-2)+2.7,z,C.wood,-2); box(0.3,2.7,0.3,-1.1,LY(-2),z,C.wood,-2); box(0.3,2.7,0.3,1.1,LY(-2),z,C.wood,-2); }
+// skarbiec
+shell(20,-22,30,-12,-2,'#5a4a30',{n:[],s:[],e:[],w:[[-18,-16]]},DH,0.8);
+floor(20,-22,30,-12,-2,'#3f3424','skarbiec');
+shell(16,-18,20,-16,-2,'#4a4038',{w:false,e:false},DH,0.5); floor(16,-18,20,-16,-2,'#2e2a26',null);
+box(1.6,1.1,1,25,LY(-2)+0.12,-17,'#8a6a1a',-2,'',mat('#b38a2a',{metalness:.6,roughness:.35}));
+
+// ====================== DUCHY =======================
+const ghosts=[];
+function ghost(x,y,z,col,lvl,name,id,size){
+  const g=new THREE.Group(); size=size||1;
+  const gm=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.7,transparent:true,opacity:.62,roughness:.5,depthWrite:false});
+  const body=new THREE.Mesh(new THREE.ConeGeometry(0.55*size,1.6*size,14,1,true),gm); body.position.y=0.8*size; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.33*size,14,10),gm); head.position.y=1.75*size; g.add(head);
+  for(const ex of[-0.12,0.12]){ const e=new THREE.Mesh(new THREE.SphereGeometry(0.06*size,8,6),mat('#000')); e.position.set(ex*size,1.8*size,0.28*size); g.add(e); }
+  g.position.set(x,y,z); g.userData.lvl=lvl; g.userData.kind='ghost'; g.traverse(o=>{if(o.isMesh)o.userData.pick=id;});
+  world.add(g); tagged.push(g); ghosts.push(g);
+  anim.push({m:g,f:(m,t)=>{m.position.y=y+0.25+Math.sin(t*1.4+x)*0.2; m.rotation.y=Math.sin(t*0.4+z)*0.7;}});
+  return g;
+}
+function dog(x,z){
+  const g=new THREE.Group(), m=mat('#0c0c0c',{emissive:'#1a0505',emissiveIntensity:.5});
+  const add2=(w,h,d,px,py,pz)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(px,py,pz);g.add(b);};
+  add2(0.7,0.7,1.6,0,0.95,0); add2(0.5,0.5,0.6,0,1.35,0.95); add2(0.3,0.25,0.35,0,1.25,1.35);
+  for(const[a,b]of[[-.25,.6],[.25,.6],[-.25,-.6],[.25,-.6]]) add2(0.18,0.65,0.18,a,0.33,b);
+  for(const ex of[-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),mat('#ff2020',{emissive:'#ff0000',emissiveIntensity:2}));e.position.set(ex,1.45,1.26);g.add(e);}
+  g.position.set(x,0.12,z); g.userData.lvl=0; g.userData.kind='ghost'; g.traverse(o=>{if(o.isMesh)o.userData.pick='g_pies';});
+  world.add(g); tagged.push(g); ghosts.push(g);
+  anim.push({m:g,f:(m,t)=>{ const a=t*0.08; // obchód parchamu wschodniego/zachodniego
+    const zz=-46+((Math.sin(a)+1)/2)*38; m.position.z=zz; m.rotation.y=Math.cos(a)>0?0:Math.PI; }});
+}
+room('g_dama',{name:'Biała Dama',lvl:4,wzor:'Niedzica.',opis:'Duch w bieli. Za dnia na szczycie wieży, o północy schodzi do sypialni i galerii.',kiedy:'0:00–0:15 schodzi z wieży.',duch:'tak'});
+room('g_chlopiec',{name:'Niebieski Chłopiec',lvl:1,wzor:'Chillingham.',opis:'Mały duch w niebieskim świetle przy kominku pokoju dziecięcego.',kiedy:'1:00',duch:'tak'});
+room('g_ksiadz',{name:'Ksiądz bez twarzy',lvl:0,wzor:'Leap Castle — według legendy ksiądz zginął przy ołtarzu Krwawej Kaplicy.',opis:'Stoi przy ołtarzu.',kiedy:'23:00 msza duchów.',duch:'tak'});
+room('g_kat',{name:'Kat',lvl:-1,wzor:'Chillingham — legenda o okrutnym strażniku lochów.',opis:'Krąży po komnacie tortur.',kiedy:'2:00',duch:'tak'});
+room('g_pies',{name:'Czarny Pies',lvl:0,wzor:'Ogrodzieniec — duch kasztelana pod postacią czarnego psa z łańcuchem.',opis:'Obchodzi parcham przy baszcie. Czerwone oczy.',kiedy:'21:00 – świt',duch:'tak'});
+room('g_cos',{name:'Coś ze Studni',lvl:-2,wzor:'Houska.',opis:'Nikt nie wie, co to jest.',kiedy:'3:00 „godzina duchów”',duch:'tak'});
+ghost(34,LY(4)+0.12,-41,'#f2f2ff',2,'Biała Dama','g_dama');
+ghost(-24,LY(1)+0.12,-9,'#5fa8ff',1,'Niebieski Chłopiec','g_chlopiec',0.65);
+ghost(-33,0.12,7.8,'#d8d0c0',0,'Ksiądz','g_ksiadz');
+ghost(-24,LY(-1)+0.12,-17,'#c86a5a',-1,'Kat','g_kat',1.1);
+ghost(-33,LY(-2)+0.12,13,'#ff6a4a',-2,'Coś','g_cos',1.3);
+dog(-39,-30);
+for(const k of['g_dama','g_chlopiec','g_ksiadz','g_kat','g_cos']){ /* pozycje dla „lecę tam” */ }
+Object.assign(ROOMS.g_dama,{cx:34,cz:-41,cy:LY(4),sz:12}); Object.assign(ROOMS.g_chlopiec,{cx:-24,cz:-9,cy:LY(1),sz:10});
+Object.assign(ROOMS.g_ksiadz,{cx:-33,cz:8,cy:0,sz:12}); Object.assign(ROOMS.g_kat,{cx:-24,cz:-17,cy:LY(-1),sz:12});
+Object.assign(ROOMS.g_cos,{cx:-33,cz:13,cy:LY(-2),sz:14}); Object.assign(ROOMS.g_pies,{cx:-39,cz:-28,cy:0,sz:16});
+// ludzik w skali 1,9 m przy bramie
+{ const m=mat('#c33'); const b=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.8,0.3),m); b.position.set(1.4,1.65,50); const h=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),mat('#e8c7a0')); h.position.set(1.4,2.22,50);
+  const l=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.75,0.25),mat('#223')); l.position.set(1.4,0.875,50); [b,h,l].forEach(o=>{add(o,0,'');}); }
+
+// ====================== ŚWIATŁO =======================
+const hemi = new THREE.HemisphereLight('#8ea2c8','#2a2620',0.55); scene.add(hemi);
+const amb = new THREE.AmbientLight('#ffffff',0.12); scene.add(amb);
+const moon = new THREE.DirectionalLight('#c6d4ff',0.9); moon.position.set(-70,110,60); moon.castShadow=true;
+moon.shadow.mapSize.set(2048,2048); const sc=moon.shadow.camera; sc.left=-90;sc.right=90;sc.top=90;sc.bottom=-90;sc.far=300; moon.shadow.bias=-0.0006; scene.add(moon);
+const moonBall=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:'#f4efd8'})); moonBall.position.set(-210,190,-260); scene.add(moonBall);
+const candles=[];
+function candle(x,y,z,col,int,dist,lvl){ const p=new THREE.PointLight(col,int,dist,2); p.position.set(x,y,z); p.userData.lvl=lvl; p.userData.kind='light'; scene.add(p); candles.push(p); tagged.push(p); return p; }
+candle(0,2.8,-34,'#ffb35a',2.2,22,0);          // sień
+candle(-33,3,8,'#ff9a40',2.0,18,0);            // kaplica
+candle(-24,LY(-1)+2.5,-17,'#ff7a40',2.0,16,-1);// tortury
+candle(0,LY(-1)+2.5,-17,'#ffd9a0',1.4,20,-1);  // kostnica
+candle(-33,LY(-2)+1.2,13,'#ff2a10',3.0,16,-2); // piekło
+candle(0,LY(-2)+2.5,-17,'#5aa0c8',1.3,22,-2);  // grota
+candle(-24,LY(1)+2.2,-9,'#5fa8ff',1.6,12,1);   // niebieski chłopiec
+candle(34,LY(4)+2.2,-41,'#e8ecff',1.5,14,2);   // biała dama
+
+// ====================== PRZEKRÓJ =======================
+Object.assign(ROOMS.zegar2,{labY:34}); Object.assign(ROOMS.dama0,{labY:34}); Object.assign(ROOMS.pies0,{labY:16});
+Object.assign(ROOMS.brama,{labY:15}); Object.assign(ROOMS.kaplica,{labY:17}); Object.assign(ROOMS.sien,{labY:17});
+let mode=99, showLab=true, showGh=true, night=true;
+function visible(o){
+  const k=o.userData.kind, l=o.userData.lvl;
+  if(k==='roof') return mode===99;
+  if(k==='ground') return mode>=0;
+  if(k==='gplane') return mode<0;
+  if(mode<0){ if(k==='ghost') return showGh && l===mode; return l===mode; } // lochy: tylko ten poziom
+  if(k==='ghost') return showGh && l<=mode;
+  return l<=mode;
+}
+function applyMode(){
+  for(const o of tagged) o.visible = visible(o);
+  document.querySelectorAll('#levels button').forEach(b=>b.classList.toggle('on',+b.dataset.m===mode));
+  buildList(); placeLabels();
+}
+function lvlMatch(r){
+  if(mode===99) return r.major && r.lvl>=0;
+  if(mode===2) return r.lvl>=2;
+  return r.lvl===mode;
+}
+function buildList(){
+  const ul=document.getElementById('rooms'); ul.innerHTML='';
+  const items=Object.values(ROOMS).filter(r=>r.cx!==undefined && lvlMatch(r) && !(r.id.startsWith('g_')&&!showGh));
+  document.getElementById('rooms-t').textContent = mode===99?'Najważniejsze miejsca':'Na tym poziomie';
+  for(const r of items){
+    const li=document.createElement('li'); li.tabIndex=0; if(r.id.startsWith('g_'))li.className='ghost';
+    li.innerHTML=r.name.replace(/</g,'&lt;')+(r.kiedy&&r.kiedy!=='—'?'<em>'+(r.kiedy.match(/\d{1,2}:\d\d/)||[''])[0]+'</em>':'');
+    li.onclick=()=>{flyTo(r);showCard(r.id);}; li.onkeydown=e=>{if(e.key==='Enter')li.onclick();};
+    ul.appendChild(li);
+  }
+}
+// podpisy
+let labEls=[];
+function placeLabels(){
+  labEls.forEach(e=>e.remove()); labEls=[];
+  if(!showLab) return;
+  for(const r of Object.values(ROOMS)){
+    if(r.cx===undefined || !lvlMatch(r) || (r.id.startsWith('g_')&&!showGh)) continue;
+    const d=document.createElement('div'); d.className='lab'+(r.id.startsWith('g_')?' g':''); d.textContent=r.name;
+    const yy = mode===99 && r.labY ? r.labY : (r.cy||0)+ (r.id.startsWith('g_')?3.2:1.6);
+    d._p=new THREE.Vector3(r.cx, yy, r.cz); document.body.appendChild(d); labEls.push(d);
+  }
+}
+const v3=new THREE.Vector3();
+function updLabels(){
+  for(const d of labEls){ v3.copy(d._p).project(camera);
+    if(v3.z>1){d.style.display='none';continue;} d.style.display='';
+    d.style.left=((v3.x+1)/2*innerWidth)+'px'; d.style.top=((1-v3.y)/2*innerHeight)+'px'; }
+}
+
+// ====================== KARTA OPISU =======================
+function esc(s){return String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function showCard(id){
+  const r=ROOMS[id]; if(!r) return;
+  document.getElementById('c-n').textContent=r.name;
+  document.getElementById('c-l').textContent=(id.startsWith('g_')?'duch • ':'')+(LVNAME[r.lvl]||'');
+  let h='<p>'+esc(r.opis)+'</p>';
+  if(r.wzor&&r.wzor!=='—') h+='<div class="row"><b>Wzór</b><span>'+esc(r.wzor)+'</span></div>';
+  if(r.kiedy&&r.kiedy!=='—') h+='<div class="row"><b>Kiedy</b><span class="when">'+esc(r.kiedy)+'</span></div>';
+  if(r.duch&&r.duch!=='tak') h+='<div class="row"><b>Duch</b><span>'+esc(r.duch)+'</span></div>';
+  document.getElementById('c-b').innerHTML=h; document.getElementById('card').classList.add('show');
+}
+document.getElementById('card-x').onclick=()=>document.getElementById('card').classList.remove('show');
+
+// ====================== HARMONOGRAM =======================
+const EVENTS=[
+  [6,0,'Świt. Duchy wracają na swoje miejsca, most zwodzony opada.'],
+  [12,0,'Południe — dzwon. Najspokojniejsza pora: zagadki i szukanie kluczy.'],
+  [20,0,'Stół w Sali Rycerskiej nakrywa się sam.'],
+  [21,0,'Czarny Pies wychodzi na parcham.'],
+  [22,0,'Fortepian w salonie gra sam.'],
+  [23,0,'Krwawa Kaplica: świece i msza duchów.'],
+  [0,0,'Północ — 12 uderzeń. Most się podnosi, portrety otwierają oczy, Biała Dama schodzi z wieży.'],
+  [1,0,'Płacz Niebieskiego Chłopca.'],
+  [2,0,'Łańcuchy w komnacie tortur — Kat.'],
+  [3,0,'Godzina duchów: Studnia Piekieł świeci na czerwono.'],
+  [4,0,'Rżenie koni w pustej stajni.'],
+  [5,0,'Coś gotuje się w kuchennym kotle.'],
+];
+const tl=document.getElementById('tl');
+const evSorted=EVENTS.slice().sort((a,b)=>((a[0]+18)%24)-((b[0]+18)%24)); // od 6:00 do 5:00
+for(const e of evSorted){ const li=document.createElement('li'); li.innerHTML='<b>'+e[0]+':'+String(e[1]).padStart(2,'0')+'</b><span>'+e[2]+'</span>'; li._h=e[0]; tl.appendChild(li); }
+const wfmt=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function wtime(){ const p={}; for(const x of wfmt.formatToParts(new Date())) p[x.type]=x.value; return {h:(+p.hour)%24,m:+p.minute,s:+p.second}; }
+let lastMin=-1;
+function tickClock(){
+  const t=wtime();
+  for(const c of clocks){ c.hh.rotation.z=-((t.h%12)+t.m/60)/12*Math.PI*2; c.mm.rotation.z=-(t.m+t.s/60)/60*Math.PI*2; }
+  if(t.m!==lastMin){ lastMin=t.m;
+    document.getElementById('clk').textContent=String(t.h).padStart(2,'0')+':'+String(t.m).padStart(2,'0');
+    const q=15-(t.m%15); let nx=evSorted[0],bd=1e9; for(const e of evSorted){ const d=((e[0]*60+e[1])-(t.h*60+t.m)+1440)%1440||1440; if(d<bd){bd=d;nx=e;} }
+    document.getElementById('clk2').innerHTML='czas warszawski<br>kwadrans za '+q+' min';
+    const cur=((t.h)%24);
+    tl.querySelectorAll('li').forEach(li=>{ li.classList.toggle('now',li._h===cur); li.classList.toggle('next',li._h===nx[0]); });
+  }
+}
+
+// ====================== KAMERA (orbita) =======================
+const orb={th:0.62,ph:0.95,d:170,tg:new THREE.Vector3(0,2,-4)}, want={th:orb.th,ph:orb.ph,d:orb.d,tg:orb.tg.clone()};
+function camUpd(){ const s=Math.sin(orb.ph); camera.position.set(orb.tg.x+orb.d*s*Math.sin(orb.th), orb.tg.y+orb.d*Math.cos(orb.ph), orb.tg.z+orb.d*s*Math.cos(orb.th)); camera.lookAt(orb.tg); }
+let drag=0, lx=0, ly=0, moved=0;
+const cv=renderer.domElement;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousedown',e=>{drag=e.button===2?2:1;lx=e.clientX;ly=e.clientY;moved=0;});
+addEventListener('mouseup',e=>{ if(drag===1&&moved<4) pick(e); drag=0; });
+addEventListener('mousemove',e=>{
+  const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+  if(!drag){ hover(e); return; }
+  moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag===1){ want.th-=dx*0.005; want.ph=Math.min(1.5,Math.max(0.12,want.ph-dy*0.005)); }
+  else { const k=want.d*0.0013; const fx=Math.cos(want.th), fz=-Math.sin(want.th);
+    want.tg.x-=dx*k*fx; want.tg.z-=dx*k*fz; want.tg.x-=dy*k*Math.sin(want.th); want.tg.z-=dy*k*Math.cos(want.th); }
+});
+cv.addEventListener('wheel',e=>{ e.preventDefault(); want.d=Math.min(320,Math.max(8,want.d*(e.deltaY>0?1.12:0.89))); },{passive:false});
+function flyTo(r){ want.tg.set(r.cx,(r.cy||0)+1,r.cz); want.d=Math.max(22,(r.sz||12)*2.2); want.ph=Math.min(want.ph,1.05); }
+
+// wybór myszą
+const ray=new THREE.Raycaster(), mv=new THREE.Vector2();
+function isShown(o){ while(o){ if(!o.visible) return false; o=o.parent; } return true; }
+function hitAt(e){
+  mv.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(mv,camera);
+  const hits=ray.intersectObjects(world.children,true);
+  for(const h of hits){ if(!isShown(h.object)) continue; if(h.object.material&&h.object.material.depthWrite===false&&!h.object.userData.pick) continue; return h.object.userData.pick||null; }
+  return null;
+}
+function pick(e){ const id=hitAt(e); if(id) showCard(id); }
+const tip=document.getElementById('tip'); let hovT=0;
+function hover(e){ const now=performance.now(); if(now-hovT<60) return; hovT=now;
+  const id=hitAt(e); if(id&&ROOMS[id]){ tip.style.display='block'; tip.textContent=ROOMS[id].name; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+12)+'px'; cv.style.cursor='pointer'; }
+  else { tip.style.display='none'; cv.style.cursor='grab'; } }
+
+// ====================== PRZYCISKI =======================
+document.querySelectorAll('#levels button').forEach(b=>b.onclick=()=>{ mode=+b.dataset.m;
+  if(mode<0){ want.ph=Math.min(want.ph,0.85); want.tg.set(-6,LY(mode)+1,mode===-1?-14:-2); want.d=Math.min(want.d,105); } else if(mode<99){ want.tg.y=LY(mode)+1; } else want.tg.y=2;
+  hemi.intensity=(night?.55:.9)*(mode<0?1.6:1); applyMode(); });
+function tg(id,fn){ const b=document.getElementById(id); b.onclick=()=>{ b.classList.toggle('on'); fn(b.classList.contains('on')); }; }
+tg('t-lab',v=>{showLab=v;placeLabels();});
+tg('t-gh',v=>{showGh=v;applyMode();});
+tg('t-time',v=>document.getElementById('timeline').classList.toggle('hide',!v));
+tg('t-night',v=>{night=v;setSky();});
+function setSky(){
+  if(night){ scene.background=new THREE.Color('#0d1424'); scene.fog=new THREE.Fog('#0d1424',260,620); hemi.intensity=.55; hemi.color.set('#8ea2c8'); moon.intensity=.9; moon.color.set('#c6d4ff'); moonBall.visible=true; amb.intensity=.12;
+    candles.forEach(c=>c.intensity=c.userData.base); }
+  else { scene.background=new THREE.Color('#9aa3ad'); scene.fog=new THREE.Fog('#9aa3ad',300,700); hemi.intensity=.9; hemi.color.set('#dfe6ee'); moon.intensity=1.3; moon.color.set('#fff6e8'); moonBall.visible=false; amb.intensity=.25;
+    candles.forEach(c=>c.intensity=c.userData.base*0.4); }
+}
+candles.forEach(c=>c.userData.base=c.intensity);
+addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('card').classList.remove('show'); });
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+
+// ====================== START =======================
+setSky(); applyMode(); camUpd(); tickClock(); setInterval(tickClock,1000);
+const clk=new THREE.Clock();
+(function loop(){
+  requestAnimationFrame(loop);
+  const t=clk.getElapsedTime();
+  orb.th+=(want.th-orb.th)*0.14; orb.ph+=(want.ph-orb.ph)*0.14; orb.d+=(want.d-orb.d)*0.12; orb.tg.lerp(want.tg,0.12);
+  camUpd();
+  for(const a of anim) if(a.m.visible!==false) a.f(a.m,t);
+  renderer.render(scene,camera); updLabels();
+})();
+</script>
+</body>
+</html>

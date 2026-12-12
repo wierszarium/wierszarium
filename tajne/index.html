@@ -2871,7 +2871,7 @@ g('bWybor').querySelectorAll('button').forEach(b => b.onclick = () => { const j 
   else { ustawCel(p); if (j === 'hul' || j === 'quad') { if (jazda) zsiadz(); const v = POJ[j] || (POJ[j] = j === 'hul' ? hulajnoga() : quad()), P = punkty({ x: cX, z: cZ }, p), n = P[1] || p.spot;
       const r = collide(cX, cZ, v.P.r); v.G.position.set(r[0], 0, r[1]); v.G.rotation.set(0, Math.atan2(-(n.x - cX), -(n.z - cZ)), 0); v.sp = 0; wsiadz(v); camYaw = v.G.rotation.y; } }
   pauza(); wejdz(); });
-g('bSzafa').onpointerdown = e => { if (e.target === g('bSzafa')) zamknijUI(); }; g('sfStop').onclick = () => SZAFA.stop();
+g('bSzafa').onpointerdown = e => { if (e.target === g('bSzafa')) zamknijUI(); }; g('bBibl').onpointerdown = e => { if (e.target === g('bBibl')) zamknijUI(); };   /* zaprzyjaźnione biblioteki: klik obok okienka zamyka */ g('sfStop').onclick = () => SZAFA.stop();
 g('bSzyba').onpointerdown = e => { if (e.target === g('bSzyba')) zamknijUI(); }; g('bWybor').onpointerdown = e => { if (e.target === g('bWybor')) zamknijUI(); };
 function teleport(p) { const c = g('bCiemno'); c.classList.add('jest'); setTimeout(() => { if (jazda) zsiadz(); if (p.f !== cur) zmienPietro(p.f); cX = p.spot.x; cZ = p.spot.z; cY = 0; vY = 0; cAng = p.patrz; camYaw = cAng; camPitch = 0.3;
   gracz.G.position.set(cX, 0, cZ); gracz.G.rotation.set(0, cAng, 0); setTimeout(() => c.classList.remove('jest'), 120); }, 320); }

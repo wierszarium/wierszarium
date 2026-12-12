@@ -1,0 +1,4 @@
+# Każda linijka to jedna biblioteka:  Nazwa | https://adres-strony
+# Linijki zaczynające się od # są pomijane.
+Chełmska Biblioteka Publiczna im. Marii Pauliny Orsetti | https://www.chbpchelm.pl/
+Miejska Biblioteka Publiczna w Białej Podlaskiej | https://mbp.org.pl/

@@ -2543,8 +2543,60 @@ function planPietra(W8) { const K = W8.map((W, i) => { let n = 5; while (pojemno
   return K; }
 const przejscie = (C, q, j) => { const D = q < 0 ? C.sasN : C.sasS; return !!D && j % 4 === 3 && j < Math.min(C.nP, D.nP); };   // q −1: ściana od strony dalszego korytarza
 const xMiejsca = (C, j) => C.s * (NAWA.w + 2.6 + j * 3.6 + 1.6);
+/* ===== WIERSZE MIESIĄCA na słupach holu: każda strona książki redakcji (wiersze-miesiaca/ksiazka.json) to baner na jednym słupie między korytarzami.
+   Kolejność: na zmianę lewa i prawa strona dywanu, od wejścia w głąb, najpierw parter, potem piętro. Więcej niż 12 stron — strony od 13. nie wiszą nigdzie. */
+const WM_ADRES = /^https?:$/.test(location.protocol) && /wierszarium\.pl$/i.test(location.hostname) ? new URL('../wiersze-miesiaca/ksiazka.json', location.href).href : 'https://www.wierszarium.pl/wiersze-miesiaca/ksiazka.json';
+function wmSlupy() { const L = []; PIETRA.forEach(P => { const z = [...new Set(P.plan.map(C => C.zc))].sort((a, b) => b - a);   // na zmianę: lewa, prawa strona dywanu, od wejścia w głąb
+  for (let i = 0; i + 1 < z.length; i++) [-1, 1].forEach(s => L.push({ f: P.f, s, z: (z[i] + z[i + 1]) / 2 })); }); return L; }
+function wmStrona(x, B, S, i, ox, oy, w, poMal) {   // strona tekstowa książki rozłożona jak w programie: te same marginesy, wielkości liter, wyrównanie
+  const FM = { pion: [2480, 3508], poziom: [3508, 2480], a5pion: [1748, 2480], a5poziom: [2480, 1748] }[B.format] || [2480, 3508], Q = 4, PW = FM[0] / Q, PH = FM[1] / Q, MB = /^a5/.test(B.format) ? 110 : 170, k = w / PW;
+  let m = S.marg || B.marg || { l: 0, p: 0 }; if (B.dlaKs && i % 2 === 1) m = { l: m.p, p: m.l }; const Z = Math.round(Math.max(0, +(B.oprawa || {}).mm || 0) * 300 / 25.4); m = i % 2 === 1 ? { l: m.l, p: (m.p || 0) + Z } : { l: (m.l || 0) + Z, p: m.p || 0 };
+  const L0 = (MB + m.l) / Q, R0 = PW - (MB + m.p) / Q, T0 = (MB + (B.margG || 0)) / Q, D0 = PH - MB / Q - 16, f0 = S.f || 13, al0 = S.sr ? 'c' : 'l';
+  x.fillStyle = '#f3ead6'; x.fillRect(ox, oy, w, PH * k); x.save(); x.beginPath(); x.rect(ox, oy + T0 * k, w, (D0 - T0) * k); x.clip(); x.fillStyle = '#2a1a0e'; x.textBaseline = 'alphabetic';
+  const kroj = (r, f) => `${r.i ? 'italic ' : ''}${r.b ? 'bold ' : ''}${f * k}px Georgia, 'Times New Roman', serif`;
+  let y = T0; (Array.isArray(S.d) ? S.d : String(S.t || '').split('\n').map(t => ({ r: t ? [{ t }] : [] }))).forEach(P => {
+    if (!P.r || !P.r.length || !P.r.some(r => r.t)) { y += 1.5 * (P.f || f0); return; }
+    const kaw = []; P.r.forEach(r => String(r.t).split(/( +)/).forEach(t => { if (t) { const f = r.f || f0; x.font = kroj(r, f); kaw.push({ t, r, f, w: x.measureText(t).width / k, sp: /^ +$/.test(t) }); } }));
+    const linie = []; let lin = [], sz = 0; kaw.forEach(q => { if (!q.sp && sz + q.w > R0 - L0 && lin.length) { while (lin.length && lin[lin.length - 1].sp) lin.pop(); linie.push(lin); lin = []; sz = 0; } if (q.sp && !lin.length && linie.length) return; lin.push(q); sz += q.w; });
+    if (lin.length) linie.push(lin); const al = P.a || al0;
+    linie.forEach(l => { const mx = Math.max(f0, ...l.map(q => q.f)), lh = 1.5 * mx, sw = l.reduce((a, q) => a + q.w, 0); let xx = al === 'c' ? L0 + (R0 - L0 - sw) / 2 : al === 'r' ? R0 - sw : L0; const bl = y + lh / 2 + mx * 0.34;
+      l.forEach(q => { x.font = kroj(q.r, q.f); x.fillText(q.t, ox + xx * k, oy + bl * k); xx += q.w; }); y += lh; }); });
+  x.restore();
+  (S.ob || []).forEach(o => { if (!o || !o.src || o.yt || !(o.w > 0)) return; const im = new Image(); im.onload = () => { x.drawImage(im, ox + o.x * k, oy + o.y * k, o.w * k, o.w * (o.r || 1) * k); poMal(); }; im.src = o.src; });
+  return PH * k; }
+function wierszeMiesiaca() { fetch(WM_ADRES, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => {
+  const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null; if (!B || !Array.isArray(B.strony)) return;
+  const SL = wmSlupy(); B.strony.slice(0, 12).forEach((S, i) => { const sl = SL[i]; if (!sl || !S || (S.typ && S.typ !== 'tekst')) return;
+    const W = 1536, c = document.createElement('canvas'), FM = { pion: [2480, 3508], poziom: [3508, 2480], a5pion: [1748, 2480], a5poziom: [2480, 1748] }[B.format] || [2480, 3508], PWc = W - 72, H = Math.round(210 + PWc * FM[1] / FM[0] + 40);
+    c.width = W; c.height = H; const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const g1 = x.createLinearGradient(0, 0, 0, H); g1.addColorStop(0, '#3b2212'); g1.addColorStop(1, '#22130a'); x.fillStyle = g1; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#d8b46a'; x.lineWidth = 6; x.strokeRect(12, 12, W - 24, H - 24); x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
+    x.fillStyle = '#e8c77e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = "italic bold 78px Georgia, 'Times New Roman', serif"; x.fillText('Wiersze miesiąca', W / 2, 104);
+    x.fillStyle = '#d8b46a'; x.fillRect(W / 2 - 230, 160, 200, 3); x.fillRect(W / 2 + 30, 160, 200, 3); x.beginPath(); x.moveTo(W / 2, 150); x.lineTo(W / 2 + 13, 161.5); x.lineTo(W / 2, 173); x.lineTo(W / 2 - 13, 161.5); x.fill();
+    /* kartka: strona rysowana jak w książce, potem wycinam obszar z treścią i powiększam go na całą tablicę — układ tekstu ten sam, tylko bez pustych marginesów, żeby dało się czytać */
+    const PHc = Math.round(PWc * FM[1] / FM[0]), oc = document.createElement('canvas'), ox = oc.getContext('2d'), OW = 1600; oc.width = OW; oc.height = Math.round(OW * FM[1] / FM[0]);
+    const zloz = () => { const d = ox.getImageData(0, 0, oc.width, oc.height).data; let x0 = oc.width, y0 = oc.height, x1 = -1, y1 = -1;
+      for (let yy = 0; yy < oc.height; yy += 2) for (let xx = 0; xx < oc.width; xx += 2) { const q = (yy * oc.width + xx) * 4; if (Math.abs(d[q] - 243) + Math.abs(d[q + 1] - 234) + Math.abs(d[q + 2] - 214) > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
+      x.fillStyle = '#f3ead6'; x.fillRect(36, 210, PWc, PHc); if (x1 < 0) { tex.needsUpdate = true; return; }
+      const pad = 0.06, bw = x1 - x0 + 4, bh = y1 - y0 + 4, sk = Math.min(PWc * (1 - 2 * pad) / bw, PHc * (1 - 2 * pad) / bh), dw = bw * sk, dh = bh * sk;
+      x.drawImage(oc, x0 - 2, y0 - 2, bw, bh, 36 + (PWc - dw) / 2, 210 + PHc * pad, dw, dh); tex.needsUpdate = true; };
+    ox.textAlign = 'left'; wmStrona(ox, B, S, i, 0, 0, OW, zloz); zloz();
+    /* PULPIT przy dywanie: stoi na parkiecie, ukośnie — zwrócony do dywanu i trochę w stronę wejścia, żeby idący dywanem czytał */
+    const sz = 1.7, wys = sz * H / W, xs = sl.s * 3.6, kat = Math.atan2(-sl.s * Math.cos(0.5), Math.sin(0.5)), G = new THREE.Group(); G.position.set(xs, 0, sl.z); G.rotation.y = kat; PIETRA[sl.f].grp.add(G);
+    bryla(0.9, 0.05, 0.6, M.drewno2, 0, 0.025, -0.1, G); [-0.45, 0.45].forEach(q => bryla(0.09, 0.62, 0.09, M.drewno, q, 0.33, -0.1, G)); bryla(0.94, 0.03, 0.64, M.zloto, 0, 0.065, -0.1, G);
+    const T = new THREE.Group(); T.position.set(0, 0.6, 0); T.rotation.x = -0.28; G.add(T);   // tablica odchylona do tyłu
+    bryla(sz + 0.08, wys + 0.08, 0.05, M.drewno, 0, wys / 2, -0.03, T); bryla(sz + 0.12, 0.05, 0.1, M.zloto, 0, -0.02, 0.02, T);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(sz, wys), new THREE.MeshBasicMaterial({ map: tex, color: 0xd2c8b4 })); pl.position.set(0, wys / 2, 0.0); T.add(pl);
+    PIETRA[sl.f].wCols.push({ x: xs, z: sl.z, hw: 0.75, hd: 0.75, h: 2, y: 0 }); WMP.push({ f: sl.f, x: xs, z: sl.z, c, kat }); }); }); }
+/* podejście do pulpitu: jego kartka sama pojawia się duża na środku ekranu, po odejściu znika — bez klikania */
+const WMP = []; let wmAkt = null;
+function wmBlisko() { let n = null, dn = 2.3; if (stan === 'gra') WMP.forEach(P => { if (P.f !== cur) return; const dx = P.x - cX, dz = P.z - cZ, d = Math.hypot(dx, dz);   // tylko gdy stoisz przed tablicą i patrzysz na nią — idąc tyłem / odwrócony nic się nie pokazuje
+    if (d < dn && (Math.sin(P.kat) * -dx + Math.cos(P.kat) * -dz) / (d || 1) > 0.35 && (-Math.sin(cAng) * dx - Math.cos(cAng) * dz) / (d || 1) > 0.2) { dn = d; n = P; } });
+  if (n === wmAkt) return; wmAkt = n; let O = document.getElementById('wmKartka');
+  if (!O) { O = document.createElement('div'); O.id = 'wmKartka'; O.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .35s'; const C = document.createElement('canvas'); C.style.cssText = 'max-width:80vw;max-height:72vh;width:auto;height:auto;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.65)'; O.appendChild(C); document.body.appendChild(O); }
+  if (!n) { O.style.opacity = 0; return; } const C = O.firstChild; C.width = n.c.width; C.height = n.c.height; C.getContext('2d').drawImage(n.c, 0, 0); O.style.opacity = 1; }
 function holIKorytarze(WOJ16) { PRAWDZIWA = scene;
-  [0, 1].forEach(f => nowePietro(f).plan = planPietra(WOJ16.slice(f * 8, f * 8 + 8))); PIETRA.forEach(P => budujNa(P, () => hol(P.f, P.plan))); zimaZaOknem();   /* plany obu pięter najpierw — plan pięter na parterze pokazuje oba */
+  [0, 1].forEach(f => nowePietro(f).plan = planPietra(WOJ16.slice(f * 8, f * 8 + 8))); PIETRA.forEach(P => budujNa(P, () => hol(P.f, P.plan))); zimaZaOknem(); wierszeMiesiaca();   /* plany obu pięter najpierw — plan pięter na parterze pokazuje oba */
   zmienPietro(0); }
 function hol(f, K) {
   const podloga = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ map: parkiet, roughness: .7 })); podloga.rotation.x = -Math.PI / 2; scene.add(podloga);
@@ -2802,7 +2854,7 @@ function ksiazkaWRekach(G, kolor) { const K = new THREE.Group(), okl = mat(kolor
   [-1, 1].forEach(s => { const s1 = new THREE.Group(); s1.rotation.z = s * 0.35; K.add(s1); bryla(0.16, 0.012, 0.22, okl, s * 0.085, 0, 0, s1); bryla(0.15, 0.02, 0.2, kart, s * 0.08, 0.012, 0, s1); });
   const kartka = new THREE.Group(); K.add(kartka); bryla(0.15, 0.004, 0.2, kart, 0.075, 0.025, 0, kartka); K.userData.kartka = kartka; G.add(K); return K; }
 function stoliki(f, K) { let n = 0;
-  [-1, 1].forEach(s => [0, 1].forEach(k => { const z = KZ0 - k * KS_ - KS_ / 2, x = s * (NAWA.w - 2.4), T = new THREE.Group(); T.position.set(x, 0, z); scene.add(T);
+  [-1, 1].forEach(s => [0, 1].forEach(k => { const z = KZ0 - k * KS_ - KS_ / 2, x = s * (NAWA.w - 1.15), T = new THREE.Group(); T.position.set(x, 0, z);   /* stolik dosunięty do filarów — przy dywanie zostaje miejsce na pulpity */ scene.add(T);
     const blat = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.05, 28), M.drewno); blat.position.y = 0.76; T.add(blat);
     const noga = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.74, 10), M.drewno2); noga.position.y = 0.37; T.add(noga);
     const st = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.04, 20), M.drewno2); st.position.y = 0.02; T.add(st);
@@ -3018,7 +3070,7 @@ function petla(t) { requestAnimationFrame(petla); const dt = Math.min(clock.getD
   kawalkiTik(dt); sniegTik(dt); strzalkiTik(dt); if (scene && czajnik) para(dt); if (scene) szafaTik(dt); if (PIETRA[cur] && PIETRA[cur].kot) kotTick(PIETRA[cur].kot, dt); czytelnicyTik(dt);
   if (szybaM) szybaM.opacity = blisko === 'szyba' ? 0.8 : 0.5 + Math.sin(teraz * 2) * 0.05;
   if (sciezka) { sciezka.children.forEach(m => m.material.map.offset.y -= dt * 1.3); if (stan === 'gra' && (teraz - sciezkaT > 0.5) && Math.hypot(cX - sciezkaOd.x, cZ - sciezkaOd.z) > 1.2) { sciezkaT = teraz; rysujSciezke(); } }
-  if (slup) slup.userData.r.rotation.z += dt; if (celP) { const d = Math.hypot(cX - celP.spot.x, cZ - celP.spot.z); g('bCel').textContent = celP.nazwa + ' · ' + (celP.f === cur ? Math.round(d) + ' m' : NAZWY_P[celP.f]); if (celP.f === cur && d < (jazda ? 3 : 2)) ustawCel(null); }
+  wmBlisko();  if (slup) slup.userData.r.rotation.z += dt; if (celP) { const d = Math.hypot(cX - celP.spot.x, cZ - celP.spot.z); g('bCel').textContent = celP.nazwa + ' · ' + (celP.f === cur ? Math.round(d) + ' m' : NAZWY_P[celP.f]); if (celP.f === cur && d < (jazda ? 3 : 2)) ustawCel(null); }
   if (stan === 'gra') rozejrzyj(); else { g('bPodp').hidden = true; g('bDymek').hidden = true; g('bMuszka').hidden = true; }
   renderer.render(scene, cam); }
 

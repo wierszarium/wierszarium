@@ -2,7 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e1109">
 <title>Wierszarium</title>
 <style>
   :root { --drewno1: #4a2a17; --drewno2: #2e190d; --kosc: #f3ead6; --zloto: #d8b46a; --atrament: #2a1a0e; }
@@ -331,6 +332,18 @@ body.czyt #prawaKol { display: none !important; }
   body.tel.glowna #polka h1 { font-size: 34px; margin-bottom: 22px; } body.tel.glowna #polka h1::after { height: 11px; margin-top: 8px; }
   body.tel.glowna .polkaPasek { gap: 8px; margin-bottom: 24px; } body.tel.glowna .polkaPasek button { font-size: 13.5px; padding: 9px 15px; }
   #miarkaPole { position: absolute; left: -9999px; top: 0; width: var(--pw); height: var(--ph); visibility: hidden; }
+
+  /* ===== TELEFON: zwykłe przewijanie strony, treść przewija się pod przyciskami telefonu, ciemne tło bez białych pasków ===== */
+  html { background: #100905; }
+  html:has(body.tel) { height: auto; }
+  body.tel { height: auto; min-height: 100%; overflow: visible; overflow-x: hidden; background: transparent; }
+  body.tel::before { content: ''; position: fixed; inset: -60px 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 90% 70% at 50% -8%, #5a3a22 0%, #2a180d 46%, #100905 100%); }
+  body.tel #polka { position: relative; inset: auto; overflow: visible; min-height: 100vh; padding-bottom: calc(48px + env(safe-area-inset-bottom)); padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+  body.tel #widok { position: fixed; padding-bottom: env(safe-area-inset-bottom); }
+  body.tel #mapaP { padding-bottom: env(safe-area-inset-bottom); }
+  body.tel .ulInfo { bottom: calc(26px + env(safe-area-inset-bottom)); }
+  body.tel #pwX { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  body.tel .regal { border-bottom: 10px solid #3a2112; }   /* regał zamknięty dolną ramą */
 </style>
 </head>
 <body>
@@ -849,7 +862,7 @@ function idz(cel, potem) {
 
 function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
   $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory();
-  $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
+  window.polkaY = scrollY; $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
   if (ZW.on) zwojBuduj();
   setTimeout(() => { if (K === B && s === -1 && !ZW.on) { if (TEL) telIdz(0); else idz(0); } }, 520); }                 // okładka wjeżdża i sama się otwiera
@@ -1314,7 +1327,7 @@ function czytEl(d, co) { if (!('speechSynthesis' in window) || typeof co !== 'nu
     x.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); }; x.onclick = e => { e.stopPropagation(); czytStart(co, !!a); }; b.appendChild(x); }); d.appendChild(b); }
 addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) {} });
 async function naPolke() { czytStop(); $('widok').querySelectorAll('iframe').forEach(f => f.remove());   /* film z YouTube gaśnie razem z wyjściem z książki */
-  await zapiszTeraz(); K = null; ZW.on = false; document.body.classList.remove('zwojT'); $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); }
+  await zapiszTeraz(); K = null; ZW.on = false; document.body.classList.remove('zwojT'); $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); if (TEL) scrollTo(0, window.polkaY || 0); }
 $('doPolki').onclick = naPolke;
 addEventListener('pointerdown', e => { { const b = $('sUsun'); if (e.target !== b && b.classList.contains('pewny')) { b.classList.remove('pewny'); b.textContent = 'Usuń stronę'; } } }, true);
 addEventListener('keydown', e => { if (!K || $('widok').hidden || !$('autForm').hidden) return; if (CZ && e.key === 'ArrowRight') $('wPrawo').click(); if (CZ && e.key === 'ArrowLeft') $('wLewo').click(); if (e.key === 'PageDown') { e.preventDefault(); $('wPrawo').click(); } if (e.key === 'PageUp') { e.preventDefault(); $('wLewo').click(); } });

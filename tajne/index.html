@@ -1793,7 +1793,7 @@ const AUTORZY = () => { const A = (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filte
   return A.map(a => { const k = a.woj + '|' + bezOgonkow(a.miasto).replace(/\s+/g, ' ').trim(); if (!pis.has(k)) pis.set(k, a.miasto); return pis.get(k) === a.miasto ? a : { ...a, miasto: pis.get(k) }; }); };
 /* SIEĆ PÓŁEK: lista adresów leży na wierszarium.pl; z każdej półki czytamy jej index.html (autor i książki są w nim), zdjęcia biorą się z jej folderu foto */
 const ADRES_SIECI = 'https://www.wierszarium.pl/siec-polek.json';
-let SIEC = [], siecObietnica = null;
+let SIEC = [], SIEC_K = [], siecObietnica = null;   // SIEC_K: półki bez formularza — w tajnej bibliotece tylko w korytarzu „Tajne kategorie”
 const adresPolki = u => String(u || '').trim().replace(/[?#].*$/, '').replace(/index\.html?$/i, '').replace(/\/?$/, '/');
 const bezWww = u => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
 /* ===== ULUBIONE: lista książek czytelnika w Firebase pod jego kodem (4 litery + 4 cyfry). Kod pamięta się do zamknięcia karty; ta sama lista działa z każdej półki w sieci.
@@ -1884,9 +1884,9 @@ function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; 
 function wczytajSiec() { if (siecObietnica) return siecObietnica; const ja = bezWww(adresPolki(location.origin + location.pathname));
   const pobierz = (u, jak) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); return fetch(u, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r[jak]() : null).catch(() => null).finally(() => clearTimeout(t)); };
   siecObietnica = pobierz(ADRES_SIECI, 'json').then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
-    return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a || !autorJest(a)) return null;
-      return { ...a, ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) }; }))); })
-    .then(W => { SIEC = (W || []).filter(Boolean); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
+    return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a) return null;
+      return { ...a, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) }; }))); })
+    .then(W => { const W2 = (W || []).filter(Boolean); SIEC = W2.filter(p => !p._bezF); SIEC_K = W2.filter(p => p._bezF); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
   return siecObietnica; }
 const duzaW = w => w ? w[0].toUpperCase() + w.slice(1) : w;
 const nazwaA = a => [a.imie, a.nazwisko].filter(Boolean).join(' ');
@@ -2338,17 +2338,18 @@ function regal(cx, cz, ry, p) { const G = new THREE.Group(); G.position.set(cx, 
   const sw = Math.abs(Math.sin(ry)) > .5; kol(cx, cz, sw ? D / 2 : W / 2, sw ? W / 2 : D / 2, H);
   G.updateMatrixWorld(true); const pas = [];   // wolne odcinki na deskach: [poziom, od, do]
   for (let l = 0; l < 7; l++) pas.push([l, -W / 2 + 0.12, W / 2 - 0.12]);
-  if (p) { const T = tabTex([{ t: p.nazwa, r: 58, k: 'bold #px Georgia', y: .38 }, { t: p.miasto + ', ' + p.woj, r: 32, k: 'italic #px Georgia', y: .76 }], 1024, 140, 'mosiadz');
+  if (p) { const T = tabTex([{ t: p.nazwa, r: 58, k: 'bold #px Georgia', y: .38 }, { t: p.kat ? 'Tajne kategorie' : p.miasto + ', ' + p.woj, r: 32, k: 'italic #px Georgia', y: .76 }], 1024, 140, 'mosiadz');
     const tab = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, 0.4), new THREE.MeshStandardMaterial({ map: T, roughness: .4, metalness: .3 })); tab.position.set(0, H + 0.22, D / 2 + 0.085); G.add(tab);
-    /* zdjęcie pisarza w ramce, stoi na 4. desce */
-    const ram = bryla(0.86, 1.04, 0.06, M.zloto, 0, poz(3) + 0.52, 0.02, G); ram.rotation.x = -0.06;
+    /* zdjęcie pisarza w ramce, stoi na 4. desce (regał kategorii — bez zdjęcia) */
+    let ram = null; if (!p.kat) { ram = bryla(0.86, 1.04, 0.06, M.zloto, 0, poz(3) + 0.52, 0.02, G); ram.rotation.x = -0.06;
     const fm = new THREE.MeshStandardMaterial({ map: SYLW, color: 0xbbbbbb, roughness: .8 }), fot = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.9), fm); fot.position.set(0, 0, 0.032); ram.add(fot);
-    if (p.a.foto) new THREE.TextureLoader().setCrossOrigin('anonymous').load(p.a.foto, t => { fm.map = t; fm.color.setHex(0xdddddd); fm.needsUpdate = true; }, undefined, () => {});
-    const TP = tabTex([{ t: p.nazwa, r: 64, k: 'bold #px Georgia', y: .4 }, { t: p.miasto, r: 40, k: 'italic #px Georgia', y: .78 }], 768, 200, 'mosiadz');
+    if (p.a.foto) new THREE.TextureLoader().setCrossOrigin('anonymous').load(p.a.foto, t => { fm.map = t; fm.color.setHex(0xdddddd); fm.needsUpdate = true; }, undefined, () => {}); }
+    /* wisząca mosiężna tabliczka — u pisarza: imię i miejscowość, na regale kategorii: kategoria i „Tajne kategorie” */
+    const TP = tabTex([{ t: p.nazwa, r: 64, k: 'bold #px Georgia', y: .4 }, { t: p.kat ? 'Tajne kategorie' : p.miasto, r: 40, k: 'italic #px Georgia', y: .78 }], 768, 200, 'mosiadz');
     const tp = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.32, 0.02), [M.zloto, M.zloto, M.zloto, M.zloto, new THREE.MeshStandardMaterial({ map: TP, roughness: .35, metalness: .35 }), M.zloto]);
     tp.position.set(0, poz(3) - 0.05 - 0.17, D / 2 + 0.012); G.add(tp);   /* zwisa z deski pod zdjęciem */
     [-1, 1].forEach(q => { const gw = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10), mat(0x8d877c, { metalness: .8, roughness: .3 })); gw.rotation.x = Math.PI / 2; gw.position.set(q * 0.5, poz(3) - 0.075, D / 2 + 0.026); G.add(gw); });
-    p.ramka = ram; pas[3] = [3, -W / 2 + 0.12, -0.5]; pas.push([3, 0.5, W / 2 - 0.12]);
+    if (ram) { p.ramka = ram; pas[3] = [3, -W / 2 + 0.12, -0.5]; pas.push([3, 0.5, W / 2 - 0.12]); }
     /* tomiki pisarza: na desce 2 (na wysokości piersi), potem 3 (wyżej), potem 1 (niżej) i 5 — na środku deski, obok nich ozdobne książki */
     const KOL = [1, 2, 0, 4], rzedy = KOL.map(() => []); let l = 0, sz = 0;
     p.ks.forEach(B => { const t = 0.13 + Math.min(0.05, (B.strony || []).length * 0.002), h = /poziom/.test(B.format || '') ? 0.3 : 0.4;
@@ -2529,6 +2530,8 @@ const KS_ = 10.4, KZ0 = -6, KW = 4.6;   // odstęp korytarzy, środek pierwszego
 NAWA.zE = KZ0 - 3 * KS_ - KW - 7;
 const PIETRA = [], NAZWY_P = ['Parter', 'Piętro 1']; let cur = 0;
 const winda = f => ({ x: 0, z: NAWA.zE + 2.3, f });
+/* DRUGA WINDA: wnęka w lewej ścianie holu, w miejscu czwartego regału ściennego — tuż przed korytarzem L1; na obu piętrach w tym samym miejscu */
+const W2 = { zc: 0.9, hw: 1.65, h: KH, x1: -(NAWA.w + 3.9), kor: 2.0 }; W2.z = W2.zc - 0.02; W2.x = -(NAWA.w + 0.6) - 1.65;   // kor: tyle metrów ściany korytarza L1 przy windzie jest otwarte — wchodzi się z holu i z korytarza
 function nowePietro(f) { const P = { f, grp: new THREE.Group(), wCols: [], bloki: [], ksiazki: [] }; PIETRA[f] = P; PRAWDZIWA.add(P.grp); return P; }
 let PRAWDZIWA = null;
 function budujNa(P, fn) { const s0 = scene; scene = P.grp; wCols = P.wCols; bloki = P.bloki; ksiazki3 = P.ksiazki; wypelniacz.length = 0; RAMY.length = 0; fn(); zrobWypelniacz(); scene = s0; }
@@ -2549,10 +2552,10 @@ function hol(f, K) {
   const dyw = new THREE.Mesh(new THREE.PlaneGeometry(4, dlN - 1), M.dywan); dyw.rotation.x = -Math.PI / 2; dyw.position.set(0, 0.012, sN); scene.add(dyw);
   [-1, 1].forEach(s => { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.14, dlN - 1), M.zloto); b.rotation.x = -Math.PI / 2; b.position.set(s * 1.95, 0.014, sN); scene.add(b); });
   bryla(NAWA.w * 2 + 1.2, 0.4, dlN + 1.2, M.sufit, 0, NAWA.h + 0.2, sN);
-  sciana(-NAWA.w - 0.6, NAWA.zS, NAWA.w + 0.6, NAWA.zS + 0.6, NAWA.h); scianaZOknem();
+  if (f === 1) korytarzKat(f); else sciana(-NAWA.w - 0.6, NAWA.zS, NAWA.w + 0.6, NAWA.zS + 0.6, NAWA.h); scianaZOknem();
   /* ściany boczne holu z otworami na korytarze (i na parterze — wnęka bibliotekarki) */
   [-1, 1].forEach(s => { const otw = K.filter(C => C.s === s).map(C => ({ zc: C.zc, hw: KW, h: KH }));
-    if (s > 0 && f === 0) otw.push({ zc: WN.zc, hw: WN.hw, h: WN.h }); otw.sort((a, b) => b.zc - a.zc);
+    if (s > 0 && f === 0) otw.push({ zc: WN.zc, hw: WN.hw, h: WN.h }); if (s < 0) { const c0 = otw.find(o => Math.abs(o.zc - KZ0) < 0.01), top = W2.zc + W2.hw; if (c0) { const bot = c0.zc - c0.hw; c0.zc = (top + bot) / 2; c0.hw = (top - bot) / 2; } else otw.push({ zc: W2.zc, hw: W2.hw, h: W2.h }); }   /* wejście do L1 i do windy to jeden szeroki otwór — bez słupa między nimi */ otw.sort((a, b) => b.zc - a.zc);
     let z = NAWA.zS; const x = s * (NAWA.w + 0.3);
     const odc = (z0, z1) => { if (z0 - z1 < 0.05) return; sciana(x - 0.3, z1, x + 0.3, z0, NAWA.h, M.sciana); const n = Math.floor((z0 - z1 - 0.3) / 3.4);
       for (let k = 0; k < n; k++) regal(s * (NAWA.w - 0.3), z0 - (z0 - z1 - n * 3.4) / 2 - 1.7 - k * 3.4, s < 0 ? Math.PI / 2 : -Math.PI / 2, null); };
@@ -2568,20 +2571,38 @@ function hol(f, K) {
     if (n < 4) { const L = new THREE.PointLight(0xffd59a, 0.9, 26, 1.4); L.position.set(0, 7.6, z); scene.add(L); } }
   /* WINDA na pustej ścianie na końcu holu: otwarta szklana tuba bez drzwi, w środku świecąca platforma; obok regały */
   windaModel(f); [-1, 1].forEach(s => regal(s * 6.2, NAWA.zE + 0.3, 0, null));
+  wnekaWindy(); windaModel(f, 1);
   if (f === 0) { parterDodatki(); planPieter(); }
-  else { const n = 2; for (let k = 0; k < n; k++) [-1, 1].forEach(s => regal(s * (2.9 + k * 3.4), NAWA.zS - 0.3, Math.PI, null)); }   // piętro 1: zamiast drzwi — regały
+  else [-1, 1].forEach(s => regal(s * 6.9, NAWA.zS - 0.3, Math.PI, null));   // piętro 1: dwa skrajne regały; środek to wejście do „Tajnych kategorii”
   K.forEach(C => korytarz(f, C)); stoliki(f, K); przyRegalach(f, K); kotNowy(f, K); }
-function windaModel(f) { const w = winda(f), G = new THREE.Group(); G.position.set(w.x, 0, w.z); scene.add(G);
+/* miejsce drugiej windy: bez wnęki — wysokie jak wejścia do korytarzy, otwarte do holu i do korytarza L1; z tyłu i od strony wejścia zwykła ściana budynku */
+function wnekaWindy() { const xa = -(NAWA.w + 0.6), xb = W2.x1, z0 = W2.zc - W2.hw, z1 = W2.zc + W2.hw;
+  sciana(xb, z1, xa, z1 + 0.6, KH); sciana(xb - 0.6, -0.8, xb, z1 + 0.6, KH);
+  bryla(xa - xb + 0.6, 0.3, z1 + 0.6 + 0.8, M.sufit, (xa + xb - 0.6) / 2, KH + 0.15, (z1 + 0.6 - 0.8) / 2); }
+const STRZ = [];   // unoszące się strzałki w windach: parter — w górę, piętro 1 — w dół
+function strzalki(G, f) { const sh = new THREE.Shape(); sh.moveTo(0, 0.42); sh.lineTo(0.34, 0.02); sh.lineTo(0.13, 0.02); sh.lineTo(0.13, -0.38); sh.lineTo(-0.13, -0.38); sh.lineTo(-0.13, 0.02); sh.lineTo(-0.34, 0.02); sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false }); geo.translate(0, 0, -0.035);
+  const m = new THREE.MeshBasicMaterial({ color: 0x9ff0d8, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  [0.9, 1.75, 2.6].forEach((y, i) => { const a = new THREE.Mesh(geo, m); a.position.y = y; if (f === 1) a.rotation.z = Math.PI; G.add(a); STRZ.push({ a, y0: y, ph: i * 2.1, f }); }); }
+function strzalkiTik(dt) { STRZ.forEach(S => { if (S.f !== cur) return; S.a.position.y = S.y0 + Math.sin(teraz * 1.6 + S.ph) * 0.12 + (S.f === 0 ? 1 : -1) * ((teraz * 0.25 + S.ph * 0.1) % 1) * 0.0; S.a.rotation.y += dt * 0.9; S.a.material.opacity = .32 + Math.sin(teraz * 2.2 + S.ph) * .1; }); }
+function windaModel(f, nr) { nr = nr || 0; const w = nr ? { x: W2.x, z: W2.z, f } : winda(f), G = new THREE.Group(); G.position.set(w.x, 0, w.z); scene.add(G);
+  if (nr) { windaTuba2(G, f); return windaReszta(G, f, w, nr); }
   const szk = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, NAWA.h, 32, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x9fd8ee, transparent: true, opacity: .18, side: THREE.DoubleSide, roughness: .1, depthWrite: false }));
   szk.position.y = NAWA.h / 2; szk.rotation.y = Math.PI; G.add(szk);
   [0.04, 3.6, NAWA.h - 0.2].forEach(y => { const r = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.05, 8, 40, Math.PI), M.zloto); r.rotation.x = Math.PI / 2; r.rotation.z = Math.PI; r.position.y = y; G.add(r); });
+  windaReszta(G, f, w, nr); }
+
+function windaReszta(G, f, w, nr) {
   const strz = plotno(256, 256, (x, W, H) => { x.fillStyle = '#123a2e'; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#7fe0b0'; x.lineWidth = 6; x.stroke();
-    x.fillStyle = '#9ff0c8'; x.beginPath(); if (f === 0) { x.moveTo(128, 40); x.lineTo(200, 130); x.lineTo(150, 130); x.lineTo(150, 210); x.lineTo(106, 210); x.lineTo(106, 130); x.lineTo(56, 130); }
-    else { x.moveTo(128, 216); x.lineTo(200, 126); x.lineTo(150, 126); x.lineTo(150, 46); x.lineTo(106, 46); x.lineTo(106, 126); x.lineTo(56, 126); } x.closePath(); x.fill(); });
+    x.strokeStyle = 'rgba(159,240,200,.45)'; x.lineWidth = 4; x.beginPath(); x.arc(128, 128, 84, 0, 7); x.stroke(); });   /* podest bez płaskiej strzałki — strzałki unoszą się nad nim */
+  strzalki(G, f);
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.08, 40), [mat(0x2a2a2a, { metalness: .6 }), new THREE.MeshBasicMaterial({ map: strz }), mat(0x2a2a2a)]); pad.position.y = 0.04; G.add(pad);
   const T = tabTex([{ t: f === 0 ? 'Piętro 1' : 'Parter', r: 80, k: 'bold #px Georgia', y: .55 }], 640, 160);
-  const tb = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(0, 4.2, -1.35); G.add(tb);
-  PIETRA[f].winda = { ...w, pad, G }; }
+  const tb = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); if (nr) { tb.position.set(-1.38, 4.2, 0.25); tb.rotation.y = Math.PI / 2; } else tb.position.set(0, 4.2, -1.35); G.add(tb);
+  const W = { ...w, pad, G }; if (!nr) PIETRA[f].winda = W; (PIETRA[f].windy = PIETRA[f].windy || [])[nr] = W; }
+function windaTuba2(G, f) { const szk = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, KH, 32, 1, true, Math.PI * 1.5, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9fd8ee, transparent: true, opacity: .18, side: THREE.DoubleSide, roughness: .1, depthWrite: false }));
+  szk.position.y = KH / 2; G.add(szk);   /* szkło tylko od tyłu (−x) i od strony wejścia (+z) */
+  [0.04, 3.6, KH - 0.2].forEach(y => { const r = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.05, 8, 20, Math.PI / 2), M.zloto); r.rotation.x = Math.PI / 2; r.rotation.z = Math.PI / 2; r.position.y = y; G.add(r); }); }
 /* PLAN PIĘTER na ścianie z drzwiami, po lewej od wejścia (naprzeciw szafy grającej) */
 function planPieter() { const T = plotno(2048, 1280, (x, W, H) => {
     x.fillStyle = '#24140a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8b46a'; x.lineWidth = 10; x.strokeRect(14, 14, W - 28, H - 28);
@@ -2594,6 +2615,8 @@ function planPieter() { const T = plotno(2048, 1280, (x, W, H) => {
         x.fillStyle = 'rgba(216,180,106,.22)'; x.fillRect(C.s < 0 ? ox : cx + 50, y - 62, w / 2 - 50, 124);
         x.textAlign = C.s < 0 ? 'right' : 'left'; const tx = C.s < 0 ? cx - 70 : cx + 70; x.fillStyle = '#f3ead6'; dopasuj(x, nap, w / 2 - 100, 60, 'bold #px Georgia'); x.fillText(nap, tx, y - 16);
         x.fillStyle = 'rgba(243,234,214,.65)'; x.font = 'italic 38px Georgia'; x.fillText(n ? odm(n, 'pisarz', 'pisarzy', 'pisarzy') : '—', tx, y + 38); x.textAlign = 'center'; });
+      x.fillStyle = '#9ff0c8'; x.beginPath(); x.arc(cx - 50, bot - 56, 19, 0, 7); x.fill(); x.fillStyle = '#123a2e'; x.font = 'bold 24px Georgia'; x.fillText(f === 0 ? '↑' : '↓', cx - 50, bot - 55);   /* druga winda — przy korytarzu L1 */
+      if (f === 1) { x.fillStyle = 'rgba(216,180,106,.3)'; x.fillRect(cx - 150, bot - 30, 300, 62); x.strokeStyle = '#d8b46a'; x.lineWidth = 3; x.strokeRect(cx - 150, bot - 30, 300, 62); x.fillStyle = '#f3ead6'; x.font = 'bold 34px Georgia'; x.fillText('Tajne kategorie', cx, bot + 2); }
       if (f === 0) { x.fillStyle = '#e2b955'; x.beginPath(); x.arc(cx - 20, bot - 20, 18, 0, 7); x.fill(); x.fillStyle = '#e9cd86'; x.font = 'italic 34px Georgia'; x.fillText('jesteś tutaj', cx - 20, bot + 22); } });
   });
   const G = new THREE.Group(); G.position.set(-5.2, 3.3, NAWA.zS - 0.04); G.rotation.y = Math.PI; scene.add(G);
@@ -2635,7 +2658,7 @@ function parterDodatki() {
 function korytarz(f, C) { const s = C.s, zc = C.zc, nP = C.nP, CL = 2.6 + nP * 3.6 + 1.2, lista = C.lista;
   const x0 = s * NAWA.w, x1 = s * (NAWA.w + CL), xs = (x0 + x1) / 2;
   [-1, 1].forEach(q => { const zA = zc + q * KW, zB = zc + q * (KW + 0.6), z0 = Math.min(zA, zB), z1 = Math.max(zA, zB);
-    let od = NAWA.w + 0.6; const odcinek = (a, b) => { if (b - a > 0.05) sciana(s * a, z0, s * b, z1, KH, M.sciana); };
+    let od = NAWA.w + 0.6 + (s < 0 && C.k === 0 && q > 0 ? W2.kor : 0); const odcinek = (a, b) => { if (b - a > 0.05) sciana(s * a, z0, s * b, z1, KH, M.sciana); };   /* L1: przejście do windy */
     for (let j = 0; j < nP; j++) if (przejscie(C, q, j)) { const xc = NAWA.w + 2.6 + j * 3.6 + 1.6; odcinek(od, xc - 1.5); od = xc + 1.5;
       if (q < 0) { const zm = zc - KW - 0.6; bryla(3.0, KH - 3.4, 1.2, M.sciana, s * xc, 3.4 + (KH - 3.4) / 2, zm); bryla(3.04, 0.12, 1.3, M.zloto, s * xc, 3.34, zm); }   /* nadproże przejścia buduje tylko jeden z dwóch korytarzy — inaczej dwa nachodziłyby na siebie i migały */
       const D = q < 0 ? C.sasN : C.sasS, T = tabTex([{ t: '→ ' + duzaW(D.woj), r: 64, k: 'bold #px Georgia', y: .52 }], 768, 150);
@@ -2650,6 +2673,24 @@ function korytarz(f, C) { const s = C.s, zc = C.zc, nP = C.nP, CL = 2.6 + nP * 3
   for (let x = 4; x < CL; x += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x3a2a18 })); LP.push({ m: b, x: s * (NAWA.w + x), z: zc, v: 0 }); b.position.set(s * (NAWA.w + x), KH - 0.6, zc); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, s * (NAWA.w + x), KH - 0.2, zc); }
   const T = tabTex([{ t: duzaW(C.woj), r: 96, k: 'bold #px Georgia', y: .42 }, { t: lista.length ? odm(lista.length, 'pisarz', 'pisarzy', 'pisarzy') : '—', r: 40, k: 'italic #px Georgia', y: .78 }], 1024, 256);
   const tb = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(s * (NAWA.w - 0.02), KH + 1.4, zc); tb.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(tb); }
+
+/* ===== TAJNE KATEGORIE: korytarz na piętrze 1, wejście w ścianie nad wejściem głównym, ciągnie się na zewnątrz (+z). Regały wzdłuż ścian — jeden na kategorię ===== */
+function korytarzKat(f) { const z0 = NAWA.zS, za = z0 + 0.6, rz = Math.max(2, Math.ceil(KATP.length / 2)), CL = 2.6 + rz * 3.6 + 1.2, z1 = za + CL, H = NAWA.h;
+  sciana(-NAWA.w - 0.6, z0, -KW, za, H); sciana(KW, z0, NAWA.w + 0.6, za, H);                     // ściana holu po bokach wejścia
+  bryla(KW * 2, H - KH, 0.6, M.sciana, 0, KH + (H - KH) / 2, z0 + 0.3);                              // nad wejściem
+  bryla(KW * 2 + 0.3, 0.2, 0.9, M.drewno, 0, KH - 0.1, z0 + 0.3); bryla(KW * 2 + 0.32, 0.04, 0.92, M.zloto, 0, KH - 0.2, z0 + 0.3);   // nadproże z listwą
+  [-1, 1].forEach(q => { const x = q * (KW + 0.15); bryla(0.5, KH, 0.5, M.boazeria, x, KH / 2, z0 - 0.1); bryla(0.6, 0.18, 0.6, M.zloto, x, KH + 0.09, z0 - 0.1); kol(x, z0 - 0.1, 0.25, 0.25, KH);
+    sciana(q < 0 ? -KW - 0.6 : KW, za, q < 0 ? -KW : KW + 0.6, z1, KH, M.sciana); });              // ściany korytarza
+  sciana(-KW - 0.6, z1, KW + 0.6, z1 + 0.6, KH, M.sciana);                                          // koniec
+  bryla(KW * 2 + 1.2, 0.3, CL, M.sufit, 0, KH + 0.15, za + CL / 2);
+  const dyw = new THREE.Mesh(new THREE.PlaneGeometry(2.8, CL + 0.6), M.dywan); dyw.rotation.x = -Math.PI / 2; dyw.position.set(0, 0.012, z0 + (CL + 0.6) / 2); scene.add(dyw);
+  const T = tabTex([{ t: 'Tajne kategorie', r: 96, k: 'bold #px Georgia', y: .42 }, { t: KATP.length ? odm(KATP.reduce((q, p) => q + p.ks.length, 0), 'tomik', 'tomiki', 'tomików') : '—', r: 40, k: 'italic #px Georgia', y: .78 }], 1024, 256);
+  const tb = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(0, KH + 1.4, z0 - 0.02); tb.rotation.y = Math.PI; scene.add(tb);
+  const KW_ = PIETRA[f].kawalki || (PIETRA[f].kawalki = []), LP = PIETRA[f].lampy || (PIETRA[f].lampy = []);
+  for (let r = 0, n = 0; r < rz; r++) { if (r % 4 === 0) { KAWAL = { id: f + ':kat:' + r, objs: [], x: 0, z: za + 2.6 + (r + 2) * 3.6 }; KW_.push(KAWAL); }
+    [-1, 1].forEach(q => { const p = KATP[n++] || null, x = q * (KW - 0.3), z = za + 2.6 + r * 3.6 + 1.6;
+      regal(x, z, q < 0 ? Math.PI / 2 : -Math.PI / 2, p); if (p) { p.spot = { x: x - q * 1.9, z: z + 0.75 }; p.patrz = q < 0 ? Math.PI / 2 : -Math.PI / 2; p.x = x; p.z = z; p.f = f; } }); } KAWAL = null;
+  for (let d = 4; d < CL; d += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x3a2a18 })); LP.push({ m: b, x: 0, z: za + d, v: 0 }); b.position.set(0, KH - 0.6, za + d); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, 0, KH - 0.2, za + d); } }
 
 /* ===== OKNO ZA WINDĄ: w ścianie na końcu holu (na obu piętrach) — za oknem zimowa noc: góry, śnieg, księżyc, gwiazdy. Mgła biblioteki tego nie zasłania. =====
    Góry liczone tym samym szumem co losowe góry w Tabby (tbTerrNoise, kilka oktaw), tylko wyższe i dalej. */
@@ -2807,7 +2848,14 @@ function czytelnicyTik(dt) { CZYT.forEach(c => { if (c.f !== cur) return; c.t +=
   else { c.ks.visible = false; P.armL.rotation.x *= 0.9; P.armR.rotation.x = Math.max(0, P.armR.rotation.x - dt * 2); } }); }
 
 /* ---------- dane: pisarze z sieci półek; wszystkie 16 województw zawsze (alfabetycznie: 8 na parterze, 8 na piętrze 1) ---------- */
-function zbierz() { const A = AUTORZY().filter(a => a && a.woj && a.miasto);
+/* TAJNE KATEGORIE: tomiki z półek bez formularza (SIEC_K), jeden regał na kategorię (gdy się nie mieszczą — kolejny z tą samą nazwą) */
+let KATP = [];
+function zbierzKat() { const M = new Map(); (typeof SIEC_K !== 'undefined' ? SIEC_K : []).forEach(a => (a.ksiazki || []).forEach(B => { if (!B || B.zew || B.napis === DOR) return; const k = katKlucz(B.kat); if (!k) return;
+    if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push(B); }));
+  const gi = k => { const i = KAT_G.findIndex(n => katKlucz(n) === k); return i < 0 ? 99 : i; }; KATP = [];
+  [...M.entries()].sort((a, b) => gi(a[0]) - gi(b[0]) || a[1].n.localeCompare(b[1].n, 'pl')).forEach(([k, v]) => { const L = v.L.slice().sort((x, y) => String(x.tytul || '').localeCompare(String(y.tytul || ''), 'pl'));
+    for (let i = 0; i < L.length; i += 60) KATP.push({ nazwa: v.n, kat: true, klucz: k, ks: L.slice(i, i + 60), a: { foto: '' }, miasto: '', woj: '' }); }); }
+function zbierz() { zbierzKat(); const A = AUTORZY().filter(a => a && a.woj && a.miasto);
   PIS = A.map(a => ({ a, nazwa: nazwaA(a), woj: a.woj, miasto: a.miasto, ks: (a.ksiazki || []).filter(B => B && !B.zew && B.napis !== DOR) })).filter(p => p.ks.length);
   return WOJ.map(w => ({ woj: w, lista: PIS.filter(p => p.woj === w).sort((x, y) => x.miasto.localeCompare(y.miasto, 'pl') || x.nazwa.localeCompare(y.nazwa, 'pl')) })); }
 
@@ -2817,7 +2865,8 @@ strzT = plotno(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '
 strzT.wrapS = strzT.wrapT = THREE.RepeatWrapping;
 function punkty(od, p) { const P = [{ x: od.x, z: od.z }], wNawie = Math.abs(od.x) <= NAWA.w + 0.2, s = p.s, wej = s * (NAWA.w - 1);
   if (!wNawie) { const zcOd = KZ0 - Math.max(0, Math.min(3, Math.round((KZ0 - od.z) / KS_))) * KS_; if (p.f === cur && Math.abs(zcOd - p.zc) < 1 && Math.sign(od.x) === s) { P.push(p.spot); return P; } P.push({ x: Math.sign(od.x) * (NAWA.w - 1), z: zcOd }); }
-  if (p.f !== cur) { const w = PIETRA[cur].winda; P.push({ x: w.x, z: w.z }); return P; }   /* pisarz na innym piętrze — najpierw do windy */
+  if (p.kat && p.f === cur) { if (od.z <= NAWA.zS) P.push({ x: 0, z: NAWA.zS - 2 }); P.push({ x: 0, z: p.spot.z }, p.spot); return P; }   /* tajne kategorie: środkiem holu do wejścia nad drzwiami i korytarzem do regału */
+  if (p.f !== cur) { const W = PIETRA[cur].windy || [PIETRA[cur].winda], w = W.reduce((a, b) => Math.hypot(od.x - b.x, od.z - b.z) < Math.hypot(od.x - a.x, od.z - a.z) ? b : a); if (w !== W[0]) P.push({ x: -(NAWA.w - 1.2), z: w.z }); P.push({ x: w.x, z: w.z }); return P; }   /* pisarz na innym piętrze — najpierw do windy */
   P.push({ x: wej, z: p.zc }, { x: p.spot.x, z: p.zc }, p.spot); return P; }
 function rysujSciezke() { if (sciezka) { scene.remove(sciezka); sciezka.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); sciezka = null; }
   if (!celP) return; const P = punkty({ x: cX, z: cZ }, celP); sciezka = new THREE.Group(); scene.add(sciezka); sciezkaOd = { x: cX, z: cZ };
@@ -2845,14 +2894,14 @@ g('szWej').oninput = () => { const v = g('szWej').value.trim(), L = g('szLista')
 const KAT_G = ['Poezja', 'Piosenki', 'Malarstwo', 'Fotografia', 'Kulinaria'], katNap = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40), katKlucz = t => bezOgonkow(katNap(t)),
   katG = t => KAT_G.find(n => katKlucz(n) === katKlucz(t)) || null;
 let szKatW = null;
-function szKategorie() { const M = new Map(); PIS.forEach(p => p.ks.forEach(B => { const k = katKlucz(B.kat); if (!k) return; if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push({ B, p }); }));
+function szKategorie() { const M = new Map(); PIS.concat(KATP).forEach(p => p.ks.forEach(B => { const k = katKlucz(B.kat); if (!k) return; if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push({ B, p }); }));
   const gi = k => { const i = KAT_G.findIndex(n => katKlucz(n) === k); return i < 0 ? 99 : i; }; return [...M.entries()].sort((a, b) => gi(a[0]) - gi(b[0]) || a[1].n.localeCompare(b[1].n, 'pl')); }
 function rysujKategorie() { const L = g('szLista'), K = szKategorie(); L.innerHTML = ''; g('szWej').value = '';
   if (!K.length) { L.innerHTML = '<div class="szPusto">Brak kategorii</div>'; return; }
   const T = document.createElement('div'); T.className = 'szTabl'; K.forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'szTab' + (k === szKatW ? ' wyb' : ''); b.textContent = v.n; b.onclick = () => { szKatW = k; rysujKategorie(); }; T.appendChild(b); }); L.appendChild(T);
   const W = K.find(([k]) => k === szKatW); if (!W) return;
   W[1].L.slice().sort((x, y) => x.p.nazwa.localeCompare(y.p.nazwa, 'pl') || String(x.B.tytul || '').localeCompare(String(y.B.tytul || ''), 'pl')).forEach(({ B, p }) => { const r = document.createElement('div'); r.className = 'szRz';
-    r.innerHTML = '<b></b><span></span>'; r.firstChild.textContent = String(B.tytul || '').replace(/\s+/g, ' '); r.lastChild.textContent = ' · ' + p.nazwa + ', ' + p.miasto; r.onclick = () => wybor(p); L.appendChild(r); }); }
+    r.innerHTML = '<b></b><span></span>'; r.firstChild.textContent = String(B.tytul || '').replace(/\s+/g, ' '); r.lastChild.textContent = p.kat ? ' · Tajne kategorie' : ' · ' + p.nazwa + ', ' + p.miasto; r.onclick = () => wybor(p); L.appendChild(r); }); }
 g('szKat').onclick = e => { e.currentTarget.blur(); szKatW = null; rysujKategorie(); };
 g('szWej').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { const r = g('szLista').firstChild; if (r) r.click(); } else if (e.key === 'Escape') zamknijUI(); };
 let mapaL = null, mapaW = null;
@@ -2865,7 +2914,7 @@ function mapa() { wczytajLeaflet().then(L => { if (!mapaL) { mapaL = L.map('szMa
     if (pkt.length > 1) mapaL.fitBounds(pkt, { padding: [50, 50], maxZoom: 9 }); else if (pkt.length) mapaL.setView(pkt[0], 9);
     setTimeout(() => mapaL.invalidateSize(), 250); }).catch(() => { g('szMapa').textContent = 'Mapa potrzebuje internetu'; }); }
 let wyb = null;
-function wybor(p) { wyb = p; g('bSzyba').hidden = true; stan = 'wybor'; g('wbKto').textContent = p.nazwa; g('wbGdzie').textContent = p.miasto + ', ' + p.woj; g('bWybor').hidden = false; }
+function wybor(p) { wyb = p; g('bSzyba').hidden = true; stan = 'wybor'; g('wbKto').textContent = p.nazwa; g('wbGdzie').textContent = p.kat ? 'Tajne kategorie · piętro 1' : p.miasto + ', ' + p.woj; g('bWybor').hidden = false; }
 g('bWybor').querySelectorAll('button').forEach(b => b.onclick = () => { const j = b.dataset.j, p = wyb; g('bWybor').hidden = true; if (!p) return pauza();
   if (j === 'od') { teleport(p); ustawCel(null); }
   else { ustawCel(p); if (j === 'hul' || j === 'quad') { if (jazda) zsiadz(); const v = POJ[j] || (POJ[j] = j === 'hul' ? hulajnoga() : quad()), P = punkty({ x: cX, z: cZ }, p), n = P[1] || p.spot;
@@ -2880,7 +2929,7 @@ function teleport(p) { const c = g('bCiemno'); c.classList.add('jest'); setTimeo
 /* ---------- czytanie: ten sam czytnik co na półce; „← Półka” wraca do biblioteki ---------- */
 /* PÓŁKA PISARZA z bliska: zwykły kursor, tomiki stoją przodem (te same okładki co na półce Wierszarium), strzałki przewijają, klik otwiera książkę; „Wyjdź” — z powrotem do ludzika */
 function otworzPolke(p) { stan = 'polka'; zwolnijMysz(); g('bPodp').hidden = true; g('bPolka').hidden = false;
-  g('bpKto').textContent = p.nazwa; g('bpGdzie').textContent = p.miasto + ', ' + p.woj; const F = g('bpFoto'); F.hidden = !p.a.foto; if (p.a.foto) F.src = p.a.foto;
+  g('bpKto').textContent = p.nazwa; g('bpGdzie').textContent = p.kat ? 'Tajne kategorie' : p.miasto + ', ' + p.woj; const F = g('bpFoto'); F.hidden = !p.a.foto; if (p.a.foto) F.src = p.a.foto;
   const tomy = p.ks.map(B => { const d = document.createElement('div'); d.className = 'tom'; d.appendChild(okladkaEl(B)); d.onclick = () => czytaj(B); return d; });
   const D = deskaA(p.nazwa, tomy, null, 'bp'); g('bpDeska').replaceChildren(D); requestAnimationFrame(() => { const t = D.querySelector('.tasma'); if (t) t.dispatchEvent(new Event('scroll')); }); }
 function wyjdzZPolki() { g('bPolka').hidden = true; pauza(); wejdz(); }
@@ -2925,7 +2974,7 @@ function rozejrzyj() { blisko = null; const P = g('bPodp'); let t = '';
   else if (cur === 0 && Math.hypot(cX - drzwiP.x, cZ - drzwiP.z) < 2.2) { blisko = 'drzwi'; t = 'E — wróć do Wierszarium'; }
   else for (const k in POJ) { const v = POJ[k]; if (Math.hypot(cX - v.G.position.x, cZ - v.G.position.z) < v.P.r + 1.3) { blisko = v; t = 'E — wsiądź na ' + v.nazwa; break; } }
   /* regał pisarza: stoisz przed nim — E otwiera jego półkę (tomiki przodem, jak na półce Wierszarium) */
-  if (!jazda && !blisko) { let n = 2.4; PIS.forEach(p => { if (p.f !== cur || p.x == null) return; const fx = p.x + Math.sin(p.patrz) * 1.3, fz = p.z + Math.cos(p.patrz) * 1.3, d = Math.hypot(cX - fx, cZ - fz); if (d < n) { n = d; blisko = { pis: p }; } });
+  if (!jazda && !blisko) { let n = 2.4; PIS.concat(KATP).forEach(p => { if (p.f !== cur || p.x == null) return; const fx = p.x + Math.sin(p.patrz) * 1.3, fz = p.z + Math.cos(p.patrz) * 1.3, d = Math.hypot(cX - fx, cZ - fz); if (d < n) { n = d; blisko = { pis: p }; } });
     if (blisko) t = 'E — półka: ' + blisko.pis.nazwa; }
   P.textContent = t; P.hidden = !t || stan !== 'gra'; g('bMuszka').hidden = true;
   /* dymek bibliotekarki nad jej głową */
@@ -2947,18 +2996,18 @@ const ZASIEG = 40, LAMPY_Z = 17, ciepla = new THREE.Color(0xffe2a8), zgaszona = 
 let mgla = 1;
 function kawalkiTik(dt) { const P = PIETRA[cur]; if (!P) return; kawT -= dt;
   /* mgła: w holu jasno jak dawniej (daleka mgła), w korytarzu blisko — dalsza część korytarza tonie w ciemności */
-  const wHolu = Math.abs(cX) <= NAWA.w + 0.6 ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;
+  const wHolu = Math.abs(cX) <= NAWA.w + 0.6 && cZ <= NAWA.zS + 0.6 ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;
   if (kawT <= 0) { kawT = 0.2; (P.kawalki || []).forEach(k => { const v = Math.hypot(cX - k.x, cZ - k.z) < ZASIEG; if (k.vis !== v) { k.vis = v; k.objs.forEach(o => o.visible = v); } }); }
   (P.lampy || []).forEach(L => { const cel = Math.hypot(cX - L.x, cZ - L.z) < LAMPY_Z ? 1 : 0; if (L.v === cel) return; L.v += Math.sign(cel - L.v) * Math.min(Math.abs(cel - L.v), dt * 2.5); L.m.material.color.copy(zgaszona).lerp(ciepla, L.v); }); }
 /* WINDA bez drzwi: stań na platformie — po chwili rusza (w górę z parteru, w dół z piętra 1); na nowym piętrze trzeba z niej zejść, żeby pojechała znowu */
 const WJ = { t: 0, czeka: 0, zeszla: true };
-function windaTik(dt) { if (jazda || !PIETRA[cur]) return; const w = PIETRA[cur].winda, na = Math.hypot(cX - w.x, cZ - w.z) < 1.0 && cY < 0.2;
+function windaTik(dt) { if (jazda || !PIETRA[cur] || !PIETRA[cur].windy) return; const i = PIETRA[cur].windy.findIndex(w => Math.hypot(cX - w.x, cZ - w.z) < 1.0), na = i >= 0 && cY < 0.2; if (na) WJ.i = i;
   if (!na) { WJ.zeszla = true; WJ.czeka = 0; return; } if (!WJ.zeszla) return; WJ.czeka += dt; if (WJ.czeka > 0.8) { stan = 'winda'; WJ.t = 0; WJ.do = cur === 0 ? 1 : 0; WJ.gora = cur === 0; WJ.zeszla = false; isMov = false; Object.keys(keys).forEach(k => keys[k] = 0); } }
 function windaJazda(dt) { WJ.t += dt; const t = WJ.t, gora = WJ.gora, c = g('bCiemno');
-  if (t < 1.1) { const h = (gora ? 1 : -1) * t * t * 2.2; cY = h; PIETRA[cur].winda.pad.position.y = 0.04 + h; if (t > 0.75) c.classList.add('jest'); }
+  if (t < 1.1) { const h = (gora ? 1 : -1) * t * t * 2.2; cY = h; PIETRA[cur].windy[WJ.i || 0].pad.position.y = 0.04 + h; if (t > 0.75) c.classList.add('jest'); }
   else if (!WJ.zm) { WJ.zm = true; zmienPietro(WJ.do); }
-  else { const r = Math.max(0, 1 - (t - 1.1) / 1.0), h = (gora ? -1 : 1) * r * r * 2.2; cY = h; PIETRA[cur].winda.pad.position.y = 0.04 + h; if (t > 1.25) c.classList.remove('jest');
-    if (t >= 2.1) { cY = 0; PIETRA.forEach(P => P.winda.pad.position.y = 0.04); WJ.zm = false; stan = 'gra'; if (celP) rysujSciezke(); } }
+  else { const r = Math.max(0, 1 - (t - 1.1) / 1.0), h = (gora ? -1 : 1) * r * r * 2.2; cY = h; PIETRA[cur].windy[WJ.i || 0].pad.position.y = 0.04 + h; if (t > 1.25) c.classList.remove('jest');
+    if (t >= 2.1) { cY = 0; PIETRA.forEach(P => (P.windy || []).forEach(w => w.pad.position.y = 0.04)); WJ.zm = false; stan = 'gra'; if (celP) rysujSciezke(); } }
   gracz.G.position.set(cX, cY, cZ); animCh(dt); kamera(4.6); }
 function petla(t) { requestAnimationFrame(petla); const dt = Math.min(clock.getDelta(), 0.05); if (stan === 'czyta' || stan === 'laduje' && !scene) return; teraz += dt;
   if (stan === 'gra') { update(dt); windaTik(dt); } else if (stan === 'winda') windaJazda(dt); else kamera(jazda ? 5.5 : 4.6);
@@ -2966,7 +3015,7 @@ function petla(t) { requestAnimationFrame(petla); const dt = Math.min(clock.getD
   /* bibliotekarka: patrzy na podchodzącego, poza tym pisze na szybie */
   if (bibl) { const bw = bibl.G.getWorldPosition(new V3()), dx = cX - bw.x, dz = cZ - bw.z, d = Math.hypot(dx, dz), H = bibl.P.head; const cel = d < 9 ? ogr(kat(Math.atan2(-dx, -dz), bibl.kat), -0.9, 0.9) : Math.sin(teraz * 0.4) * 0.25;
     H.rotation.y += (cel - H.rotation.y) * Math.min(1, dt * 4); H.rotation.x = d < 9 ? 0.1 : -0.22; const pis = d < 4 ? 0 : 1; bibl.P.armL.rotation.x = 1.15 + Math.sin(teraz * 9) * 0.06 * pis; bibl.P.armR.rotation.x = 1.15 + Math.sin(teraz * 9 + 1.7) * 0.06 * pis; }
-  kawalkiTik(dt); sniegTik(dt); if (scene && czajnik) para(dt); if (scene) szafaTik(dt); if (PIETRA[cur] && PIETRA[cur].kot) kotTick(PIETRA[cur].kot, dt); czytelnicyTik(dt);
+  kawalkiTik(dt); sniegTik(dt); strzalkiTik(dt); if (scene && czajnik) para(dt); if (scene) szafaTik(dt); if (PIETRA[cur] && PIETRA[cur].kot) kotTick(PIETRA[cur].kot, dt); czytelnicyTik(dt);
   if (szybaM) szybaM.opacity = blisko === 'szyba' ? 0.8 : 0.5 + Math.sin(teraz * 2) * 0.05;
   if (sciezka) { sciezka.children.forEach(m => m.material.map.offset.y -= dt * 1.3); if (stan === 'gra' && (teraz - sciezkaT > 0.5) && Math.hypot(cX - sciezkaOd.x, cZ - sciezkaOd.z) > 1.2) { sciezkaT = teraz; rysujSciezke(); } }
   if (slup) slup.userData.r.rotation.z += dt; if (celP) { const d = Math.hypot(cX - celP.spot.x, cZ - celP.spot.z); g('bCel').textContent = celP.nazwa + ' · ' + (celP.f === cur ? Math.round(d) + ' m' : NAZWY_P[celP.f]); if (celP.f === cur && d < (jazda ? 3 : 2)) ustawCel(null); }

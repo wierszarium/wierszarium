@@ -244,7 +244,8 @@ body.czyt #prawaKol { display: none !important; }
   #zwoj { display: none; }
   body.zwojT #scena, body.zwojT .dol, body.zwojT #wLewo, body.zwojT #wPrawo { display: none !important; }
   body.zwojT #zwoj { display: block; flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-  .zwW { max-width: 640px; min-height: 100%; margin: 0 auto; padding: 26px 22px 70px; box-sizing: border-box; background: var(--kosc); font: 18px/1.6 Georgia, 'Times New Roman', serif; color: var(--atrament); }
+  .zwW { max-width: 640px; min-height: calc(100% - 12px); margin: 6px 8px 6px 4px; padding: 26px 22px 70px 26px; box-sizing: border-box; border-radius: 0 6px 6px 0; box-shadow: 0 4px 16px rgba(0,0,0,.45);
+    background: linear-gradient(90deg, rgba(60,35,15,.28) 0, rgba(60,35,15,.07) 5%, transparent 13%), var(--kosc);   /* zwój jak kartka książki na komputerze: kremowa, z cieniem przy grzbiecie (lewa krawędź) */ font: 18px/1.6 Georgia, 'Times New Roman', serif; color: var(--atrament); }
   .zwW .zwOkl { margin: 4px auto 34px; cursor: default; }
   .zwB { margin: 0 0 24px; } .zwB .czB { position: static !important; justify-content: flex-end; margin: 0 0 6px; }
   .zt { white-space: pre-wrap; overflow-wrap: break-word; user-select: text; } .zt > div { min-height: 1.6em; } .zt [style] { font-size: inherit !important; }
@@ -286,7 +287,7 @@ body.czyt #prawaKol { display: none !important; }
   @media (max-width: 1100px) { #pelny { top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 6px; } #pelny svg { width: 13px; height: 13px; } }
   /* ULUBIONE: tabliczka na belce, serduszko przy książce, ramka z kodem */
   .ulP { position: absolute; right: 28px; top: 233px; z-index: 2; height: 24px; padding: 0 12px 0 9px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; font: 700 13px/22px Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #f1d48a; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); cursor: pointer; }
-  .ulP:hover { filter: brightness(1.2); } .ulP.wl { color: #2a1a08; background: linear-gradient(180deg, #f0d894, #c9a14a); border-color: #f3e2ae; } .ulP.wl span { color: #a3201a; } .ulP span { color: #e0443a; font-size: 14px; line-height: 1; } body.tel .ulP { top: 205px; right: 14px; }
+  .ulP:hover { filter: brightness(1.2); } .ulP.wl { color: #2a1a08; background: linear-gradient(180deg, #f0d894, #c9a14a); border-color: #f3e2ae; } .ulP.wl span { color: #a3201a; } .ulP span { color: #e0443a; font-size: 14px; line-height: 1; } body.tel .ulP { top: 205px; right: 14px; } .ulP .ulN { font-weight: inherit; } body.tel .ulP .ulN { display: none; } body.tel .ulP { padding: 0 9px; }   /* telefon: samo serduszko — tabliczki Województwa/Kategorie mają miejsce */
   .deska > .ulP { top: 233px; }
   body.czyt #kSerce { display: inline-block; } body.czyt #kSerce[hidden] { display: none; } #kSerce.wl { color: #e0443a; border-color: #e0443a; }
   /* POLUBIENIE: serduszko z liczbą obok „Ulubione” — klik dolicza 1 (drugi klik cofa); liczba wspólna dla tomiku, gdziekolwiek jest czytany */
@@ -307,7 +308,8 @@ body.czyt #prawaKol { display: none !important; }
   .tom { filter: drop-shadow(0 3px 2px rgba(0,0,0,.7)) drop-shadow(7px 5px 9px rgba(0,0,0,.45)); }
   .rzad > .tom:not(:has(.tomX)) { clip-path: inset(-40px -40px 0 -40px); }   /* cień nie wychodzi pod książkę na deskę — książka stoi na desce tak samo jak we „Wszyscy pisarze” (tam cień ucina taśma) */
   .tom:hover { transform: translateY(-10px) rotate(-1.5deg); }
-  body.tel .regal { border-left-width: 6px; border-right-width: 6px; }
+  body.tel .regal { border-left-width: 10px; border-right-width: 10px; } body.tel #polka { padding-left: 18px; padding-right: 18px; }   /* telefon: półka węższa, z widoczną ramą po bokach */
+  body.tel .szukCien, body.tel .szukWej { font-size: 16px; } body.tel .szukBlok { padding: 0 8px; }   /* napis w wyszukiwarce mieści się w węższej półce */
   body.tel .rzad { padding: 24px 10px 22px; background: repeating-linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 26px, rgba(0,0,0,0) 196px, rgba(0,0,0,.42) 208px, #120905 208px 210px, #b07a48 210px 211.5px, #7a4c2c 211.5px 218px, #5e3920 218px 225px, #2a170c 225px 230px); }
   body.tel .deska { background: linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 26px, rgba(0,0,0,0) 196px, rgba(0,0,0,.42) 208px, #120905 208px 210px, #b07a48 210px 211.5px, #7a4c2c 211.5px 218px, #5e3920 218px 225px, #2a170c 225px 230px); }
   /* ===== tylko strona główna: tytuł jak szyld, większe zakładki, wejście z ruchem ===== */
@@ -1869,7 +1871,7 @@ function ulRamka(potem) { if ($('ulRamka')) return; const T = document.createEle
     UL.kod = kod; try { sessionStorage.setItem('wierszarium-ulubione', kod); } catch (e) {} zamknij(); ulDociagnij(); if (potem) await potem(); ulOdswiez(); };
   ok.onclick = wejdz; T.onkeydown = e => { if (e.key === 'Enter') wejdz(); }; T.onpointerdown = e => { if (e.target === T) zamknij(); }; L.focus(); }
 /* tabliczka „Ulubione” po prawej na pierwszej belce: bez kodu pyta o kod, z kodem prowadzi do półki z ulubionymi na dole */
-function ulPrzycisk() { const b = document.createElement('button'); b.className = 'ulP'; b.title = 'Twoje ulubione książki'; b.innerHTML = '<span>♥</span>Ulubione';
+function ulPrzycisk() { const b = document.createElement('button'); b.className = 'ulP'; b.title = 'Twoje ulubione książki'; b.innerHTML = '<span>♥</span><b class="ulN">Ulubione</b>';
   const przelacz = () => { UL.otw = !UL.otw; UL.wjazd = UL.otw && trybA !== 'wsz'; if (trybA === 'wsz') rysujAutorow(); else { aRuch++; rysujPolke(); if (!UL.otw) swiezy('swiezy1'); } };
   if (UL.otw && UL.kod) { b.classList.add('wl'); b.title = 'Zamknij ulubione'; }
   b.onclick = () => { b.blur(); if (UL.kod) przelacz(); else ulRamka(() => { UL.otw = false; przelacz(); }); }; return b; }

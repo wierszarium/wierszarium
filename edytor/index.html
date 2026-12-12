@@ -199,7 +199,8 @@
   /* KATEGORIE: dwie tabliczki na górnej desce „Wszystkich pisarzy” — wybrana świeci, druga przygaszona */
   .tablR { position: absolute; left: 28px; top: 233px; z-index: 2; display: flex; gap: 10px; } .tablR .tabl, body.tel .tablR .tabl { position: relative; left: auto; top: auto; }
   .tabl.tablOff { filter: saturate(.45) brightness(.72); } .tabl.tablOff:hover { filter: saturate(.7) brightness(.9); }
-  body.tel .tablR { top: 205px; left: 14px; gap: 6px; }
+  body.tel .tablR { top: 205px; left: 10px; gap: 4px; } body.tel .tablR .tabl { min-width: 0; padding: 0 12px; font-size: 12px; } body.tel .ulP { right: 8px; }   /* wąski telefon: mniejsze tabliczki, serduszko bliżej ścianki */
+  @media (max-width: 370px) { body.tel .szukCien, body.tel .szukWej { font-size: 14px !important; } } @media (max-width: 335px) { body.tel .szukCien, body.tel .szukWej { font-size: 13px !important; } }   /* bardzo wąski telefon: napis w wyszukiwarce mieści się w całości */
 
   body.tel .strzK { display: contents; } body.tel .strz.mala { display: none; }
   body.tel #wLewo, body.tel #wPrawo { position: fixed; top: 50%; z-index: 20; width: 40px; height: 40px; margin-top: -20px; font-size: 15px; background: rgba(20,10,4,.45); opacity: .75; }

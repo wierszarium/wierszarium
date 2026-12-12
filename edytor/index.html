@@ -21,6 +21,7 @@
   body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki):not(#kSerce):not(#kLubie), body.czyt .dol > :not(#kIle) { display: none !important; }
   button.zm { border-color: var(--zloto); color: var(--zloto); }
   #polka h1 { font: 700 26px Georgia, 'Times New Roman', serif; letter-spacing: .08em; color: var(--zloto); text-align: center; margin: 0 0 30px; }
+  #polka h1[contenteditable] { cursor: text; outline: none; border-radius: 6px; } #polka h1[contenteditable]:focus { box-shadow: 0 0 0 1px rgba(216,180,106,.55); }   /* nazwa półki: klik i pisz */
   .regal { max-width: 1100px; margin: 0 auto; }
   /* PÓŁKI: każda deska to osobna półka z własnymi książkami i tabliczką z nazwą kategorii */
   .rzad { position: relative; display: flex; flex-wrap: wrap; gap: 46px 34px; justify-content: center; padding: 24px 20px 22px; min-height: 258px;
@@ -323,7 +324,7 @@ body.czyt #prawaKol { display: none !important; }
 <button id="pelny" title="Pełny ekran" hidden><svg class="a" viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="polka">
   <h1>Moje książki</h1>
-  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki; z imienia i nazwiska biorą się też nazwy zapisywanych plików">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pDom" class="tylkoCz" title="Strona główna Wierszarium — tu napiszesz własną książkę"><svg viewBox="0 0 20 18"><path d="M2 9l8-7 8 7M4.5 8v8h4v-5h3v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wierszarium</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
+  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Wszyscy pisarze</button><button id="pDom" class="tylkoCz" title="Strona główna Wierszarium — tu napiszesz własną książkę"><svg viewBox="0 0 20 18"><path d="M2 9l8-7 8 7M4.5 8v8h4v-5h3v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Wierszarium</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
   <div class="regal" id="regal"></div>
 </div>
 
@@ -480,10 +481,17 @@ function zmianaP() { if (!CZ) zmiana(true); }   // półka do czytania niczego n
 const zapZmk = () => pam.set('moje-ksiazki-zmk', JSON.stringify([...brudneK]));
 function ramki() { $('kZapisz').classList.toggle('zm', !!K && brudneK.has(K.id)); $('pZapisz').classList.toggle('zm', brudna); }
 function zmiana(jest) { brudna = jest; pam.set('moje-ksiazki-zmiany', jest ? '1' : ''); if (jest && K) { brudneK.add(K.id); zapZmk(); } ramki(); }   // złota ramka = są zmiany, których nie ma w pliku
-const nazwaPolki = () => ([AUT.imie, AUT.nazwisko].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() || 'Półka 1');
+/* NAZWA PÓŁKI: osobno od formularza — w edytorze klik w duży napis nad półką i pisz; nic nie wpisane = „Moje książki”. Idzie do zipa (napis nad półką) i do nazw plików */
+let NAZ = ''; try { NAZ = localStorage.getItem('moje-ksiazki-nazwa') || ''; } catch (e) {}
+const zapNaz = () => { try { localStorage.setItem('moje-ksiazki-nazwa', NAZ); } catch (e) {} };
+const nazwaPolki = () => NAZ.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() || 'Moje książki';
+function nazwaNapis() { const h = document.querySelector('#polka h1'); if (!h || CZ) return; h.textContent = nazwaPolki(); h.contentEditable = 'true'; h.spellcheck = false;
+  h.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); h.blur(); } };
+  h.onblur = () => { NAZ = h.textContent.replace(/\s+/g, ' ').trim().slice(0, 60); if (NAZ === 'Moje książki') NAZ = ''; zapNaz(); h.textContent = nazwaPolki(); }; }
+nazwaNapis();
 const napisNaChwile = (b, tx) => { const stary = b.dataset.napis || b.textContent; b.dataset.napis = stary; b.textContent = tx; clearTimeout(b._c); b._c = setTimeout(() => { b.textContent = stary; }, 1600); };
 async function zapiszPolke(b) { if (K) { clearTimeout(zapCzas); await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(K)))); }
-  const nazwa = nazwaPolki(), plik = nazwa + '.json', dane = JSON.stringify({ format: 'polka-ksiazek', wersja: 1, nazwa, zapisano: new Date().toISOString(), ksiazki: doZapisu(), polki: rzedyDoZapisu(), autor: AUT });
+  const nazwa = nazwaPolki(), plik = nazwa + '.json', dane = JSON.stringify({ format: 'polka-ksiazek', wersja: 1, nazwa, wlasna: NAZ, zapisano: new Date().toISOString(), ksiazki: doZapisu(), polki: rzedyDoZapisu(), autor: AUT });
   if (window.showSaveFilePicker) { try { if (!uchwyt || uchwyt.name !== plik) uchwyt = await showSaveFilePicker({ suggestedName: plik, types: [{ description: 'Półka z książkami', accept: { 'application/json': ['.json'] } }] });
       const w = await uchwyt.createWritable(); await w.write(dane); await w.close(); const n = uchwyt.name.replace(/\.json$/i, '');  }
     catch (e) { if (e && e.name === 'AbortError') return; uchwyt = null; return napisNaChwile(b, 'Nie udało się zapisać'); } }
@@ -551,7 +559,7 @@ async function zapiszHtmlPrzegl(b) { if (K) { clearTimeout(zapCzas); await bazaR
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = plik; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   napisNaChwile(b, 'Zapisano'); }
 async function wczytajPolkeZ(f, b) { let o = null; try { o = JSON.parse(await f.text()); } catch (e) {} if (!o || o.format !== 'polka-ksiazek' || !Array.isArray(o.ksiazki)) { uchwyt = null; return napisNaChwile(b, 'To nie jest plik projektu'); }
-  clearTimeout(zapCzas); const ids = new Set(); KS = o.ksiazki.filter(B => B && typeof B === 'object').map(B => { if (!B.id || ids.has(B.id)) B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ids.add(B.id); return norma(B); }); RZ = rzedyZ(o.polki); AUT = autorZ(o.autor); zapAut();   /* półki z tabliczkami; stary plik bez nich — wszystko na jednej półce */
+  clearTimeout(zapCzas); const ids = new Set(); KS = o.ksiazki.filter(B => B && typeof B === 'object').map(B => { if (!B.id || ids.has(B.id)) B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); ids.add(B.id); return norma(B); }); RZ = rzedyZ(o.polki); AUT = autorZ(o.autor); zapAut(); NAZ = typeof o.wlasna === 'string' ? o.wlasna.slice(0, 60) : ''; zapNaz(); nazwaNapis();   /* półki z tabliczkami; stary plik bez nich — wszystko na jednej półce */
   await bazaRob('readwrite', st => { st.clear(); KS.forEach(B => st.put(JSON.parse(JSON.stringify(B)))); }); await demoNaPolke(); ulozRzedy(); zapKolej();
   const n = (o.nazwa || f.name.replace(/\.json$/i, '')).trim() || 'Półka 1'; K = null; $('widok').hidden = true; $('polka').hidden = false; brudneK.clear(); zapZmk(); zmiana(false); rysujPolke(); }
 async function wczytajPolke(b) { if (brudna && !b.classList.contains('pewny')) { b.classList.add('pewny'); b.dataset.napis = b.dataset.napis || b.textContent; b.textContent = 'Są niezapisane zmiany — wczytać?'; clearTimeout(b._c); b._c = setTimeout(() => { b.classList.remove('pewny'); b.textContent = b.dataset.napis; }, 4000); return; }
@@ -1860,7 +1868,7 @@ const AUTORZY = () => { const A = (autorJest(AUT) ? [{ ...AUT, ksiazki: KS.filte
   return A.map(a => { const k = a.woj + '|' + bezOgonkow(a.miasto).replace(/\s+/g, ' ').trim(); if (!pis.has(k)) pis.set(k, a.miasto); return pis.get(k) === a.miasto ? a : { ...a, miasto: pis.get(k) }; }); };
 /* SIEĆ PÓŁEK: lista adresów leży na wierszarium.pl; z każdej półki czytamy jej index.html (autor i książki są w nim), zdjęcia biorą się z jej folderu foto */
 const ADRES_SIECI = 'https://www.wierszarium.pl/siec-polek.json';
-let SIEC = [], siecObietnica = null;
+let SIEC = [], SIEC_K = [], siecObietnica = null;   // SIEC_K: półki bez formularza „Info o tobie” — widać je tylko w Kategoriach
 const adresPolki = u => String(u || '').trim().replace(/[?#].*$/, '').replace(/index\.html?$/i, '').replace(/\/?$/, '/');
 const bezWww = u => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
 /* ===== ULUBIONE: lista książek czytelnika w Firebase pod jego kodem (4 litery + 4 cyfry). Kod pamięta się do zamknięcia karty; ta sama lista działa z każdej półki w sieci.
@@ -1880,9 +1888,9 @@ async function ulZapisz() { const r = await fetch(ulAdres(UL.kod), { method: 'PA
 /* książka z listy: z tej półki, z półek sieci albo z półki dociągniętej osobno (np. przykładowe książki Wierszarium oglądane z półki pisarza) */
 function ulZnajdz(e) { const a = bezWww(e.a), tu = B => bezWww(B._adr || '') === a && String(B._id0) === String(e.i);
   if (MOJ_ADRES && a === bezWww(MOJ_ADRES)) return KS.find(B => !B.zew && String(B.id) === String(e.i)) || null;
-  for (const p of SIEC) { const B = p.ksiazki.find(tu); if (B) return B; }
+  for (const p of SIEC.concat(SIEC_K)) { const B = p.ksiazki.find(tu); if (B) return B; }
   return (UL.obce.get(a) || []).find(tu) || null; }
-function ulDociagnij() { const juz = new Set(SIEC.flatMap(p => p.ksiazki.map(B => bezWww(B._adr || '')))), brak = [...new Set(UL.lista.map(e => e.a))].filter(a => bezWww(a) !== bezWww(MOJ_ADRES) && !juz.has(bezWww(a)) && !UL.obce.has(bezWww(a)));
+function ulDociagnij() { const juz = new Set(SIEC.concat(SIEC_K).flatMap(p => p.ksiazki.map(B => bezWww(B._adr || '')))), brak = [...new Set(UL.lista.map(e => e.a))].filter(a => bezWww(a) !== bezWww(MOJ_ADRES) && !juz.has(bezWww(a)) && !UL.obce.has(bezWww(a)));
   brak.forEach((a, n) => { UL.obce.set(bezWww(a), []); const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
     fetch(a, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r.text() : null).then(h => { const d = h && daneZPolki(h, a); if (!d) return;
       UL.obce.set(bezWww(a), (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'u' + UL.obce.size + n + '-' + B.id, _adr: a, _id0: B.id }))); ulOdswiez(); }).catch(() => {}).finally(() => clearTimeout(t)); }); }
@@ -1940,9 +1948,9 @@ function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; 
 function wczytajSiec() { if (siecObietnica) return siecObietnica; const ja = bezWww(adresPolki(location.origin + location.pathname));
   const pobierz = (u, jak) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); return fetch(u, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r[jak]() : null).catch(() => null).finally(() => clearTimeout(t)); };
   siecObietnica = pobierz(ADRES_SIECI, 'json').then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
-    return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a || !autorJest(a)) return null;
-      return { ...a, ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) }; }))); })
-    .then(W => { SIEC = (W || []).filter(Boolean); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
+    return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a) return null;
+      return { ...a, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) }; }))); })
+    .then(W => { const W2 = (W || []).filter(Boolean); SIEC = W2.filter(p => !p._bezF); SIEC_K = W2.filter(p => p._bezF); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
   return siecObietnica; }
 const duzaW = w => w ? w[0].toUpperCase() + w.slice(1) : w;
 const nazwaA = a => [a.imie, a.nazwisko].filter(Boolean).join(' ');
@@ -1966,7 +1974,7 @@ function deskaA(nazwa, tomy, wroc, klucz) { const D = document.createElement('di
 let aTryb = 'woj', aKat = null;
 const katNap = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40), katKlucz = t => bezOgonkow(katNap(t));
 const KAT_G = ['Poezja', 'Piosenki', 'Malarstwo', 'Fotografia', 'Kulinaria'], katG = t => KAT_G.find(n => katKlucz(n) === katKlucz(t)) || null;   /* gotowe kategorie */
-function KATEGORIE() { const M = new Map(); AUTORZY().forEach(a => (a.ksiazki || []).forEach(B => { const k = katKlucz(B.kat); if (!k) return; if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push({ B, a }); })); return M; }
+function KATEGORIE() { const M = new Map(); AUTORZY().concat(SIEC_K, autorJest(AUT) ? [] : [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }]).forEach(a =>   /* + półki bez formularza (tylko tutaj) */ (a.ksiazki || []).forEach(B => { const k = katKlucz(B.kat); if (!k) return; if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push({ B, a }); })); return M; }
 function dwieTabl(D) { const st = D.querySelector('.tabl'); if (st) st.remove(); const R = document.createElement('div'); R.className = 'tablR';
   [['woj', 'Województwa'], ['kat', 'Kategorie']].forEach(([t, n]) => { const b = document.createElement('div'); b.className = 'tabl wroc' + (aTryb === t ? '' : ' tablOff'); b.textContent = n;
     b.onclick = () => { if (aTryb === t && !aWoj && !aKat) return; aTryb = t; aWoj = aMiasto = aAut = null; aKat = null; rysujAutorow(); }; R.appendChild(b); });
@@ -1974,7 +1982,7 @@ function dwieTabl(D) { const st = D.querySelector('.tabl'); if (st) st.remove();
 function polkiK() { const KM = KATEGORIE(), gi = k => { const i = KAT_G.findIndex(n => katKlucz(n) === k); return i < 0 ? 99 : i; }, klu = [...KM.keys()].sort((x, y) => gi(x) - gi(y) || KM.get(x).n.localeCompare(KM.get(y).n, 'pl')),
     dK = () => dwieTabl(deskaA('Kategorie', klu.map(k => tomA(KM.get(k).n, odm(KM.get(k).L.length, 'tomik', 'tomiki', 'tomików'), kolA(k), false, k === aKat, () => { aKat = k; rysujAutorow(); })), null, 'kat'));
   const g = aKat && KM.get(aKat); if (!g) return [['kat', dK()], ['szuk', deskaSzukaj()]];
-  const ks = g.L.slice().sort((x, y) => nazwaA(x.a).localeCompare(nazwaA(y.a), 'pl') || String(x.B.tytul || '').localeCompare(String(y.B.tytul || ''), 'pl'))
+  const kto = x => nazwaA(x.a) || String(x.B.autor || ''), ks = g.L.slice().sort((x, y) => kto(x).localeCompare(kto(y), 'pl') || String(x.B.tytul || '').localeCompare(String(y.B.tytul || ''), 'pl'))
     .map(({ B }) => { const d = document.createElement('div'); d.className = 'tom'; d.appendChild(okladkaEl(B)); d.onclick = () => otworz(B); return d; });
   return [['kat', dK()], ['kb:' + aKat, deskaA(g.n, ks, () => { aKat = null; rysujAutorow(); }, 'kb:' + aKat)]]; }
 function polkiA() { const A = AUTORZY(), W = alfaPl([...new Set(A.map(a => a.woj))]), wA = w => A.filter(a => a.woj === w), mA = (w, m) => wA(w).filter(a => a.miasto === m);
@@ -2084,7 +2092,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 
 (async () => {
   if (CZ) { if (!GLOWNA) { $('pDom').classList.add('jest'); $('pDom').onclick = () => { location.href = ADRES_GLOWNEJ; }; }
-    KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); if (autorJest(AUT) || GLOWNA) { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); } document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } if (autorJest(AUT) || GLOWNA) wczytajSiec(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
+    KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); }   /* każda półka do czytania ma „Wszystkich pisarzy” — bez formularza widać ją tylko w Kategoriach */ document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } wczytajSiec(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
   await otworzBaze(); KS = ((await bazaRob('readonly', st => st.getAll())) || []).map(norma); try { RZ = JSON.parse(pam.get('moje-ksiazki-rzedy') || '[]'); } catch (e) { RZ = []; }
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke(); })();

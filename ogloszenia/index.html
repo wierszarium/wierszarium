@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edytor — Ogłoszenia</title>
+<style>
+  /* szyba „Poznajmy się” — jak u bibliotekarki w tajnej bibliotece */
+  #pzSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
+  #pzSzyba[hidden] { display: none; }
+  #pzSzyba .pzOkno { position: relative; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
+  #pzSzyba .pzZdj { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
+  #pzSzyba .pzZdj figure { margin: 0; min-width: 128px; text-align: center; white-space: nowrap; }
+  #pzSzyba .pzZdj img { width: 128px; height: 158px; margin: 0 auto; object-fit: cover; display: block; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  #pzSzyba .pzZdj figcaption { margin-top: 10px; font: italic 600 17px Georgia, serif; color: #f1d48a; }
+  #pzSzyba .pzBibT { margin: 26px 0 14px; text-align: center; font: italic 700 22px Georgia, serif; color: #f1d48a; }
+  #pzSzyba .pzBib { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  #pzSzyba .pzOk { position: relative; width: 118px; height: 132px; border-radius: 10px; border: 1.5px solid rgba(216,180,106,.8); box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 0 18px rgba(120,80,30,.25);
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%), repeating-radial-gradient(circle at 70% 80%, rgba(150,110,60,.07) 0 2px, transparent 2px 5px), linear-gradient(160deg, #efdcb3, #dcc08d); }
+  #pzSzyba .pzOk svg { position: absolute; right: 3px; bottom: -1px; width: 24px; height: 24px; opacity: .85; }
+  /* okienka przy dole szyby, napis na środku między zdjęciami a okienkami */
+  #pzSzyba .pzOkno { display: flex; flex-direction: column; } #pzTresc { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #pzSzyba .pzBibT { flex: 1; display: flex; align-items: center; justify-content: center; margin: 12px 0; } #pzSzyba .pzBib { margin-bottom: 4px; }
+  /* wybrane zdjęcie i życiorys */
+  #pzSzyba .pzZdj img { cursor: pointer; }
+  #pzSzyba .pzOkno > h3, #pzTresc { transition: opacity .35s; } #pzSzyba .pzWyb > h3, #pzSzyba .pzWyb #pzTresc { opacity: 0; pointer-events: none; }
+  #pzSzyba .pzKlon { position: absolute; object-fit: cover; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); cursor: pointer; z-index: 2;
+    transition: left .5s cubic-bezier(.4,0,.2,1), top .5s cubic-bezier(.4,0,.2,1); }
+  #pzSzyba .pzFun { position: absolute; left: 40px; top: 202px; width: 132px; text-align: center; font: italic 600 15px Georgia, serif; color: #f1d48a; opacity: 0; transition: opacity .35s .25s; }
+  #pzSzyba .pzZyc { position: absolute; left: 196px; right: 50px; top: 30px; bottom: 26px; overflow-y: auto; padding-right: 8px; color: #f5ecd8; font-family: Georgia, serif; line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .4s .3s, transform .4s .3s; }
+  #pzSzyba .pzWyb .pzFun { opacity: 1; } #pzSzyba .pzWyb .pzZyc { opacity: 1; transform: none; }
+  #pzSzyba .pzZyc::-webkit-scrollbar { width: 6px; } #pzSzyba .pzZyc::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
+  #pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
+  #pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
+  #pzSzyba .pzOk { cursor: pointer; }
+  /* tabliczka Kontakt i tył szyby */
+  #pzSzyba .pzKont { position: absolute; top: 14px; left: 16px; z-index: 3; padding: 5px 14px; border-radius: 4px; font: italic 700 15px Georgia, serif; color: #3a2410; cursor: pointer;
+    background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .2s, opacity .35s; }
+  #pzSzyba .pzKont:hover { transform: scale(1.06); } #pzSzyba .pzKont[hidden] { display: none; }
+  #pzSzyba .pzWyb .pzKont { opacity: 0; pointer-events: none; }
+  #pzKontakt { position: absolute; inset: 60px 50px 40px; display: none; align-items: center; justify-content: center; }
+  #pzKontakt .pzZyc { position: static; opacity: 1; transform: none; overflow: visible; }
+  #pzSzyba .pzTyl > h3, #pzSzyba .pzTyl #pzTresc, #pzSzyba .pzTyl .pzKont, #pzSzyba .pzTyl .pzKlon, #pzSzyba .pzTyl .pzFun, #pzSzyba .pzTyl > .pzZyc { display: none; }
+  #pzSzyba .pzTyl #pzKontakt { display: flex; }
+  #pzSzyba .pzObr1 { animation: pzObr1 .26s ease-in forwards !important; } #pzSzyba .pzObr2 { animation: pzObr2 .26s ease-out forwards !important; }
+  @keyframes pzObr1 { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(90deg); } }
+  @keyframes pzObr2 { from { transform: perspective(1400px) rotateY(-90deg); } to { transform: perspective(1400px) rotateY(0); } }
+  @keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+  #pzSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
+
+  html, body { height: 100%; margin: 0; } body { background: radial-gradient(ellipse at 50% 0%, #3a2416, #150c06 75%); font-family: Georgia, serif; overflow: hidden; }
+  #pzSzyba { background: none; flex-direction: column; gap: 14px; }
+  #pzSzyba .pzOkno { height: min(560px, calc(100vh - 100px)); }
+  #pzSzyba .pzX { display: none; } #pzSzyba .pzTyl .pzX { display: block; } #pzSzyba .pzTyl .pzKont { display: none; }
+  #pzSzyba .pzTyl > h3 { display: block !important; }
+  #ogTresc { flex: 1; min-height: 0; display: flex; }
+  .ogTekst { flex: 1; overflow-y: auto; padding: 4px 10px 4px 4px; color: #f5ecd8; font-family: Georgia, serif; line-height: 1.5; outline: 1px dashed rgba(241,212,138,.25); outline-offset: 4px; border-radius: 4px; cursor: text; }
+  .ogTekst:focus { outline: 1px solid rgba(241,212,138,.6); }
+  .ogTekst a { color: #ffd77a; text-decoration: underline; text-underline-offset: 3px; }
+  .ogTekst::-webkit-scrollbar { width: 6px; } .ogTekst::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
+  #pzTyt[contenteditable] { outline: 1px dashed transparent; outline-offset: 3px; border-radius: 3px; cursor: text; } #pzTyt[contenteditable]:hover { outline-color: rgba(241,212,138,.35); }
+  #ogNarz { position: fixed; left: max(14px, calc(50vw - 410px - 92px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 95; }
+  #ogNarz button { width: 70px; padding: 8px 0; border-radius: 10px; font: 600 14px Georgia, serif; color: #f1d48a; cursor: pointer; background: rgba(36,20,10,.7); border: 1px solid rgba(216,180,106,.7); box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+  #ogNarz button:hover { background: rgba(80,50,20,.85); }
+  #pzSzyba .pzPasek { display: flex; gap: 12px; }
+  #pzSzyba .pzPasek button { padding: 9px 22px; border-radius: 22px; font: 600 15px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+</style>
+</head>
+<body>
+<div id="pzSzyba">
+  <div id="ogNarz"><button data-w="tyt" title="Tytuł — większe litery">Tytuł</button><button data-w="tre" title="Treść — zwykłe litery">Treść</button><button data-w="b" title="Pogrubienie (Ctrl+B)"><b>B</b></button><button data-w="i" title="Kursywa (Ctrl+I)"><i>I</i></button></div><div class="pzOkno" id="pzOkno"><button class="pzX" id="pzX" aria-label="Wróć">✕</button><button class="pzKont" id="pzKont">Dalej</button><h3 id="pzTyt"></h3><div id="ogTresc"></div></div>
+  <div class="pzPasek"><button id="bPobierz">Pobierz JSON</button><button id="bKopiuj">Skopiuj JSON</button></div>
+</div>
+<script>
+
+const $ = id => document.getElementById(id);
+const BAZA = /^https?:$/.test(location.protocol) && /wierszarium\.pl$/i.test(location.hostname) ? '' : 'https://www.wierszarium.pl/ogloszenia/';
+const K = 1.35;   // powiększenie liter — tak samo na półce
+const NOWE = () => ({ tytul: 'Ogłoszenia', strony: [{ f: 13, sr: true, d: [{ r: [{ t: 'Tu wpisz pierwsze ogłoszenie.', f: 13 }] }] }, { f: 13, sr: true, d: [{ r: [{ t: 'Tu wpisz drugie ogłoszenie.', f: 13 }] }] }] });
+let D = null, strona = 0, Z = null;
+const dozwolony = u => /^(https?:\/\/|mailto:)\S+$/i.test(u || '');
+
+/* tekst z wierszami: edycja w miejscu; Ctrl+B pogrubia, Ctrl+K robi link z zaznaczenia */
+function zycEl(S) { const E = document.createElement('div'); E.className = 'ogTekst'; E.contentEditable = 'true'; E.spellcheck = false; E.style.fontSize = (((S && S.f) || 13) * K) + 'px';   // nowy tekst bez stylu = podstawowa wielkość
+  const rows = (S && S.d && S.d.length) ? S.d : [{ r: [] }];
+  rows.forEach(q => { const L = document.createElement('div'); const t = (q.r || []).map(x => x.t || '').join('');
+    if (!t) { L.innerHTML = '<br>'; L.style.fontSize = ((q.f || S.f || 13) * K) + 'px'; }
+    else (q.r || []).forEach(x => { let el = document.createElement('span'); if (x.u && dozwolony(x.u)) { const a = document.createElement('a'); a.href = x.u; a.appendChild(el); L.appendChild(a); } else L.appendChild(el);
+      el.textContent = x.t || ''; el.style.fontSize = ((x.f || q.f || S.f || 13) * K) + 'px'; if (x.b) el.style.fontWeight = 700; if (x.i) el.style.fontStyle = 'italic'; });
+    if (q.a === 'c' || (!q.a && S.sr)) L.style.textAlign = 'center'; else if (q.a === 'r') L.style.textAlign = 'right'; else L.style.textAlign = 'left'; E.appendChild(L); });
+  E.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+  E.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+      const r = sel.getRangeAt(0).cloneRange(); let u = prompt('Adres linku (https://…  albo  mailto:…). Puste pole usuwa link:', 'https://'); if (u === null) return; u = u.trim();
+      sel.removeAllRanges(); sel.addRange(r); if (!u || u === 'https://') { document.execCommand('unlink'); return; } if (!/^[a-z]+:/i.test(u)) u = (u.includes('@') ? 'mailto:' : 'https://') + u;
+      if (!dozwolony(u)) { alert('Ten adres nie wygląda na link (musi zaczynać się od https://, http:// albo mailto:)'); return; } document.execCommand('createLink', false, u); } });
+  E.addEventListener('click', e => { const a = e.target.closest('a'); if (a && (e.ctrlKey || e.metaKey)) window.open(a.href, '_blank', 'noopener'); });
+  return E; }
+function zycDane(E, S) { const f0 = (S && S.f) || 13, d = [], linie = []; let cur = null, al = '';
+  const nowa = () => { cur = []; cur.al = al; linie.push(cur); };
+  const idz = n => { if (n.nodeType === 3) { if (!cur) nowa(); if (n.nodeValue) cur.push({ n, t: n.nodeValue }); return; }
+    if (n.nodeName === 'BR') { if (!cur) nowa(); cur = null; return; }
+    const blok = /^(DIV|P)$/.test(n.nodeName), al0 = al; if (blok) { cur = null; al = getComputedStyle(n).textAlign; } n.childNodes.forEach(idz); if (blok) { cur = null; al = al0; } };
+  E.childNodes.forEach(idz);
+  linie.forEach(L => { const r = []; L.forEach(({ n, t }) => { const cs = getComputedStyle(n.parentNode), q = { t, f: Math.round(parseFloat(cs.fontSize) / K) || f0 };
+      if (parseInt(cs.fontWeight) >= 600) q.b = 1; if (cs.fontStyle === 'italic') q.i = 1; const a = n.parentNode.closest && n.parentNode.closest('a'); if (a && E.contains(a) && dozwolony(a.getAttribute('href'))) q.u = a.getAttribute('href');
+      const p = r[r.length - 1]; if (p && p.f === q.f && !!p.b === !!q.b && !!p.i === !!q.i && (p.u || '') === (q.u || '')) p.t += t; else r.push(q); });
+    const o = r.length ? { r } : { r: [] }, sr = !!(S && S.sr); if (L.al === 'center' && !sr) o.a = 'c'; else if (L.al === 'right') o.a = 'r'; else if (L.al !== 'center' && sr) o.a = 'l'; d.push(o); });
+  while (d.length && !d[d.length - 1].r.length) d.pop();
+  return { f: f0, sr: !!(S && S.sr), d }; }
+
+
+/* pasek boczny: Tytuł / Treść — wielkość liter całych linijek, B — pogrubienie, I — kursywa (zaznaczenie) */
+const ROZM = { tyt: 18, tre: 13 };
+function linieZazn() { const sel = getSelection(); if (!Z || !sel.rangeCount) return []; const r = sel.getRangeAt(0); if (!Z.contains(r.commonAncestorContainer)) return [];
+  return [...Z.children].filter(L => r.intersectsNode(L)); }
+document.querySelectorAll('#ogNarz button').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const w = b.dataset.w;
+  if (w === 'b') return document.execCommand('bold'); if (w === 'i') return document.execCommand('italic');
+  const px = ROZM[w] * K + 'px'; linieZazn().forEach(L => { L.style.fontSize = px; L.querySelectorAll('span, font, b, i, strong, em').forEach(e => e.style.fontSize = px);
+    if (w === 'tyt') { L.querySelectorAll('span').forEach(e => e.style.fontWeight = 700); if (!L.querySelector('span') && L.textContent) { const sp = document.createElement('span'); sp.style.fontSize = px; sp.style.fontWeight = 700; while (L.firstChild) sp.appendChild(L.firstChild); L.appendChild(sp); } }
+    else L.querySelectorAll('span').forEach(e => e.style.fontWeight = ''); }); }; });
+function zapiszStrone() { if (Z) D.strony[strona] = zycDane(Z, D.strony[strona]); }
+function pokazStrone(i) { zapiszStrone(); strona = i; const T = $('ogTresc'); T.innerHTML = ''; Z = zycEl(D.strony[i]); T.appendChild(Z); $('pzOkno').classList.toggle('pzTyl', i === 1); }
+function obroc(i) { const W = $('pzOkno'); if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
+  setTimeout(() => { pokazStrone(i); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
+$('pzKont').onclick = () => obroc(1); $('pzX').onclick = () => obroc(0);
+function rysuj() { const H = $('pzTyt'); H.textContent = D.tytul || ''; H.contentEditable = 'plaintext-only'; H.spellcheck = false; H.oninput = () => D.tytul = H.textContent; Z = null; pokazStrone(0); }
+
+function gotowe() { zapiszStrone(); return JSON.stringify(D, null, 1); }
+$('bPobierz').onclick = () => { const t = gotowe(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'ogloszenia.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+$('bKopiuj').onclick = () => { const t = gotowe(), b = $('bKopiuj'), ok = () => { b.textContent = 'Skopiowano ✓'; setTimeout(() => b.textContent = 'Skopiuj JSON', 1600); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, () => stary(t, ok)); else stary(t, ok); };
+function stary(t, ok) { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); ok(); } catch (e) {} x.remove(); }
+
+/* start: aktualny ogloszenia.json ze strony; jeśli go jeszcze nie ma — czyste ogłoszenia do wypełnienia */
+fetch(BAZA + 'ogloszenia.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => {
+  D = o && Array.isArray(o.strony) ? o : NOWE(); while (D.strony.length < 2) D.strony.push({ f: 13, sr: true, d: [{ r: [] }] }); rysuj(); });
+</script>
+</body>
+</html>

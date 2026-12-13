@@ -1,0 +1,33 @@
+{
+ "tytul": "Ogłoszenia",
+ "strony": [
+  {
+   "f": 13,
+   "sr": true,
+   "d": [
+    {
+     "r": [
+      {
+       "t": "Tu wpisz pierwsze ogłoszenie.",
+       "f": 13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "f": 13,
+   "sr": true,
+   "d": [
+    {
+     "r": [
+      {
+       "t": "Tu wpisz drugie ogłoszenie.",
+       "f": 13
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

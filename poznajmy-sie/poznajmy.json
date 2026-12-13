@@ -1,0 +1,157 @@
+{
+ "tytul": "Poznajmy się",
+ "napis": "Wierszarium",
+ "autor": "Redakcja Wierszarium",
+ "kolor": "#3b2a55",
+ "redakcja": [
+  {
+   "zdjecie": "redaktor-naczelny.jpg",
+   "funkcja": "redaktor naczelny",
+   "zyciorys": {
+    "f": 13,
+    "sr": false,
+    "d": [
+     {
+      "r": [
+       {
+        "t": "Urszula Katarzyna Bydlińska",
+        "f": 18,
+        "b": 1
+       }
+      ],
+      "a": "c"
+     },
+     {
+      "r": [
+       {
+        "t": "redaktor naczelny",
+        "f": 14,
+        "i": 1
+       }
+      ],
+      "a": "c"
+     },
+     {
+      "r": []
+     },
+     {
+      "r": [
+       {
+        "t": "Absolwentka UMCS w Lublinie, kierunek Historia. Malarstwem zajmuje się amatorsko. Mówi o sobie „historia to moja wielka miłość, a malarstwo fascynujący romans”. Pasjonuje i inspiruje ją okres Art Deco i malarstwo Tamary Łempickiej. W swojej twórczości podejmuje także tematykę sakralną, w której nawiązuje do ludowego malarstwa na szkle, z jego mnogością ornamentów kwiatowych, oraz do ikon. Prace prezentowała na wielu wystawach indywidualnych i zbiorowych. Drugim nurtem jej twórczych działań jest poezja, wydała trzy tomy poetyckie: Otulam się Tobą (2022), Zabłądziłam (2023), Szepty (2024) oraz Gawędy Zahorodyńskie (2026). Jest laureatką nagród i wyróżnień w konkursach poetyckich, a jej wiersze znalazły się w licznych antologiach i czasopismach literackich. W 2018 r. została odznaczona medalem „Zasłużony dla Powiatu Chełmskiego” w kategorii Kultura, w 2025 r. otrzymała medal Sejmu RP „W dowód uznania i szacunku”, w 2020 r. otrzymała tytuł „Osobowość Roku” Kuriera Lubelskiego, a w 2025 r. Medal 105-lecia Lubelskiego Urzędu Wojewódzkiego w Lublinie.",
+        "f": 12.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "zdjecie": "redaktorka-grafika.jpg",
+   "funkcja": "redaktorka - grafika",
+   "zyciorys": {
+    "f": 13,
+    "sr": false,
+    "d": [
+     {
+      "r": [
+       {
+        "t": "Agnieszka Bydlińska",
+        "f": 18,
+        "b": 1
+       }
+      ],
+      "a": "c"
+     },
+     {
+      "r": [
+       {
+        "t": "redaktorka - grafika",
+        "f": 14,
+        "i": 1
+       }
+      ],
+      "a": "c"
+     },
+     {
+      "r": []
+     },
+     {
+      "r": [
+       {
+        "t": "Od lat pasjonuje się fotografią, lubi godzinami okiem aparatu podglądać otaczającą przyrodę, zachody i wschody słońca, a czasem utrwala też twarze bliskich osób. Pasjonuje się ponadto makrofotografią. Brała udział w licznych wystawach indywidualnych i zbiorowych. Jest laureatką nagród i wyróżnień w konkursach fotograficznych m.in. w Konkursie Fotograficznym Fundacji Avalon, Kadry (Nie)Dostępne, Warszawa 2024, I miejsce w X Turnieju Jednej Fotografii w ramach XV Festiwalu Strojne w Biel, Lublin 2025, wyróżnienie w Ogólnopolskim Konkursie Fotograficznym Portret 2026 – Unisław. Otrzymała medal „Zasłużony dla Powiatu Chełmskiego” w kategorii Kultura 2026.",
+        "f": 12.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "zdjecie": "programista.jpg",
+   "funkcja": "programista",
+   "zyciorys": {
+    "f": 13,
+    "sr": false,
+    "d": [
+     {
+      "r": [
+       {
+        "t": "Piotr Przebiorowski",
+        "f": 18,
+        "b": 1
+       }
+      ]
+     },
+     {
+      "r": [
+       {
+        "t": "programista",
+        "f": 14,
+        "i": 1
+       }
+      ]
+     },
+     {
+      "r": []
+     },
+     {
+      "r": [
+       {
+        "t": "Muzyk i organista, od ponad ćwierć wieku pracuje z dźwiękiem i MIDI. Po godzinach pisze własne programy: Alicja - mówiąca strona, która pokazuje, co potrafi przeglądarka. Organy Alicji - grające prosto z przeglądarki, silnik do gier 3D Tabby, edytor nut i edytor książek, z którego wyrosło Wierszarium.",
+        "f": 14
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "bibliotekarzeTytul": "Bibliotekarze – przyjaciele Wierszarium",
+ "bibliotekarze": [
+  {
+   "znak": "serce",
+   "zdjecie": "",
+   "opis": null
+  },
+  {
+   "znak": "ksiazka",
+   "zdjecie": "",
+   "opis": null
+  },
+  {
+   "znak": "kwiat",
+   "zdjecie": "",
+   "opis": null
+  },
+  {
+   "znak": "filizanka",
+   "zdjecie": "",
+   "opis": null
+  },
+  {
+   "znak": "pioro",
+   "zdjecie": "",
+   "opis": null
+  }
+ ]
+}

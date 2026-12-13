@@ -375,6 +375,57 @@ body.czyt #prawaKol { display: none !important; }
 #kgKartka { position: absolute; left: 0; top: 0; width: 437px; height: 620px; transform-origin: 0 0; background: #f3ead6; }
 #kgL, #kgP { width: 46px; height: 46px; padding: 0; border-radius: 50%; font-size: 17px; color: #f1d48a; background: rgba(36,20,10,.75); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
 #kgL:disabled, #kgP:disabled { opacity: .25; cursor: default; }
+
+/* szyba Poznajmy się — skopiowana z półki Wierszarium */
+  /* szyba „Poznajmy się” — jak u bibliotekarki w tajnej bibliotece */
+#pzSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
+#pzSzyba[hidden] { display: none; }
+#pzSzyba .pzOkno { position: relative; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+  background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
+#pzSzyba .pzZdj { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
+#pzSzyba .pzZdj figure { margin: 0; min-width: 128px; text-align: center; white-space: nowrap; }
+#pzSzyba .pzZdj img { width: 128px; height: 158px; margin: 0 auto; object-fit: cover; display: block; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+#pzSzyba .pzZdj figcaption { margin-top: 10px; font: italic 600 17px Georgia, serif; color: #f1d48a; }
+#pzSzyba .pzBibT { margin: 26px 0 14px; text-align: center; font: italic 700 22px Georgia, serif; color: #f1d48a; }
+#pzSzyba .pzBib { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+#pzSzyba .pzOk { position: relative; width: 118px; height: 132px; border-radius: 10px; border: 1.5px solid rgba(216,180,106,.8); box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 0 18px rgba(120,80,30,.25);
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%), repeating-radial-gradient(circle at 70% 80%, rgba(150,110,60,.07) 0 2px, transparent 2px 5px), linear-gradient(160deg, #efdcb3, #dcc08d); }
+#pzSzyba .pzOk svg { position: absolute; right: 3px; bottom: -1px; width: 24px; height: 24px; opacity: .85; }
+/* okienka przy dole szyby, napis na środku między zdjęciami a okienkami */
+#pzSzyba .pzOkno { display: flex; flex-direction: column; } #pzTresc { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#pzSzyba .pzBibT { flex: 1; display: flex; align-items: center; justify-content: center; margin: 12px 0; } #pzSzyba .pzBib { margin-bottom: 4px; }
+/* wybrane zdjęcie i życiorys */
+#pzSzyba .pzZdj img { cursor: pointer; }
+#pzSzyba .pzOkno > h3, #pzTresc { transition: opacity .35s; } #pzSzyba .pzWyb > h3, #pzSzyba .pzWyb #pzTresc { opacity: 0; pointer-events: none; }
+#pzSzyba .pzKlon { position: absolute; object-fit: cover; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); cursor: pointer; z-index: 2;
+  transition: left .5s cubic-bezier(.4,0,.2,1), top .5s cubic-bezier(.4,0,.2,1); }
+#pzSzyba .pzFun { position: absolute; left: 40px; top: 202px; width: 132px; text-align: center; font: italic 600 15px Georgia, serif; color: #f1d48a; opacity: 0; transition: opacity .35s .25s; }
+#pzSzyba .pzZyc { position: absolute; left: 196px; right: 50px; top: 30px; bottom: 26px; overflow-y: auto; padding-right: 8px; color: #f5ecd8; font-family: Georgia, serif; line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .4s .3s, transform .4s .3s; }
+#pzSzyba .pzWyb .pzFun { opacity: 1; } #pzSzyba .pzWyb .pzZyc { opacity: 1; transform: none; }
+#pzSzyba .pzZyc::-webkit-scrollbar { width: 6px; } #pzSzyba .pzZyc::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
+#pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
+#pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
+#pzSzyba .pzOk { cursor: pointer; }
+/* tabliczka Kontakt i tył szyby */
+#pzSzyba .pzKont { position: absolute; top: 14px; left: 16px; z-index: 3; padding: 5px 14px; border-radius: 4px; font: italic 700 15px Georgia, serif; color: #3a2410; cursor: pointer;
+  background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .2s, opacity .35s; }
+#pzSzyba .pzKont:hover { transform: scale(1.06); } #pzSzyba .pzKont[hidden] { display: none; }
+#pzSzyba .pzWyb .pzKont { opacity: 0; pointer-events: none; }
+#pzKontakt { position: absolute; inset: 60px 50px 40px; display: none; align-items: center; justify-content: center; }
+#pzKontakt .pzZyc { position: static; opacity: 1; transform: none; overflow: visible; }
+#pzSzyba .pzTyl > h3, #pzSzyba .pzTyl #pzTresc, #pzSzyba .pzTyl .pzKont, #pzSzyba .pzTyl .pzKlon, #pzSzyba .pzTyl .pzFun, #pzSzyba .pzTyl > .pzZyc { display: none; }
+#pzSzyba .pzTyl #pzKontakt { display: flex; }
+#pzSzyba .pzObr1 { animation: pzObr1 .26s ease-in forwards !important; } #pzSzyba .pzObr2 { animation: pzObr2 .26s ease-out forwards !important; }
+@keyframes pzObr1 { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(90deg); } }
+@keyframes pzObr2 { from { transform: perspective(1400px) rotateY(-90deg); } to { transform: perspective(1400px) rotateY(0); } }
+#pzSzyba .pzOkW { display: flex; flex-direction: column; align-items: center; }
+#pzSzyba .pzPod { margin-top: 6px; min-height: 18px; text-align: center; font: italic 600 14px Georgia, serif; color: #f1d48a; white-space: nowrap; }
+#pzSzyba .pzOk.maZdj { background-size: cover; background-position: center; }
+@keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+#pzSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
+
+#pzSzyba .pzX, #pzSzyba .pzKont { font-family: Georgia, serif !important; }
 </style>
 </head>
 <body>
@@ -2477,7 +2528,7 @@ function slupekModel() { const G = new THREE.Group(); G.position.set(BL.x, 0, BL
   bryla(0.7, 0.08, 0.7, M.zloto, 0, 0.04, 0, G); bryla(0.56, 0.1, 0.56, M.drewno2, 0, 0.13, 0, G);
   bryla(0.34, 1.12, 0.34, M.drewno, 0, 0.74, 0, G); bryla(0.38, 0.04, 0.38, M.zloto, 0, 0.5, 0, G); bryla(0.5, 0.06, 0.5, M.zloto, 0, 1.33, 0, G);
   const T = plotno(1024, 640, (x, W, H) => { x.fillStyle = '#24140a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8b46a'; x.lineWidth = 10; x.strokeRect(16, 16, W - 32, H - 32);
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#e9cd86'; x.font = 'italic bold 104px Georgia'; x.fillText('Zaprzyjaźnione', W / 2, H * 0.36); x.fillText('biblioteki', W / 2, H * 0.58);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#e9cd86'; x.font = 'italic bold 124px Georgia'; x.fillText('Poznajmy się', W / 2, H * 0.48);
     x.strokeStyle = 'rgba(216,180,106,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(W * 0.22, H * 0.8); x.lineTo(W * 0.44, H * 0.8); x.moveTo(W * 0.56, H * 0.8); x.lineTo(W * 0.78, H * 0.8); x.stroke();
     x.fillStyle = '#d8b46a'; x.beginPath(); x.moveTo(W / 2, H * 0.8 - 16); x.lineTo(W / 2 + 22, H * 0.8); x.lineTo(W / 2, H * 0.8 + 16); x.lineTo(W / 2 - 22, H * 0.8); x.fill(); });
   const P = new THREE.Group(); P.position.set(0, 1.62, 0.02); P.rotation.x = -0.5; G.add(P);   // pulpit z tabliczką, pochylony do czytającego
@@ -2513,6 +2564,56 @@ function kgSkala() { const k = Math.min(1, (innerHeight * 0.82) / 620, (innerWid
 KG.rysy.add(function kgStrz() { if (!g('bKsiega').hidden) { g('kgL').disabled = kgTabN <= 0; g('kgP').disabled = kgTabN >= kgIle() - 1; } });   // nowe wpisy — może dojść kartka
 g('kgL').onclick = e => { e.currentTarget.blur(); if (kgTabN > 0) { kgTabN--; rysujKsiege(); } }; g('kgP').onclick = e => { e.currentTarget.blur(); if (kgTabN < kgIle() - 1) { kgTabN++; rysujKsiege(); } };
 g('bKsiega').onpointerdown = e => { if (e.target === g('bKsiega')) zamknijUI(); }; addEventListener('resize', () => { if (!g('bKsiega').hidden) kgSkala(); });
+
+/* ===== POZNAJMY SIĘ na słupku (zamiast zaprzyjaźnionych bibliotek): E — ta sama szyba co po kliknięciu książki „Poznajmy się” na półce Wierszarium;
+   dane i zdjęcia z folderu poznajmy-sie (poznajmy.json). Kod szyby skopiowany 1:1 z półki. ===== */
+/* POZNAJMY SIĘ (pierwsza książka, na razie z folderu propozycje): klik nie otwiera książki, tylko szybę jak u bibliotekarki w tajnej bibliotece. Klik obok albo Esc zamyka. */
+/* trzy zdjęcia redakcji brane ze stron książki demo-poznajmy (bez kopiowania), od lewej, podpisane funkcją */
+function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz) return; const D = B.pz, R = document.createElement('div'); R.className = 'pzZdj'; $('pzSzyba').querySelector('h3').textContent = D.tytul || 'Poznajmy się'; const KT = $('pzKontakt'), KB = $('pzSzyba').querySelector('.pzKont'); KT.innerHTML = ''; if (D.kontakt && Array.isArray(D.kontakt.d)) { KT.appendChild(pzZyc(D.kontakt, 1.4)); KB.hidden = false; } else KB.hidden = true;
+  (D.redakcja || []).forEach(q => { const S = q.zyciorys || {}, f = q.funkcja || ''; if (!q.zdjecie) return; const d = document.createElement('figure'); d.innerHTML = '<img alt=""><figcaption></figcaption>'; d.firstChild.src = B.pzBaza + q.zdjecie; d.lastChild.textContent = f; d.firstChild.onclick = () => pzWybierz(d.firstChild, pzZyc(S, pzKrok($('pzSzyba').firstChild, D)), f); R.appendChild(d); });
+  T.appendChild(R);
+  /* Bibliotekarze — przyjaciele Wierszarium: 5 pustych okienek na piaskowym tle, w rogu każdego mały znaczek */
+  const H = document.createElement('div'); H.className = 'pzBibT'; H.textContent = D.bibliotekarzeTytul || ''; T.appendChild(H);
+  const ZN = { serce: '<path d="M12 21s-7-4.6-9.3-9C1 8.5 3 5 6.4 5c2 0 3.6 1.2 4.6 2.8C12 6.2 13.6 5 15.6 5 19 5 21 8.5 19.3 12 17 16.4 12 21 12 21z"/>',
+    ksiazka: '<path d="M3 5.5C5.5 4.5 8.5 4.5 11 6v13c-2.5-1.5-5.5-1.5-8-.5z"/><path d="M21 5.5c-2.5-1-5.5-1-8 .5v13c2.5-1.5 5.5-1.5 8-.5z"/>',
+    kwiat: '<circle cx="12" cy="7" r="3"/><circle cx="7.6" cy="10.2" r="3"/><circle cx="16.4" cy="10.2" r="3"/><circle cx="9.3" cy="15" r="3"/><circle cx="14.7" cy="15" r="3"/><circle cx="12" cy="11.4" r="2.2" fill="#f6e3a0"/>',
+    filizanka: '<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5z"/><path d="M16 10.5h1.6a2.6 2.6 0 0 1 0 5.2H15.6" fill="none" stroke-width="1.8"/><path d="M3 20.5h14" fill="none" stroke-width="1.6"/><path d="M8 3.5c-1 1.3 1 2 0 3.5M12 3.5c-1 1.3 1 2 0 3.5" fill="none" stroke-width="1.3"/>',
+    pioro: '<path d="M20.5 3.5C13 4.5 7.5 10 5.5 18.5l1.6.4C8 15.5 9.6 13 12 11c-1.4 2-2.4 4-3 6.6 5.5-1 10.5-6.4 11.5-14.1z"/><path d="M5.5 18.5 4 21" fill="none" stroke-width="1.6"/>' };
+  const O5 = document.createElement('div'); O5.className = 'pzBib';
+  (D.bibliotekarze || []).forEach(q => { const w = document.createElement('div'); w.className = 'pzOkW'; const d = document.createElement('div'); d.className = 'pzOk'; d.innerHTML = '<svg viewBox="0 0 24 24" fill="#8a5a2b" stroke="#8a5a2b" stroke-linecap="round" stroke-linejoin="round">' + (ZN[q.znak] || '') + '</svg>';
+    if (q.zdjecie) { d.style.backgroundImage = 'url("' + B.pzBaza + q.zdjecie + '")'; d.classList.add('maZdj'); }   /* bibliotekarz: zdjęcie w okienku, podpis pod nim, opis po kliknięciu */
+    d.onclick = () => pzWybierz(d, q.opis && Array.isArray(q.opis.d) ? pzZyc(q.opis, pzKrok($('pzSzyba').firstChild, D)) : Object.assign(document.createElement('div'), { className: 'pzZyc' }), q.podpis || '');
+    const P = document.createElement('div'); P.className = 'pzPod'; P.textContent = q.podpis || ''; w.appendChild(d); w.appendChild(P); O5.appendChild(w); });   /* opis bibliotekarza dojdzie później — animacja już działa */
+  T.appendChild(O5); T.dataset.ok = 1; }
+/* klik w zdjęcie: ramka szyby zostaje, reszta znika, zdjęcie płynnie jedzie w lewy górny róg, obok pojawia się życiorys ze strony książki. Klik w zdjęcie — powrót. */
+function pzWybierz(img, Z, f) { const W = $('pzSzyba').firstChild; if (W.querySelector('.pzKlon')) return; const rw = W.getBoundingClientRect(), r = img.getBoundingClientRect();
+  const k = img.cloneNode(true); k.classList.add('pzKlon'); const x0 = r.left - rw.left, y0 = r.top - rw.top; k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; k.style.width = r.width + 'px'; k.style.height = r.height + 'px'; k.style.margin = 0;   /* bez nadpisywania tła — zdjęcie bibliotekarza zostaje */ W.appendChild(k);
+  const P = document.createElement('div'); P.className = 'pzFun'; P.textContent = f || ''; P.style.top = (34 + r.height + 10) + 'px'; P.style.width = (r.width + 4) + 'px';
+  Z.style.left = (40 + r.width + 28) + 'px'; W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = '40px'; k.style.top = '34px'; }));
+  k.onclick = () => { W.classList.remove('pzWyb'); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); img.style.visibility = ''; }, 520); }; }
+/* życiorys ze strony książki; k — powiększenie liter, jedno dla wszystkich: największe, przy którym cały życiorys redaktor naczelnej (najdłuższy) mieści się bez przewijania */
+function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'pzZyc'; let start = false;
+  (S.d || []).forEach(q => { const t = (q.r || []).map(x => x.t || '').join(''); if (!start && !t.trim()) return; start = true; const L = document.createElement('div'); L.className = 'pzL';
+    if (!t) { L.innerHTML = '&nbsp;'; L.style.fontSize = ((q.f || S.f || 13) * k) + 'px'; } else (q.r || []).forEach(x => { const sp = document.createElement('span'); sp.textContent = x.t || ''; sp.style.fontSize = ((x.f || q.f || S.f || 13) * k) + 'px'; if (x.b) sp.style.fontWeight = 700; if (x.i) sp.style.fontStyle = 'italic'; L.appendChild(sp); });
+    if (q.a === 'c' || (!q.a && S.sr)) L.style.textAlign = 'center'; Z.appendChild(L); }); return Z; }
+function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0), L = ((D && D.redakcja) || []).slice().sort((a, b) => dl(b) - dl(a)), S = L[0] && L[0].zyciorys; if (!S) return 1.12;   /* wielkość liter dobrana do najdłuższego życiorysu */ const Z = pzZyc(S, 1); Z.style.visibility = 'hidden'; Z.style.opacity = 1; Z.style.overflow = 'hidden'; W.appendChild(Z);
+  const miesci = k => { Z.querySelectorAll('span, .pzL').forEach(e => { if (e.dataset.f == null) e.dataset.f = parseFloat(e.style.fontSize) || ''; if (e.dataset.f) e.style.fontSize = (e.dataset.f * k) + 'px'; }); return Z.scrollHeight <= Z.clientHeight; };
+  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); return Math.floor(a * 100) / 100; }
+/* KONTAKT: tabliczka w lewym górnym rogu — szyba obraca się jak kartka i pokazuje kontakt; ✕ obraca z powrotem */
+function pzObroc(tyl) { const W = $('pzSzyba').firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
+  setTimeout(() => { W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
+function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb', 'pzTyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; W.querySelectorAll('.pzKlon, .pzFun, .pzZyc').forEach(e => e.remove()); W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
+function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><button class="pzKont" hidden>Kontakt</button><h3>Poznajmy się</h3><div id="pzTresc"></div><div id="pzKontakt"></div></div>'; O.querySelector('.pzKont').onclick = () => pzObroc(true); O.querySelector('.pzX').onclick = () => { if (O.firstChild.classList.contains('pzTyl')) return pzObroc(false); const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) O.hidden = true; };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
+    O.onpointerdown = e => { if (e.target === O) O.hidden = true; }; addEventListener('keydown', e => { if (e.key === 'Escape' && !O.hidden) O.hidden = true; }); }
+  O.hidden = false; pzReset(); pzZdjecia(B); const W = O.firstChild; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; }
+const PZ_BAZA = /^https?:$/.test(location.protocol) && /wierszarium\.pl$/i.test(location.hostname) ? new URL('../poznajmy-sie/', location.href).href : 'https://www.wierszarium.pl/poznajmy-sie/';
+let pzDane = null;
+function otworzPoznajmy() { stan = 'poz'; zwolnijMysz(); g('bPodp').hidden = true;
+  const pokaz = o => { szybaPoznajmy({ pz: o, pzBaza: PZ_BAZA }); const O = document.getElementById('pzSzyba');
+    if (!O.dataset.gra) { O.dataset.gra = 1; new MutationObserver(() => { if (O.hidden && stan === 'poz') pauza(); }).observe(O, { attributes: true, attributeFilter: ['hidden'] }); } };
+  if (pzDane) return pokaz(pzDane);
+  fetch(PZ_BAZA + 'poznajmy.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => { if (!o || !Array.isArray(o.redakcja)) { pauza(); return; } pzDane = o; if (stan === 'poz') pokaz(o); }); }
 const BLIST = { lista: null };
 function otworzBiblioteki() { stan = 'bibl'; zwolnijMysz(); g('bBibl').hidden = false; g('bPodp').hidden = true; rysujBiblioteki();
   fetch('biblioteki.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '').then(t => {
@@ -3037,11 +3138,12 @@ document.addEventListener('mousemove', e => { if (stan !== 'gra' || !document.po
 const KL = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ShiftLeft: 'sh', ShiftRight: 'sh', Space: 'sp' };
 document.addEventListener('keydown', e => { if (stan === 'czyta') return;
   if (stan === 'polka') { if (e.code === 'Escape') { e.preventDefault(); wyjdzZPolki(); } return; }
+  if (stan === 'poz') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); const O = document.getElementById('pzSzyba'); if (O) O.hidden = true; } return; }
   if (stan === 'szafa' || stan === 'bibl' || stan === 'ksiega') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); zamknijUI(); } return; }
   if (stan === 'szyba' || stan === 'wybor') { if (e.code === 'Escape') { e.preventDefault(); zamknijUI(); } else if (stan === 'szyba' && document.activeElement !== g('szWej')) { if (e.code === 'KeyF' && tryb !== 'mapa') otworzSzybe('mapa'); else if (e.code === 'KeyE' && tryb !== 'szuk') otworzSzybe('szuk'); else if (e.code === 'KeyE' || e.code === 'KeyF') zamknijUI(); } return; }
   if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
   if (e.code === 'Tab') { e.preventDefault(); if (!jazda) { camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; } }
-  if (e.code === 'KeyE') { if (jazda) zsiadz(); else if (blisko === 'szyba') otworzSzybe('szuk'); else if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'bibl') otworzBiblioteki(); else if (blisko === 'ksiega') otworzKsiege(); else if (blisko === 'drzwi') location.href = DOM; else if (blisko && blisko.G) wsiadz(blisko); else if (blisko && blisko.pis) otworzPolke(blisko.pis); }
+  if (e.code === 'KeyE') { if (jazda) zsiadz(); else if (blisko === 'szyba') otworzSzybe('szuk'); else if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'bibl') otworzPoznajmy(); else if (blisko === 'ksiega') otworzKsiege(); else if (blisko === 'drzwi') location.href = DOM; else if (blisko && blisko.G) wsiadz(blisko); else if (blisko && blisko.pis) otworzPolke(blisko.pis); }
   if (e.code === 'KeyF' && blisko === 'szyba' && !jazda) otworzSzybe('mapa'); });
 document.addEventListener('keyup', e => { if (KL[e.code]) keys[KL[e.code]] = 0; });
 addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
@@ -3059,7 +3161,7 @@ function rozejrzyj() { blisko = null; const P = g('bPodp'); let t = '';
   if (jazda) t = 'E — zsiądź';
   else if (cur === 0 && Math.hypot(cX - szybaP.x, cZ - szybaP.z) < 2.1) blisko = 'szyba';
   else if (cur === 0 && Math.hypot(cX - SZ.x, cZ - (SZ.z - 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
-  else if (cur === 0 && Math.hypot(cX - (BL.x + 1.4), cZ - BL.z) < 1.8) { blisko = 'bibl'; t = 'E — zaprzyjaźnione biblioteki'; }
+  else if (cur === 0 && Math.hypot(cX - (BL.x + 1.4), cZ - BL.z) < 1.8) { blisko = 'bibl'; t = 'E — Poznajmy się'; }
   else if (cur === 0 && Math.hypot(cX - (KGS.x + 1.5), cZ - KGS.z) < 1.6) { blisko = 'ksiega'; t = 'E — księga gości'; }
   else if (cur === 0 && Math.hypot(cX - drzwiP.x, cZ - drzwiP.z) < 2.2) { blisko = 'drzwi'; t = 'E — wróć do Wierszarium'; }
   else for (const k in POJ) { const v = POJ[k]; if (Math.hypot(cX - v.G.position.x, cZ - v.G.position.z) < v.P.r + 1.3) { blisko = v; t = 'E — wsiądź na ' + v.nazwa; break; } }

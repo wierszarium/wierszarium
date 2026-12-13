@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edytor — Poznajmy się</title>
+<style>
+  /* szyba „Poznajmy się” — jak u bibliotekarki w tajnej bibliotece */
+  #pzSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
+  #pzSzyba[hidden] { display: none; }
+  #pzSzyba .pzOkno { position: relative; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
+  #pzSzyba .pzZdj { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
+  #pzSzyba .pzZdj figure { margin: 0; min-width: 128px; text-align: center; white-space: nowrap; }
+  #pzSzyba .pzZdj img { width: 128px; height: 158px; margin: 0 auto; object-fit: cover; display: block; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  #pzSzyba .pzZdj figcaption { margin-top: 10px; font: italic 600 17px Georgia, serif; color: #f1d48a; }
+  #pzSzyba .pzBibT { margin: 26px 0 14px; text-align: center; font: italic 700 22px Georgia, serif; color: #f1d48a; }
+  #pzSzyba .pzBib { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  #pzSzyba .pzOk { position: relative; width: 118px; height: 132px; border-radius: 10px; border: 1.5px solid rgba(216,180,106,.8); box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 0 18px rgba(120,80,30,.25);
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%), repeating-radial-gradient(circle at 70% 80%, rgba(150,110,60,.07) 0 2px, transparent 2px 5px), linear-gradient(160deg, #efdcb3, #dcc08d); }
+  #pzSzyba .pzOk svg { position: absolute; right: 3px; bottom: -1px; width: 24px; height: 24px; opacity: .85; }
+  /* okienka przy dole szyby, napis na środku między zdjęciami a okienkami */
+  #pzSzyba .pzOkno { display: flex; flex-direction: column; } #pzTresc { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #pzSzyba .pzBibT { flex: 1; display: flex; align-items: center; justify-content: center; margin: 12px 0; } #pzSzyba .pzBib { margin-bottom: 4px; }
+  /* wybrane zdjęcie i życiorys */
+  #pzSzyba .pzZdj img { cursor: pointer; }
+  #pzSzyba .pzOkno > h3, #pzTresc { transition: opacity .35s; } #pzSzyba .pzWyb > h3, #pzSzyba .pzWyb #pzTresc { opacity: 0; pointer-events: none; }
+  #pzSzyba .pzKlon { position: absolute; object-fit: cover; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); cursor: pointer; z-index: 2;
+    transition: left .5s cubic-bezier(.4,0,.2,1), top .5s cubic-bezier(.4,0,.2,1); }
+  #pzSzyba .pzFun { position: absolute; left: 40px; top: 202px; width: 132px; text-align: center; font: italic 600 15px Georgia, serif; color: #f1d48a; opacity: 0; transition: opacity .35s .25s; }
+  #pzSzyba .pzZyc { position: absolute; left: 196px; right: 50px; top: 30px; bottom: 26px; overflow-y: auto; padding-right: 8px; color: #f5ecd8; font-family: Georgia, serif; line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .4s .3s, transform .4s .3s; }
+  #pzSzyba .pzWyb .pzFun { opacity: 1; } #pzSzyba .pzWyb .pzZyc { opacity: 1; transform: none; }
+  #pzSzyba .pzZyc::-webkit-scrollbar { width: 6px; } #pzSzyba .pzZyc::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
+  #pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
+  #pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
+  #pzSzyba .pzOk { cursor: pointer; }
+  /* tabliczka Kontakt i tył szyby */
+  #pzSzyba .pzKont { position: absolute; top: 14px; left: 16px; z-index: 3; padding: 5px 14px; border-radius: 4px; font: italic 700 15px Georgia, serif; color: #3a2410; cursor: pointer;
+    background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .2s, opacity .35s; }
+  #pzSzyba .pzKont:hover { transform: scale(1.06); } #pzSzyba .pzKont[hidden] { display: none; }
+  #pzSzyba .pzWyb .pzKont { opacity: 0; pointer-events: none; }
+  #pzKontakt { position: absolute; inset: 60px 50px 40px; display: none; align-items: center; justify-content: center; }
+  #pzKontakt .pzZyc { position: static; opacity: 1; transform: none; overflow: visible; }
+  #pzSzyba .pzTyl > h3, #pzSzyba .pzTyl #pzTresc, #pzSzyba .pzTyl .pzKont, #pzSzyba .pzTyl .pzKlon, #pzSzyba .pzTyl .pzFun, #pzSzyba .pzTyl > .pzZyc { display: none; }
+  #pzSzyba .pzTyl #pzKontakt { display: flex; }
+  #pzSzyba .pzObr1 { animation: pzObr1 .26s ease-in forwards !important; } #pzSzyba .pzObr2 { animation: pzObr2 .26s ease-out forwards !important; }
+  @keyframes pzObr1 { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(90deg); } }
+  @keyframes pzObr2 { from { transform: perspective(1400px) rotateY(-90deg); } to { transform: perspective(1400px) rotateY(0); } }
+  @keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+  #pzSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
+
+  /* ===== EDYTOR „Poznajmy się” ===== */
+  html, body { height: 100%; margin: 0; } body { background: radial-gradient(ellipse at 50% 0%, #3a2416, #150c06 75%); font-family: Georgia, serif; overflow: hidden; }
+  #pzSzyba { background: none; flex-direction: column; gap: 14px; }
+  #pzSzyba .pzOkno { height: min(560px, calc(100vh - 100px)); }
+  #pzSzyba .pzX { display: none; } #pzSzyba .pzWyb .pzX, #pzSzyba .pzTyl .pzX { display: block; }
+  #pzSzyba .pzRam { position: relative; width: 128px; height: 158px; margin: 0 auto; border-radius: 10px; background: linear-gradient(160deg, #efdcb3, #dcc08d); }
+  #pzSzyba .pzRam img.pzBrak { visibility: hidden; }
+  #pzSzyba .pzNazwa { position: absolute; left: 4px; right: 4px; bottom: 6px; padding: 2px 4px; border-radius: 4px; background: rgba(20,12,6,.72); color: #f5ecd8; font: 10px/1.25 Arial, sans-serif; text-align: center; pointer-events: none; word-break: break-all; }
+  #pzSzyba .pzOk .pzNazwa { bottom: auto; top: 6px; right: 6px; left: 6px; font-size: 10px; }
+  #pzSzyba .pzNad { outline: 3px dashed #f1d48a; outline-offset: 3px; }
+  #pzSzyba .pzOk.maZdj { background-size: cover; background-position: center; }
+  #pzSzyba .pzOkW { display: flex; flex-direction: column; align-items: center; }
+  #pzSzyba .pzPod { margin-top: 6px; min-width: 60px; min-height: 18px; text-align: center; font: italic 600 14px Georgia, serif; color: #f1d48a; white-space: nowrap; }
+  #pzSzyba .pzPod:empty::before { content: attr(data-pusty); opacity: .35; }
+  #pzSzyba [contenteditable] { outline: 1px dashed transparent; outline-offset: 3px; border-radius: 3px; cursor: text; transition: outline-color .2s; }
+  #pzSzyba [contenteditable]:hover { outline-color: rgba(241,212,138,.35); } #pzSzyba [contenteditable]:focus { outline: 1px solid rgba(241,212,138,.7); }
+  #pzSzyba .pzWyb > .pzZyc { pointer-events: auto; }
+  #pzSzyba .pzPasek { display: flex; gap: 12px; }
+  #pzSzyba .pzPasek button { padding: 9px 22px; border-radius: 22px; font: 600 15px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  #pzSzyba .pzPasek button:hover { filter: brightness(1.08); }
+  .pzBlad { margin: auto; color: #f1d48a; font-style: italic; }
+</style>
+</head>
+<body>
+<div id="pzSzyba">
+  <div class="pzOkno" id="pzOkno"><button class="pzX" id="pzX" aria-label="Wróć">✕</button><button class="pzKont" id="pzKont">Kontakt</button><h3 id="pzTyt"></h3><div id="pzTresc"></div><div id="pzKontakt"></div></div>
+  <div class="pzPasek"><button id="bPobierz">Pobierz JSON</button><button id="bKopiuj">Skopiuj JSON</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const BAZA = /^https?:$/.test(location.protocol) && /wierszarium\.pl$/i.test(location.hostname) ? '' : 'https://www.wierszarium.pl/poznajmy-sie/';
+let D = null; const PODGLAD = {};   // nazwa pliku → podgląd przeciągniętego zdjęcia (tylko w edytorze)
+const ZN = { serce: '<path d="M12 21s-7-4.6-9.3-9C1 8.5 3 5 6.4 5c2 0 3.6 1.2 4.6 2.8C12 6.2 13.6 5 15.6 5 19 5 21 8.5 19.3 12 17 16.4 12 21 12 21z"/>',
+  ksiazka: '<path d="M3 5.5C5.5 4.5 8.5 4.5 11 6v13c-2.5-1.5-5.5-1.5-8-.5z"/><path d="M21 5.5c-2.5-1-5.5-1-8 .5v13c2.5-1.5 5.5-1.5 8-.5z"/>',
+  kwiat: '<circle cx="12" cy="7" r="3"/><circle cx="7.6" cy="10.2" r="3"/><circle cx="16.4" cy="10.2" r="3"/><circle cx="9.3" cy="15" r="3"/><circle cx="14.7" cy="15" r="3"/><circle cx="12" cy="11.4" r="2.2" fill="#f6e3a0"/>',
+  filizanka: '<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5z"/><path d="M16 10.5h1.6a2.6 2.6 0 0 1 0 5.2H15.6" fill="none" stroke-width="1.8"/><path d="M3 20.5h14" fill="none" stroke-width="1.6"/><path d="M8 3.5c-1 1.3 1 2 0 3.5M12 3.5c-1 1.3 1 2 0 3.5" fill="none" stroke-width="1.3"/>',
+  pioro: '<path d="M20.5 3.5C13 4.5 7.5 10 5.5 18.5l1.6.4C8 15.5 9.6 13 12 11c-1.4 2-2.4 4-3 6.6 5.5-1 10.5-6.4 11.5-14.1z"/><path d="M5.5 18.5 4 21" fill="none" stroke-width="1.6"/>' };
+const src = n => n ? (PODGLAD[n] || BAZA + n + '?t=' + Date.now()) : '';
+const tekst = (el, v) => { el.textContent = v || ''; el.contentEditable = 'plaintext-only'; el.spellcheck = false; return el; };
+
+/* ---------- tekst z wierszami (życiorys, opis, kontakt): edycja w miejscu, zapis z powrotem do linijek z wielkością liter i pogrubieniem ---------- */
+function zycEl(S, k) { const Z = document.createElement('div'); Z.className = 'pzZyc'; Z.contentEditable = 'true'; Z.spellcheck = false; Z.dataset.k = k; Z.dataset.f = (S && S.f) || 13;
+  const rows = (S && S.d && S.d.length) ? S.d : [{ r: [] }];
+  rows.forEach(q => { const L = document.createElement('div'); L.className = 'pzL'; const t = (q.r || []).map(x => x.t || '').join('');
+    if (!t) { L.innerHTML = '<br>'; L.style.fontSize = ((q.f || (S && S.f) || 13) * k) + 'px'; }
+    else (q.r || []).forEach(x => { const sp = document.createElement('span'); sp.textContent = x.t || ''; sp.style.fontSize = ((x.f || q.f || S.f || 13) * k) + 'px'; if (x.b) sp.style.fontWeight = 700; if (x.i) sp.style.fontStyle = 'italic'; L.appendChild(sp); });
+    if (q.a === 'c' || (!q.a && S && S.sr)) L.style.textAlign = 'center'; else if (q.a === 'r') L.style.textAlign = 'right'; Z.appendChild(L); });
+  Z.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+  return Z; }
+function zycDane(Z, S) { const k = +Z.dataset.k || 1, f0 = +Z.dataset.f || 13, d = [];
+  const linie = []; let cur = null, al = ''; const nowa = () => { cur = []; cur.al = al; linie.push(cur); };
+  const idz = (n, w) => { if (n.nodeType === 3) { if (!cur) nowa(); if (n.nodeValue) cur.push({ n, t: n.nodeValue }); return; }
+    if (n.nodeName === 'BR') { if (!cur) nowa(); cur.br = 1; cur = null; return; }
+    const blok = /^(DIV|P)$/.test(n.nodeName), al0 = al; if (blok) { cur = null; al = getComputedStyle(n).textAlign; } n.childNodes.forEach(c => idz(c)); if (blok) { cur = null; al = al0; } };
+  Z.childNodes.forEach(c => idz(c));
+  linie.forEach(L => { const r = []; L.forEach(({ n, t }) => { const cs = getComputedStyle(n.parentNode), f = Math.round(parseFloat(cs.fontSize) / k), q = { t };
+      if (f && f !== f0) q.f = f; else if (f) q.f = f; if (parseInt(cs.fontWeight) >= 600) q.b = 1; if (cs.fontStyle === 'italic') q.i = 1; const p = r[r.length - 1];
+      if (p && p.f === q.f && !!p.b === !!q.b && !!p.i === !!q.i) p.t += t; else r.push(q); });
+    const o = r.length ? { r } : { r: [] }, sr = !!(S && S.sr); if (L.al === 'center' && !sr) o.a = 'c'; else if (L.al === 'right') o.a = 'r'; d.push(o); });
+  while (d.length && !d[d.length - 1].r.length) d.pop();
+  return { f: (S && S.f) || f0, sr: !!(S && S.sr), d }; }
+function krok() { const W = $('pzOkno'), dl = q => ((q && q.d) || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0);
+  const L = (D.redakcja || []).map(q => q.zyciorys).sort((a, b) => dl(b) - dl(a)); const S = L[0]; if (!S) return 1.12;
+  const Z = zycEl(S, 1); Z.style.cssText = 'visibility:hidden;opacity:1;overflow:hidden;left:200px;transform:none'; W.appendChild(Z);
+  const miesci = k => { Z.querySelectorAll('span, .pzL').forEach(e => { if (e.dataset.f0 == null) e.dataset.f0 = parseFloat(e.style.fontSize) || ''; if (e.dataset.f0) e.style.fontSize = (e.dataset.f0 * k) + 'px'; }); return Z.scrollHeight <= Z.clientHeight; };
+  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); return Math.floor(a * 100) / 100; }
+
+/* ---------- zdjęcie: nazwa pliku na miniaturce, przeciągnij zdjęcie z komputera — podgląd dopasowania ---------- */
+function upusc(el, nazwa, poUpuszczeniu) {
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('pzNad'); }); el.addEventListener('dragleave', () => el.classList.remove('pzNad'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('pzNad'); const f = [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (!f) return;
+    if (PODGLAD[nazwa]) URL.revokeObjectURL(PODGLAD[nazwa]); PODGLAD[nazwa] = URL.createObjectURL(f); poUpuszczeniu(); }); }
+
+/* ---------- widok główny ---------- */
+function rysuj() { const W = $('pzOkno'); W.classList.remove('pzWyb', 'pzTyl'); W.querySelectorAll('.pzKlon, .pzFun, #pzOkno > .pzZyc').forEach(e => e.remove());
+  tekst($('pzTyt'), D.tytul).oninput = e => D.tytul = e.target.textContent;
+  const T = $('pzTresc'); T.innerHTML = ''; const R = document.createElement('div'); R.className = 'pzZdj';
+  (D.redakcja || []).forEach(q => { const d = document.createElement('figure'), ram = document.createElement('div'); ram.className = 'pzRam';
+    const im = document.createElement('img'); im.alt = ''; im.src = src(q.zdjecie); im.onerror = () => im.classList.add('pzBrak'); ram.appendChild(im);
+    const nz = document.createElement('span'); nz.className = 'pzNazwa'; nz.textContent = q.zdjecie; ram.appendChild(nz); d.appendChild(ram);
+    const c = tekst(document.createElement('figcaption'), q.funkcja); c.oninput = () => q.funkcja = c.textContent; d.appendChild(c);
+    im.onclick = () => profil(im, q, 'zyciorys', () => q.funkcja);
+    upusc(ram, q.zdjecie, () => { im.classList.remove('pzBrak'); im.src = PODGLAD[q.zdjecie]; }); R.appendChild(d); });
+  T.appendChild(R);
+  const H = tekst(document.createElement('div'), D.bibliotekarzeTytul); H.className = 'pzBibT'; H.oninput = () => D.bibliotekarzeTytul = H.textContent; T.appendChild(H);
+  const O5 = document.createElement('div'); O5.className = 'pzBib';
+  (D.bibliotekarze || []).forEach((q, i) => { const nazwa = 'bibliotekarz-' + (i + 1) + '.jpg', w = document.createElement('div'); w.className = 'pzOkW';
+    const d = document.createElement('div'); d.className = 'pzOk'; const ustaw = () => { const u = q.zdjecie ? src(q.zdjecie) : ''; d.style.backgroundImage = u ? 'url("' + u + '")' : ''; d.classList.toggle('maZdj', !!u); };
+    d.innerHTML = '<span class="pzNazwa"></span><svg viewBox="0 0 24 24" fill="#8a5a2b" stroke="#8a5a2b" stroke-linecap="round" stroke-linejoin="round">' + (ZN[q.znak] || '') + '</svg>'; d.firstChild.textContent = nazwa;
+    ustaw(); d.onclick = () => profil(d, q, 'opis', () => q.podpis || '');
+    upusc(d, nazwa, () => { q.zdjecie = nazwa; ustaw(); });
+    const p = tekst(document.createElement('div'), q.podpis); p.className = 'pzPod'; p.dataset.pusty = 'podpis'; p.oninput = () => q.podpis = p.textContent;
+    w.appendChild(d); w.appendChild(p); O5.appendChild(w); });
+  T.appendChild(O5);
+  const KT = $('pzKontakt'); KT.innerHTML = ''; }
+
+/* ---------- profil: element jedzie w lewy górny róg, obok tekst do edycji; klik w element albo ✕ — powrót z zapisem ---------- */
+let wroc = null;
+function profil(el, q, klucz, podpis) { const W = $('pzOkno'); if (W.querySelector('.pzKlon')) return; const rw = W.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const k = el.cloneNode(true); k.classList.add('pzKlon'); k.querySelectorAll('.pzNazwa').forEach(e => e.remove()); const x0 = r.left - rw.left, y0 = r.top - rw.top;
+  k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; k.style.width = r.width + 'px'; k.style.height = r.height + 'px'; k.style.margin = 0; W.appendChild(k);
+  const P = document.createElement('div'); P.className = 'pzFun'; P.textContent = podpis(); P.style.top = (34 + r.height + 10) + 'px'; P.style.width = (r.width + 4) + 'px';
+  const Z = zycEl(q[klucz] || { f: 13, sr: false, d: [{ r: [] }] }, krok()); Z.style.left = (40 + r.width + 28) + 'px';
+  W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); el.style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = '40px'; k.style.top = '34px'; }));
+  wroc = () => { q[klucz] = zycDane(Z, q[klucz]); wroc = null; W.classList.remove('pzWyb'); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); el.style.visibility = ''; }, 520); };
+  k.onclick = () => wroc && wroc(); }
+
+/* ---------- kontakt: szyba obraca się, tekst do edycji; ✕ obraca z powrotem z zapisem ---------- */
+function obroc(tyl, po) { const W = $('pzOkno'); if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
+  setTimeout(() => { if (po) po(); W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
+function kontaktOtworz() { const KT = $('pzKontakt'); obroc(true, () => { KT.innerHTML = ''; const Z = zycEl(D.kontakt || { f: 13, sr: true, d: [{ r: [] }] }, 1.4); KT.appendChild(Z);
+  wroc = () => { D.kontakt = zycDane(Z, D.kontakt); wroc = null; obroc(false, () => KT.innerHTML = ''); }; }); }
+$('pzKont').onclick = kontaktOtworz;
+$('pzX').onclick = () => { if (wroc) wroc(); };
+
+/* ---------- zapis: gotowy poznajmy.json ---------- */
+function gotowe() { if (wroc) { const w = wroc; w(); } return JSON.stringify(D, null, 1); }
+$('bPobierz').onclick = () => { const t = gotowe(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = 'poznajmy.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+$('bKopiuj').onclick = () => { const t = gotowe(), b = $('bKopiuj'), ok = () => { b.textContent = 'Skopiowano ✓'; setTimeout(() => b.textContent = 'Skopiuj JSON', 1600); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, () => stary(t, ok)); else stary(t, ok); };
+function stary(t, ok) { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); ok(); } catch (e) {} x.remove(); }
+
+/* ---------- start: aktualny poznajmy.json ze strony ---------- */
+fetch(BAZA + 'poznajmy.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(o => { D = o; if (!Array.isArray(D.redakcja)) D.redakcja = []; if (!Array.isArray(D.bibliotekarze)) D.bibliotekarze = []; rysuj(); })
+  .catch(() => { $('pzTresc').innerHTML = '<div class="pzBlad">Nie udało się wczytać poznajmy.json ze strony.</div>'; });
+</script>
+</body>
+</html>

@@ -2426,6 +2426,20 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 .kotKlapka.wid { opacity: 1; }
 .kotKlapka i { position: absolute; inset: 0; background: linear-gradient(180deg, #96643c, #5e3920); border-radius: 19px 19px 0 0; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); transform-origin: 50% 0; transition: transform .45s ease; }
 .kotKlapka.otw i { transform: rotateX(80deg); }
+/* WIR zamiast drewnianej klapki: z maleńkiego wirującego punktu otwiera się ciemna dziura (klasy wid/otw włącza kod kota — bez zmian) */
+.kotKlapka { background: none; border: 0; box-shadow: none; border-radius: 50%; transform-origin: 50% 40%; opacity: 0; transform: scale(0) rotate(-200deg); transition: transform .8s cubic-bezier(.2,.9,.3,1.15), opacity .5s;
+  filter: drop-shadow(0 0 8px rgba(190,140,255,.55)) drop-shadow(0 0 14px rgba(241,212,138,.3)); }
+.kotKlapka.wid { opacity: 1; transform: scale(.45) rotate(0); }
+.kotKlapka.otw { transform: scale(1) rotate(0); }
+.kotKlapka::before { content: ''; position: absolute; left: -11px; top: -14px; width: 68px; height: 68px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0, rgba(241,212,138,.95) 8%, transparent 22%, rgba(170,120,235,.9) 34%, transparent 48%, rgba(241,212,138,.85) 60%, transparent 74%, rgba(170,120,235,.8) 86%, transparent 100%);
+  -webkit-mask: radial-gradient(circle, transparent 30%, #000 34%, #000 62%, transparent 71%); mask: radial-gradient(circle, transparent 30%, #000 34%, #000 62%, transparent 71%); animation: wirKrec 1.1s linear infinite; }
+.kotKlapka i { position: absolute; left: -11px; top: -14px; right: auto; bottom: auto; width: 68px; height: 68px; border-radius: 50%; box-shadow: none; transform-origin: 50% 50%;
+  background: radial-gradient(circle, #000 0 36%, rgba(10,4,18,.92) 44%, rgba(40,18,60,.55) 50%, transparent 56%), conic-gradient(from 90deg, rgba(150,95,220,0), rgba(150,95,220,.5) 12%, rgba(150,95,220,0) 30%, rgba(241,212,138,.35) 55%, rgba(150,95,220,0) 75%) content-box;
+  -webkit-mask: radial-gradient(circle, #000 55%, transparent 58%); mask: radial-gradient(circle, #000 55%, transparent 58%);
+  transform: scale(.25); transition: transform .7s cubic-bezier(.2,.9,.3,1.1); animation: wirKrec 2.4s linear infinite reverse; }
+.kotKlapka.otw i { transform: scale(.95); }
+@keyframes wirKrec { to { rotate: 360deg; } }
 </style>
 <script>
 (function(){
@@ -2618,6 +2632,73 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     if (dol) { if (el.parentNode !== dol) dol.appendChild(el); el.hidden = false; lancuch(); el.hidden = koliduje(dol); } else if (el.parentNode) el.remove(); }
   new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', ustaw); ustaw();
+})();
+</script>
+<style>
+/* ===== OGŁOSZENIA (tylko półka główna): mosiężna tabliczka jak licznik, zawieszona w górnym rzędzie — na środku między ostatnią książką a prawym brzegiem regału.
+   Klik — szyba jak „Poznajmy się”: tytuł, tekst z linkami, „Dalej” obraca na drugą stronę, ✕ wraca / zamyka. Treść z ogloszenia/ogloszenia.json (edytor: ogloszenia/index.html). ===== */
+.oglP { position: absolute; top: 50px; z-index: 1; height: 44px; padding: 0 22px; box-sizing: border-box; display: flex; align-items: center; border-radius: 4px; cursor: pointer;
+  background: linear-gradient(180deg, #f0d593, #c9a253 55%, #b58a3c); border: 1px solid #6d4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.45);
+  font: italic 700 15px/1 Georgia, 'Times New Roman', serif; color: #3a2410; letter-spacing: .03em; white-space: nowrap; animation: tPokaz .5s ease-out both; transition: filter .2s; }
+.oglP:hover { filter: brightness(1.08); } .oglP[hidden] { display: none; }
+.oglP i.lan { position: absolute; left: 50%; top: -62px; width: 7px; margin-left: -3.5px; transform-origin: 50% 0; background: radial-gradient(ellipse 2.6px 3.4px at 50% 50%, transparent 1.1px, #d8b46a 1.3px 2.3px, #6d4a1c 2.5px, transparent 2.8px) 0 0 / 7px 6px repeat-y; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); pointer-events: none; }
+.oglP i.gw { position: absolute; left: 50%; top: -66px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e9e4da, #8d877c 55%, #4b463e); box-shadow: 0 1px 2px rgba(0,0,0,.8); pointer-events: none; }
+.oglP i.ucho { position: absolute; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; border: 1.5px solid #8a6a2c; box-sizing: border-box; background: #3a2410; pointer-events: none; }
+#ogSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); } #ogSzyba[hidden] { display: none; }
+#ogSzyba .ogOkno { position: relative; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px 28px; box-sizing: border-box; border-radius: 18px; display: flex; flex-direction: column;
+  background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
+#ogSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
+#ogSzyba .ogTekst { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; color: #f5ecd8; font-family: Georgia, serif; line-height: 1.5; }
+#ogSzyba .ogTekst a { color: #ffd77a; text-decoration: underline; text-underline-offset: 3px; }
+#ogSzyba .ogTekst::-webkit-scrollbar { width: 6px; } #ogSzyba .ogTekst::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
+#ogSzyba .ogX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
+#ogSzyba .ogX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
+#ogSzyba .ogDalej { position: absolute; top: 14px; left: 16px; z-index: 3; padding: 5px 14px; border-radius: 4px; font: italic 700 15px Georgia, serif; color: #3a2410; cursor: pointer;
+  background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .2s; }
+#ogSzyba .ogDalej:hover { transform: scale(1.06); } #ogSzyba .ogDalej[hidden] { display: none; }
+#ogSzyba .pzObr1 { animation: pzObr1 .26s ease-in forwards !important; } #ogSzyba .pzObr2 { animation: pzObr2 .26s ease-out forwards !important; }
+</style>
+<script>
+(function(){
+  if (!window.POLKA_CZYTANIE || !document.body.classList.contains('glowna')) return;
+  const BAZA = (typeof RED_BAZA === 'string' ? RED_BAZA : 'https://www.wierszarium.pl/') + 'ogloszenia/', K = 1.35, dozw = u => /^(https?:\/\/|mailto:)\S+$/i.test(u || '');
+  let D = null, str = 0;
+  const el = document.createElement('div'); el.className = 'oglP'; el.innerHTML = 'Ogłoszenia<i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
+  function lancuch() { const w = el.offsetWidth; if (!w) return; const dx = w / 2 - 14, L = Math.hypot(dx, 62), k = Math.atan2(dx, 62) * 180 / Math.PI, lan = el.querySelectorAll('.lan'), ucho = el.querySelectorAll('.ucho');
+    [1, -1].forEach((z, i) => { lan[i].style.height = L.toFixed(1) + 'px'; lan[i].style.transform = 'rotate(' + (z * k).toFixed(2) + 'deg)'; ucho[i].style.left = (z > 0 ? 14 : w - 14) + 'px'; }); }
+  /* górny rząd półki Wierszarium: tabliczka na środku między ostatnią książką a prawym brzegiem; gdy brak miejsca (wąski ekran) — chowa się */
+  function ustaw() { const P = document.getElementById('polka'), R = P && !P.hidden ? [...document.querySelectorAll('#regal > .rzad')].find(r => r.querySelector('.tom') && !r.querySelector('.tom.pisz')) : null;
+    if (!R) { if (el.parentNode) el.remove(); return; } if (el.parentNode !== R) R.appendChild(el); el.hidden = false; lancuch();
+    /* pozycja z układu (offset), nie z ekranu — animacja wjazdu książek nie przesuwa tabliczki */
+    const odR = n => { let x = 0; while (n && n !== R) { x += n.offsetLeft; n = n.offsetParent; } return n === R ? x : null; };
+    const T = [...R.querySelectorAll('.tom')], prawy = Math.max(...T.map(t => { const x = odR(t); return x == null ? -1e9 : x + t.offsetWidth; })), w = el.offsetWidth, srodek = (prawy + R.clientWidth) / 2;
+    el.style.left = (srodek - w / 2) + 'px'; el.hidden = R.clientWidth - prawy < w + 24; }
+  new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true, subtree: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', ustaw); setTimeout(ustaw, 0);
+  /* tabliczka pojawia się dopiero, gdy książki redakcji (wczytywane z folderów) już stoją — inaczej przeskakiwała, kiedy dochodziły */
+  el.style.visibility = 'hidden'; const t0 = Date.now(), czekaj = setInterval(() => { const ok = typeof KS !== 'undefined' && RED.every(r => KS.some(B => B.id === r.id));
+    if (ok || Date.now() - t0 > 4000) { clearInterval(czekaj); ustaw(); requestAnimationFrame(() => { ustaw(); el.style.visibility = ''; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }); } }, 100);
+  /* szyba */
+  function tekst(S) { const Z = document.createElement('div'); Z.className = 'ogTekst'; const f0 = (S && S.f) || 13;
+    ((S && S.d) || []).forEach(q => { const L = document.createElement('div'), t = (q.r || []).map(x => x.t || '').join('');
+      if (!t) { L.innerHTML = '&nbsp;'; L.style.fontSize = ((q.f || f0) * K) + 'px'; }
+      else (q.r || []).forEach(x => { const sp = document.createElement(x.u && dozw(x.u) ? 'a' : 'span'); sp.textContent = x.t || ''; if (sp.tagName === 'A') { sp.href = x.u; if (!/^mailto:/i.test(x.u)) { sp.target = '_blank'; sp.rel = 'noopener'; } }
+        sp.style.fontSize = ((x.f || q.f || f0) * K) + 'px'; if (x.b) sp.style.fontWeight = 700; if (x.i) sp.style.fontStyle = 'italic'; L.appendChild(sp); });
+      L.style.textAlign = q.a === 'c' ? 'center' : q.a === 'r' ? 'right' : q.a === 'l' ? 'left' : (S.sr ? 'center' : 'left'); Z.appendChild(L); }); return Z; }
+  const pusta = S => !((S && S.d) || []).some(q => (q.r || []).some(x => String(x.t || '').trim()));
+  let O = null;
+  function szyba() { if (!O) { O = document.createElement('div'); O.id = 'ogSzyba'; O.hidden = true; O.innerHTML = '<div class="ogOkno"><button class="ogX" aria-label="Zamknij">✕</button><button class="ogDalej">Dalej</button><h3></h3><div class="ogMiejsce"></div></div>'; document.body.appendChild(O);
+      O.onpointerdown = e => { if (e.target === O) O.hidden = true; }; addEventListener('keydown', e => { if (e.key === 'Escape' && O && !O.hidden) O.hidden = true; });
+      O.querySelector('.ogDalej').onclick = () => obroc(1); O.querySelector('.ogX').onclick = () => { if (str === 1) obroc(0); else O.hidden = true; }; }
+    return O; }
+  function rysuj(i) { str = i; const M = O.querySelector('.ogMiejsce'), W = O.firstChild; M.replaceWith(Object.assign(tekst(D.strony[i]), { className: 'ogTekst ogMiejsce' }));
+    O.querySelector('h3').textContent = D.tytul || 'Ogłoszenia'; O.querySelector('.ogDalej').hidden = i === 1 || pusta(D.strony[1]); }
+  function obroc(i) { const W = O.firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
+    setTimeout(() => { rysuj(i); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
+  function otworz() { szyba(); const pokaz = () => { const W = O.firstChild; W.classList.remove('pzObr1', 'pzObr2'); delete W.dataset.obr; rysuj(0); O.hidden = false; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; };
+    if (D) return pokaz(); fetch(BAZA + 'ogloszenia.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => { if (!o || !Array.isArray(o.strony)) return; D = o; while (D.strony.length < 2) D.strony.push({ d: [] }); pokaz(); }); }
+  el.onclick = otworz;
 })();
 </script>
 <style>

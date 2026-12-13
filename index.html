@@ -375,6 +375,18 @@ body.czyt #prawaKol { display: none !important; }
   #pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
   #pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
   #pzSzyba .pzOk { cursor: pointer; }
+  /* tabliczka Kontakt i tył szyby */
+  #pzSzyba .pzKont { position: absolute; top: 14px; left: 16px; z-index: 3; padding: 5px 14px; border-radius: 4px; font: italic 700 15px Georgia, serif; color: #3a2410; cursor: pointer;
+    background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .2s, opacity .35s; }
+  #pzSzyba .pzKont:hover { transform: scale(1.06); } #pzSzyba .pzKont[hidden] { display: none; }
+  #pzSzyba .pzWyb .pzKont { opacity: 0; pointer-events: none; }
+  #pzKontakt { position: absolute; inset: 60px 50px 40px; display: none; align-items: center; justify-content: center; }
+  #pzKontakt .pzZyc { position: static; opacity: 1; transform: none; overflow: visible; }
+  #pzSzyba .pzTyl > h3, #pzSzyba .pzTyl #pzTresc, #pzSzyba .pzTyl .pzKont, #pzSzyba .pzTyl .pzKlon, #pzSzyba .pzTyl .pzFun, #pzSzyba .pzTyl > .pzZyc { display: none; }
+  #pzSzyba .pzTyl #pzKontakt { display: flex; }
+  #pzSzyba .pzObr1 { animation: pzObr1 .26s ease-in forwards !important; } #pzSzyba .pzObr2 { animation: pzObr2 .26s ease-out forwards !important; }
+  @keyframes pzObr1 { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(90deg); } }
+  @keyframes pzObr2 { from { transform: perspective(1400px) rotateY(-90deg); } to { transform: perspective(1400px) rotateY(0); } }
   @keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
   #pzSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
 </style>
@@ -895,7 +907,7 @@ function idz(cel, potem) {
 
 /* POZNAJMY SIĘ (pierwsza książka, na razie z folderu propozycje): klik nie otwiera książki, tylko szybę jak u bibliotekarki w tajnej bibliotece. Klik obok albo Esc zamyka. */
 /* trzy zdjęcia redakcji brane ze stron książki demo-poznajmy (bez kopiowania), od lewej, podpisane funkcją */
-function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz) return; const D = B.pz, R = document.createElement('div'); R.className = 'pzZdj'; $('pzSzyba').querySelector('h3').textContent = D.tytul || 'Poznajmy się';
+function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz) return; const D = B.pz, R = document.createElement('div'); R.className = 'pzZdj'; $('pzSzyba').querySelector('h3').textContent = D.tytul || 'Poznajmy się'; const KT = $('pzKontakt'), KB = $('pzSzyba').querySelector('.pzKont'); KT.innerHTML = ''; if (D.kontakt && Array.isArray(D.kontakt.d)) { KT.appendChild(pzZyc(D.kontakt, 1.4)); KB.hidden = false; } else KB.hidden = true;
   (D.redakcja || []).forEach(q => { const S = q.zyciorys || {}, f = q.funkcja || ''; if (!q.zdjecie) return; const d = document.createElement('figure'); d.innerHTML = '<img alt=""><figcaption></figcaption>'; d.firstChild.src = B.pzBaza + q.zdjecie; d.lastChild.textContent = f; d.firstChild.onclick = () => pzWybierz(d.firstChild, pzZyc(S, pzKrok($('pzSzyba').firstChild, D)), f); R.appendChild(d); });
   T.appendChild(R);
   /* Bibliotekarze — przyjaciele Wierszarium: 5 pustych okienek na piaskowym tle, w rogu każdego mały znaczek */
@@ -923,8 +935,11 @@ function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'p
 function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0), L = ((D && D.redakcja) || []).slice().sort((a, b) => dl(b) - dl(a)), S = L[0] && L[0].zyciorys; if (!S) return 1.12;   /* wielkość liter dobrana do najdłuższego życiorysu */ const Z = pzZyc(S, 1); Z.style.visibility = 'hidden'; Z.style.opacity = 1; Z.style.overflow = 'hidden'; W.appendChild(Z);
   const miesci = k => { Z.querySelectorAll('span, .pzL').forEach(e => { if (e.dataset.f == null) e.dataset.f = parseFloat(e.style.fontSize) || ''; if (e.dataset.f) e.style.fontSize = (e.dataset.f * k) + 'px'; }); return Z.scrollHeight <= Z.clientHeight; };
   let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); return Math.floor(a * 100) / 100; }
-function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb'); W.querySelectorAll('.pzKlon, .pzFun, .pzZyc').forEach(e => e.remove()); W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
-function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><h3>Poznajmy się</h3><div id="pzTresc"></div></div>'; O.querySelector('.pzX').onclick = () => { const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) O.hidden = true; };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
+/* KONTAKT: tabliczka w lewym górnym rogu — szyba obraca się jak kartka i pokazuje kontakt; ✕ obraca z powrotem */
+function pzObroc(tyl) { const W = $('pzSzyba').firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
+  setTimeout(() => { W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
+function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb', 'pzTyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; W.querySelectorAll('.pzKlon, .pzFun, .pzZyc').forEach(e => e.remove()); W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
+function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><button class="pzKont" hidden>Kontakt</button><h3>Poznajmy się</h3><div id="pzTresc"></div><div id="pzKontakt"></div></div>'; O.querySelector('.pzKont').onclick = () => pzObroc(true); O.querySelector('.pzX').onclick = () => { if (O.firstChild.classList.contains('pzTyl')) return pzObroc(false); const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) O.hidden = true; };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
     O.onpointerdown = e => { if (e.target === O) O.hidden = true; }; addEventListener('keydown', e => { if (e.key === 'Escape' && !O.hidden) O.hidden = true; }); }
   O.hidden = false; pzReset(); pzZdjecia(B); const W = O.firstChild; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; }
 function otworz(B) { if (B && B.id === 'red-poznajmy') { szybaPoznajmy(B); return; } ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);

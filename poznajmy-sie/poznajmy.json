@@ -153,5 +153,69 @@
    "zdjecie": "",
    "opis": null
   }
- ]
+ ],
+ "kontakt": {
+  "f": 13,
+  "sr": true,
+  "d": [
+   {
+    "r": [
+     {
+      "t": "Kontakt",
+      "f": 17,
+      "b": 1
+     }
+    ]
+   },
+   {
+    "r": []
+   },
+   {
+    "r": [
+     {
+      "t": "Masz pytania albo pomysły? Napisz:",
+      "f": 13
+     }
+    ]
+   },
+   {
+    "r": []
+   },
+   {
+    "r": [
+     {
+      "t": "wierszarium@wp.pl",
+      "f": 16,
+      "b": 1
+     }
+    ]
+   },
+   {
+    "r": []
+   },
+   {
+    "r": []
+   },
+   {
+    "r": [
+     {
+      "t": "Chcesz, żeby twoje wiersze pojawiły się na wszystkich półkach naszej społeczności?",
+      "f": 13
+     }
+    ]
+   },
+   {
+    "r": []
+   },
+   {
+    "r": [
+     {
+      "t": "Prześlij nam tylko adres swojej półki.",
+      "f": 13,
+      "b": 1
+     }
+    ]
+   }
+  ]
+ }
 }

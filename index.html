@@ -344,6 +344,39 @@ body.czyt #prawaKol { display: none !important; }
   body.tel .ulInfo { bottom: calc(26px + env(safe-area-inset-bottom)); }
   body.tel #pwX { bottom: calc(14px + env(safe-area-inset-bottom)); }
   body.tel .regal { border-bottom: 10px solid #3a2112; }   /* regał zamknięty dolną ramą */
+
+  /* szyba „Poznajmy się” — jak u bibliotekarki w tajnej bibliotece */
+  #pzSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
+  #pzSzyba[hidden] { display: none; }
+  #pzSzyba .pzOkno { position: relative; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
+  #pzSzyba .pzZdj { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
+  #pzSzyba .pzZdj figure { margin: 0; min-width: 128px; text-align: center; white-space: nowrap; }
+  #pzSzyba .pzZdj img { width: 128px; height: 158px; margin: 0 auto; object-fit: cover; display: block; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  #pzSzyba .pzZdj figcaption { margin-top: 10px; font: italic 600 17px Georgia, serif; color: #f1d48a; }
+  #pzSzyba .pzBibT { margin: 26px 0 14px; text-align: center; font: italic 700 22px Georgia, serif; color: #f1d48a; }
+  #pzSzyba .pzBib { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  #pzSzyba .pzOk { position: relative; width: 118px; height: 132px; border-radius: 10px; border: 1.5px solid rgba(216,180,106,.8); box-shadow: 0 8px 22px rgba(0,0,0,.45), inset 0 0 18px rgba(120,80,30,.25);
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%), repeating-radial-gradient(circle at 70% 80%, rgba(150,110,60,.07) 0 2px, transparent 2px 5px), linear-gradient(160deg, #efdcb3, #dcc08d); }
+  #pzSzyba .pzOk svg { position: absolute; right: 3px; bottom: -1px; width: 24px; height: 24px; opacity: .85; }
+  /* okienka przy dole szyby, napis na środku między zdjęciami a okienkami */
+  #pzSzyba .pzOkno { display: flex; flex-direction: column; } #pzTresc { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #pzSzyba .pzBibT { flex: 1; display: flex; align-items: center; justify-content: center; margin: 12px 0; } #pzSzyba .pzBib { margin-bottom: 4px; }
+  /* wybrane zdjęcie i życiorys */
+  #pzSzyba .pzZdj img { cursor: pointer; }
+  #pzSzyba .pzOkno > h3, #pzTresc { transition: opacity .35s; } #pzSzyba .pzWyb > h3, #pzSzyba .pzWyb #pzTresc { opacity: 0; pointer-events: none; }
+  #pzSzyba .pzKlon { position: absolute; object-fit: cover; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); cursor: pointer; z-index: 2;
+    transition: left .5s cubic-bezier(.4,0,.2,1), top .5s cubic-bezier(.4,0,.2,1); }
+  #pzSzyba .pzFun { position: absolute; left: 40px; top: 202px; width: 132px; text-align: center; font: italic 600 15px Georgia, serif; color: #f1d48a; opacity: 0; transition: opacity .35s .25s; }
+  #pzSzyba .pzZyc { position: absolute; left: 196px; right: 50px; top: 30px; bottom: 26px; overflow-y: auto; padding-right: 8px; color: #f5ecd8; font-family: Georgia, serif; line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity .4s .3s, transform .4s .3s; }
+  #pzSzyba .pzWyb .pzFun { opacity: 1; } #pzSzyba .pzWyb .pzZyc { opacity: 1; transform: none; }
+  #pzSzyba .pzZyc::-webkit-scrollbar { width: 6px; } #pzSzyba .pzZyc::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
+  #pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
+  #pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
+  #pzSzyba .pzOk { cursor: pointer; }
+  @keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
+  #pzSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
 </style>
 </head>
 <body>
@@ -860,7 +893,41 @@ function idz(cel, potem) {
   let koniec = false; const fin = () => { if (koniec) return; koniec = true; kartka.remove(); leci = false; if (!K) return; rysuj(); if (potem) potem(); };   /* książka zamknięta w trakcie przewracania (powrót na półkę) — nie ma już czego rysować */
   kartka.addEventListener('transitionend', fin); setTimeout(fin, 1000); }
 
-function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
+/* POZNAJMY SIĘ (pierwsza książka, na razie z folderu propozycje): klik nie otwiera książki, tylko szybę jak u bibliotekarki w tajnej bibliotece. Klik obok albo Esc zamyka. */
+/* trzy zdjęcia redakcji brane ze stron książki demo-poznajmy (bez kopiowania), od lewej, podpisane funkcją */
+function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz) return; const D = B.pz, R = document.createElement('div'); R.className = 'pzZdj'; $('pzSzyba').querySelector('h3').textContent = D.tytul || 'Poznajmy się';
+  (D.redakcja || []).forEach(q => { const S = q.zyciorys || {}, f = q.funkcja || ''; if (!q.zdjecie) return; const d = document.createElement('figure'); d.innerHTML = '<img alt=""><figcaption></figcaption>'; d.firstChild.src = B.pzBaza + q.zdjecie; d.lastChild.textContent = f; d.firstChild.onclick = () => pzWybierz(d.firstChild, pzZyc(S, pzKrok($('pzSzyba').firstChild, D)), f); R.appendChild(d); });
+  T.appendChild(R);
+  /* Bibliotekarze — przyjaciele Wierszarium: 5 pustych okienek na piaskowym tle, w rogu każdego mały znaczek */
+  const H = document.createElement('div'); H.className = 'pzBibT'; H.textContent = D.bibliotekarzeTytul || ''; T.appendChild(H);
+  const ZN = { serce: '<path d="M12 21s-7-4.6-9.3-9C1 8.5 3 5 6.4 5c2 0 3.6 1.2 4.6 2.8C12 6.2 13.6 5 15.6 5 19 5 21 8.5 19.3 12 17 16.4 12 21 12 21z"/>',
+    ksiazka: '<path d="M3 5.5C5.5 4.5 8.5 4.5 11 6v13c-2.5-1.5-5.5-1.5-8-.5z"/><path d="M21 5.5c-2.5-1-5.5-1-8 .5v13c2.5-1.5 5.5-1.5 8-.5z"/>',
+    kwiat: '<circle cx="12" cy="7" r="3"/><circle cx="7.6" cy="10.2" r="3"/><circle cx="16.4" cy="10.2" r="3"/><circle cx="9.3" cy="15" r="3"/><circle cx="14.7" cy="15" r="3"/><circle cx="12" cy="11.4" r="2.2" fill="#f6e3a0"/>',
+    filizanka: '<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5z"/><path d="M16 10.5h1.6a2.6 2.6 0 0 1 0 5.2H15.6" fill="none" stroke-width="1.8"/><path d="M3 20.5h14" fill="none" stroke-width="1.6"/><path d="M8 3.5c-1 1.3 1 2 0 3.5M12 3.5c-1 1.3 1 2 0 3.5" fill="none" stroke-width="1.3"/>',
+    pioro: '<path d="M20.5 3.5C13 4.5 7.5 10 5.5 18.5l1.6.4C8 15.5 9.6 13 12 11c-1.4 2-2.4 4-3 6.6 5.5-1 10.5-6.4 11.5-14.1z"/><path d="M5.5 18.5 4 21" fill="none" stroke-width="1.6"/>' };
+  const O5 = document.createElement('div'); O5.className = 'pzBib';
+  (D.bibliotekarze || []).map(q => q.znak).forEach(k => { const d = document.createElement('div'); d.className = 'pzOk'; d.innerHTML = '<svg viewBox="0 0 24 24" fill="#8a5a2b" stroke="#8a5a2b" stroke-linecap="round" stroke-linejoin="round">' + (ZN[k] || '') + '</svg>'; d.onclick = () => { const Z = document.createElement('div'); Z.className = 'pzZyc'; pzWybierz(d, Z, ''); }; O5.appendChild(d); });   /* opis bibliotekarza dojdzie później — animacja już działa */
+  T.appendChild(O5); T.dataset.ok = 1; }
+/* klik w zdjęcie: ramka szyby zostaje, reszta znika, zdjęcie płynnie jedzie w lewy górny róg, obok pojawia się życiorys ze strony książki. Klik w zdjęcie — powrót. */
+function pzWybierz(img, Z, f) { const W = $('pzSzyba').firstChild; if (W.querySelector('.pzKlon')) return; const rw = W.getBoundingClientRect(), r = img.getBoundingClientRect();
+  const k = img.cloneNode(true); k.classList.add('pzKlon'); const x0 = r.left - rw.left, y0 = r.top - rw.top; k.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0'; W.appendChild(k);
+  const P = document.createElement('div'); P.className = 'pzFun'; P.textContent = f || ''; P.style.top = (34 + r.height + 10) + 'px'; P.style.width = (r.width + 4) + 'px';
+  Z.style.left = (40 + r.width + 28) + 'px'; W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = '40px'; k.style.top = '34px'; }));
+  k.onclick = () => { W.classList.remove('pzWyb'); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); img.style.visibility = ''; }, 520); }; }
+/* życiorys ze strony książki; k — powiększenie liter, jedno dla wszystkich: największe, przy którym cały życiorys redaktor naczelnej (najdłuższy) mieści się bez przewijania */
+function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'pzZyc'; let start = false;
+  (S.d || []).forEach(q => { const t = (q.r || []).map(x => x.t || '').join(''); if (!start && !t.trim()) return; start = true; const L = document.createElement('div'); L.className = 'pzL';
+    if (!t) { L.innerHTML = '&nbsp;'; L.style.fontSize = ((q.f || S.f || 13) * k) + 'px'; } else (q.r || []).forEach(x => { const sp = document.createElement('span'); sp.textContent = x.t || ''; sp.style.fontSize = ((x.f || q.f || S.f || 13) * k) + 'px'; if (x.b) sp.style.fontWeight = 700; if (x.i) sp.style.fontStyle = 'italic'; L.appendChild(sp); });
+    if (q.a === 'c' || (!q.a && S.sr)) L.style.textAlign = 'center'; Z.appendChild(L); }); return Z; }
+function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0), L = ((D && D.redakcja) || []).slice().sort((a, b) => dl(b) - dl(a)), S = L[0] && L[0].zyciorys; if (!S) return 1.12;   /* wielkość liter dobrana do najdłuższego życiorysu */ const Z = pzZyc(S, 1); Z.style.visibility = 'hidden'; Z.style.opacity = 1; Z.style.overflow = 'hidden'; W.appendChild(Z);
+  const miesci = k => { Z.querySelectorAll('span, .pzL').forEach(e => { if (e.dataset.f == null) e.dataset.f = parseFloat(e.style.fontSize) || ''; if (e.dataset.f) e.style.fontSize = (e.dataset.f * k) + 'px'; }); return Z.scrollHeight <= Z.clientHeight; };
+  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); return Math.floor(a * 100) / 100; }
+function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb'); W.querySelectorAll('.pzKlon, .pzFun, .pzZyc').forEach(e => e.remove()); W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
+function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><h3>Poznajmy się</h3><div id="pzTresc"></div></div>'; O.querySelector('.pzX').onclick = () => { const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) O.hidden = true; };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
+    O.onpointerdown = e => { if (e.target === O) O.hidden = true; }; addEventListener('keydown', e => { if (e.key === 'Escape' && !O.hidden) O.hidden = true; }); }
+  O.hidden = false; pzReset(); pzZdjecia(B); const W = O.firstChild; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; }
+function otworz(B) { if (B && B.id === 'red-poznajmy') { szybaPoznajmy(B); return; } ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
   $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory();
   window.polkaY = scrollY; $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
@@ -1901,11 +1968,14 @@ if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrz
 /* ===== KSIĄŻKI REDAKCJI (tylko półka główna): środek książki leży w osobnym pliku obok index.html — folder/ksiazka.json, zwykły plik z „Zapisz książkę” w edytorze.
    Co leży w pliku, to stoi na półce — z okładką, jaką ma w pliku (tytuł z podziałem na linijki, podpis, kolor, napis na pasku); stały jest tylko numer książki. Do ulubionych się ich nie dodaje. Gdy pliku nie ma albo jest zepsuty, tej książki po prostu nie ma na półce.
    Strona otwarta z dysku czyta te pliki z wierszarium.pl. ===== */
-const RED = [{ id: 'red-propozycje', folder: 'propozycje' }, { id: 'red-wiersze-miesiaca', folder: 'wiersze-miesiaca' }];
+const RED = [{ id: 'red-poznajmy', folder: 'poznajmy-sie', plik: 'poznajmy.json' }, { id: 'red-wiersze-miesiaca', folder: 'wiersze-miesiaca' }];   /* Poznajmy się: okładka i treść szyby z poznajmy-sie/poznajmy.json, zdjęcia z tego folderu */
 const RED_BAZA = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : 'https://www.wierszarium.pl/';
 function redWczytaj() { return Promise.all(RED.map(r => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
-  return fetch(RED_BAZA + r.folder + '/ksiazka.json', { cache: 'no-cache', signal: c.signal }).then(x => x.ok ? x.json() : null).then(o => { const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
+  return fetch(RED_BAZA + r.folder + '/' + (r.plik || 'ksiazka.json'), { cache: 'no-cache', signal: c.signal }).then(x => x.ok ? x.json() : null).then(o => { if (r.plik === 'poznajmy.json') return pzKsiazka(r, o); const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
     if (!B || typeof B !== 'object' || !Array.isArray(B.strony) || !B.strony.length) return null; delete B.zew; delete B.demo; B.id = r.id; return norma(B); }).catch(() => null).finally(() => clearTimeout(t)); })); }
+function pzKsiazka(r, o) { if (!o || typeof o !== 'object' || !Array.isArray(o.redakcja)) return null;
+  const B = { id: r.id, tytul: o.tytul || 'Poznajmy się', napis: o.napis || '', autor: o.autor || 'Redakcja Wierszarium', kolor: o.kolor || '#3b2a55', format: 'pion', strony: [{ typ: 'tekst', t: '', f: 13, sr: true, ob: [], d: [{ r: [] }] }] };
+  const N = norma(B); N.pz = o; N.pzBaza = RED_BAZA + r.folder + '/'; return N; }
 function redNaPolke(W) { const nowe = (W || []).filter(B => B && !KS.some(x => x.id === B.id)); if (!nowe.length) return false; KS.push(...nowe);
   const ids = RED.map(r => r.id).filter(id => KS.some(B => B.id === id)); if (!RZ.length) RZ.push({ n: '', k: [] }); RZ[0].k = ids.concat(RZ[0].k.filter(id => !ids.includes(id))); return true; }
 function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; let i = -1;

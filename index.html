@@ -771,9 +771,9 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
   if (GLOWNA) { const R = document.createElement('div'), el = document.createElement('div'), t = document.createElement('div'); R.className = 'rzad'; el.className = 'tom pisz'; el.title = 'Otwiera edytor książek';   /* dolna półka: wejście do edytora */
     el.appendChild(okladkaEl({ tytul: 'Pisz książkę', autor: 'edytor książek', kolor: '#4a2a17' })); el.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><path d="M46 8C30 12 18 26 15 44l-3 9 8-6c14-4 26-18 26-39z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 53C22 38 32 26 44 11M20 40l10-1M24 33l11-2M29 26l10-3" fill="none" stroke="#d8b46a" stroke-width="1.8" stroke-linecap="round"/></svg>');
     el.onclick = () => window.open(ADRES_EDYTORA, '_blank'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Edycja książki';
-    const el2 = document.createElement('div'); el2.className = 'tom pisz'; el2.title = 'Pokazuje, jak korzystać z Wierszarium';   /* obok edytora: książka „Co tu znajdziesz” — odtwarza powitanie */
-    el2.appendChild(okladkaEl({ tytul: 'Co tu znajdziesz', autor: 'krótki pokaz', kolor: '#5a2328' })); el2.querySelector('.okladka').insertAdjacentHTML('beforeend', '<svg class="pioro" viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" fill="none" stroke="#d8b46a" stroke-width="2.4"/><path d="M25 20v20l16-10z" fill="none" stroke="#d8b46a" stroke-width="2.4" stroke-linejoin="round"/></svg>');
-    el2.onclick = () => window.pwStart && window.pwStart();
+    const el2 = document.createElement('div'); el2.className = 'tom pisz'; el2.title = 'Historia Wierszarium';   /* obok edytora: książka „Historia Wierszarium” z folderu historia/ (zamiast animacji „Co tu znajdziesz” — jej kod zostaje nieużywany) */
+    el2.appendChild(okladkaEl({ tytul: 'Historia\nWierszarium', autor: 'jak to się zaczęło', kolor: '#5a2328' }));
+    el2.onclick = () => otworzHistorie();
     const yt = document.createElement('a'); yt.className = 'ytP'; yt.href = 'https://www.youtube.com/@wierszarium'; yt.target = '_blank'; yt.rel = 'noopener'; yt.title = 'Kanał Wierszarium na YouTube';   /* po prawej na desce: prosto na kanał */
     yt.innerHTML = '<svg viewBox="0 0 24 17"><rect width="24" height="17" rx="4.5" fill="#e0443a"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>YouTube';
     R.append(el, el2, t, yt); P.appendChild(R); } ulNaGore(P); }
@@ -1998,6 +1998,11 @@ if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrz
    Strona otwarta z dysku czyta te pliki z wierszarium.pl. ===== */
 const RED = [{ id: 'red-poznajmy', folder: 'poznajmy-sie', plik: 'poznajmy.json' }, { id: 'red-wiersze-miesiaca', folder: 'wiersze-miesiaca' }];   /* Poznajmy się: okładka i treść szyby z poznajmy-sie/poznajmy.json, zdjęcia z tego folderu */
 const RED_BAZA = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : 'https://www.wierszarium.pl/';
+/* HISTORIA WIERSZARIUM (dolna półka, obok edytora): zwykła książka z historia/ksiazka.json — pobiera się dopiero po kliknięciu, raz. Poprawiasz ją w edytorze („Zapisz książkę”) i podmieniasz plik. */
+let histObiet = null;
+function otworzHistorie() { if (!histObiet) histObiet = fetch(RED_BAZA + 'historia/ksiazka.json', { cache: 'no-cache' }).then(x => x.ok ? x.json() : null).then(o => { const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
+    if (!B || !Array.isArray(B.strony) || !B.strony.length) throw new Error('historia'); delete B.zew; delete B.demo; B.id = 'red-historia'; return norma(B); });
+  histObiet.then(B => otworz(B), () => { histObiet = null; ulInfo('Nie udało się pobrać tej książki'); }); }
 function redWczytaj() { return Promise.all(RED.map(r => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
   return fetch(RED_BAZA + r.folder + '/' + (r.plik || 'ksiazka.json'), { cache: 'no-cache', signal: c.signal }).then(x => x.ok ? x.json() : null).then(o => { if (r.plik === 'poznajmy.json') return pzKsiazka(r, o); const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
     if (!B || typeof B !== 'object' || !Array.isArray(B.strony) || !B.strony.length) return null; delete B.zew; delete B.demo; B.id = r.id; return norma(B); }).catch(() => null).finally(() => clearTimeout(t)); })); }

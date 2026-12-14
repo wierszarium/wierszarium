@@ -359,7 +359,8 @@ body.czyt #prawaKol { display: none !important; }
 #bBibl .szOkno { width: min(560px, 90vw); height: auto; max-height: 80vh; display: flex; flex-direction: column; padding: 26px 30px; }
 #bBibl h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
 #blLista { overflow: auto; flex: 1; min-height: 60px; } #blLista a.sfRz { display: block; text-decoration: none; }
-/* szukaj po kategorii: przycisk pod wyszukiwarką i złote tabliczki */
+/* szukaj po kategorii: przycisk pod wyszukiwarką i złote tabliczki — WYŁĄCZONE (przycisk ukryty, kod zostaje nieużywany) */
+#szKat { display: none !important; }
 #bSzyba .szSz { display: flex; flex-direction: column; height: 100%; } #szLista { flex: 1; min-height: 0; overflow: auto; }
 #szKat { align-self: flex-start; margin-top: 12px; padding: 8px 20px; border-radius: 10px; border: 1px solid rgba(216,180,106,.6); background: rgba(10,20,28,.35); color: #f1d48a; font: italic 17px Georgia, serif; cursor: pointer; } #szKat:hover { background: rgba(216,180,106,.18); }
 .szTabl { display: flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 12px; }
@@ -2436,14 +2437,14 @@ function regal(cx, cz, ry, p) { const G = new THREE.Group(); G.position.set(cx, 
   const sw = Math.abs(Math.sin(ry)) > .5; kol(cx, cz, sw ? D / 2 : W / 2, sw ? W / 2 : D / 2, H);
   G.updateMatrixWorld(true); const pas = [];   // wolne odcinki na deskach: [poziom, od, do]
   for (let l = 0; l < 7; l++) pas.push([l, -W / 2 + 0.12, W / 2 - 0.12]);
-  if (p) { const T = tabTex([{ t: p.nazwa, r: 58, k: 'bold #px Georgia', y: .38 }, { t: p.kat ? 'Tajne kategorie' : p.miasto + ', ' + p.woj, r: 32, k: 'italic #px Georgia', y: .76 }], 1024, 140, 'mosiadz');
+  if (p) { const T = tabTex([{ t: p.nazwa, r: 58, k: 'bold #px Georgia', y: .38 }, { t: p.podpis != null ? p.podpis : p.kat ? 'Tajne kategorie' : p.miasto + ', ' + p.woj, r: 32, k: 'italic #px Georgia', y: .76 }], 1024, 140, 'mosiadz');
     const tab = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, 0.4), new THREE.MeshStandardMaterial({ map: T, roughness: .4, metalness: .3 })); tab.position.set(0, H + 0.22, D / 2 + 0.085); G.add(tab);
     /* zdjęcie pisarza w ramce, stoi na 4. desce (regał kategorii — bez zdjęcia) */
     let ram = null; if (!p.kat) { ram = bryla(0.86, 1.04, 0.06, M.zloto, 0, poz(3) + 0.52, 0.02, G); ram.rotation.x = -0.06;
     const fm = new THREE.MeshStandardMaterial({ map: SYLW, color: 0xbbbbbb, roughness: .8 }), fot = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.9), fm); fot.position.set(0, 0, 0.032); ram.add(fot);
     if (p.a.foto) new THREE.TextureLoader().setCrossOrigin('anonymous').load(p.a.foto, t => { fm.map = t; fm.color.setHex(0xdddddd); fm.needsUpdate = true; }, undefined, () => {}); }
     /* wisząca mosiężna tabliczka — u pisarza: imię i miejscowość, na regale kategorii: kategoria i „Tajne kategorie” */
-    const TP = tabTex([{ t: p.nazwa, r: 64, k: 'bold #px Georgia', y: .4 }, { t: p.kat ? 'Tajne kategorie' : p.miasto, r: 40, k: 'italic #px Georgia', y: .78 }], 768, 200, 'mosiadz');
+    const TP = tabTex([{ t: p.nazwa, r: 64, k: 'bold #px Georgia', y: .4 }, { t: p.podpis != null ? p.podpis : p.kat ? 'Tajne kategorie' : p.miasto, r: 40, k: 'italic #px Georgia', y: .78 }], 768, 200, 'mosiadz');
     const tp = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.32, 0.02), [M.zloto, M.zloto, M.zloto, M.zloto, new THREE.MeshStandardMaterial({ map: TP, roughness: .35, metalness: .35 }), M.zloto]);
     tp.position.set(0, poz(3) - 0.05 - 0.17, D / 2 + 0.012); G.add(tp);   /* zwisa z deski pod zdjęciem */
     [-1, 1].forEach(q => { const gw = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10), mat(0x8d877c, { metalness: .8, roughness: .3 })); gw.rotation.x = Math.PI / 2; gw.position.set(q * 0.5, poz(3) - 0.075, D / 2 + 0.026); G.add(gw); });
@@ -2534,7 +2535,7 @@ let bibl, szybaM, drzwiP = { x: 0, z: NAWA.zS - 1.3 }, swiatla = [];
 const WN = { x0: NAWA.w, gl: 4.6, zc: 7.2, hw: 3.5, h: 7.6 }, szybaP = { x: WN.x0 + 0.7 - 1.6, z: WN.zc };
 const PARA = [], klebv = [];
 /* SZAFA GRAJĄCA na ścianie z drzwiami, po prawej od wejścia, przodem do holu */
-const SZ = { x: 5.2, z: NAWA.zS - 0.66 }; let szafaR = null;
+const SZ = { x: 4.0, z: NAWA.zS - 0.66 };   /* przesunięta o 1,2 m w stronę drzwi — w rogu stoi pulpit z ogłoszeniami */ let szafaR = null;
 function szafaModel() { const G = new THREE.Group(); G.position.set(SZ.x, 0, SZ.z); G.scale.setScalar(1.6); scene.add(G);   // przód szafy (−z) patrzy w hol; 1,6 × większa
   const orzech = mat(0x5a2e16, { roughness: .45 }), chrom = mat(0xdfe3e8, { metalness: .9, roughness: .2 });
   bryla(1.3, 0.18, 0.72, mat(0x2a1408), 0, 0.09, 0, G); bryla(1.24, 1.0, 0.66, orzech, 0, 0.68, 0, G);
@@ -2654,8 +2655,17 @@ function otworzPoznajmy() { stan = 'poz'; zwolnijMysz(); g('bPodp').hidden = tru
 
 /* ===== OGŁOSZENIA: pulpit przed regałem obok wnęki bibliotekarki (prawa ściana holu parteru). E — ta sama szyba co po kliknięciu tabliczki „Ogłoszenia” na półce Wierszarium;
    treść z folderu ogloszenia (ogloszenia.json). ===== */
-const OGL = { x: NAWA.w - 1.4, z: 1.15 };
-function oglModel() { const G = new THREE.Group(); G.position.set(OGL.x, 0, OGL.z); G.rotation.y = -Math.PI / 2; scene.add(G);   // przód (+z) patrzy w hol (+x)
+const OGL = { x: NAWA.w - 0.75, z: NAWA.zS - 0.8, ry: -3 * Math.PI / 4 };   /* w rogu holu przy wnęce bibliotekarki, ukośnie (45°), przodem do środka holu */
+/* ===== GORĄCE – POLECAMY! na regale przy prawej ścianie holu parteru (dawniej za pulpitem z ogłoszeniami): te same tomiki co na półce Wierszarium —
+   lista ulubionych pod stałym kodem EDEK-1977 (do 10, ostatnio dodany z lewej). E przed regałem — półka z tomikami przodem, jak u pisarza. ===== */
+const GOR = { kod: 'EDEK-1977', ile: 10, p: { nazwa: 'Gorące – polecamy!', podpis: '', kat: true, ks: [], a: { foto: '' }, miasto: '', woj: '' } };
+function goraceWczytaj() { return ulCzytaj(GOR.kod).catch(() => []).then(L => { const lista = L.slice().reverse(), adr = [...new Set(lista.map(e => e.a))];
+    const tu = (e, B) => bezWww(B._adr || '') === bezWww(e.a) && String(B._id0) === String(e.i), znajdz = e => { for (const p of SIEC.concat(SIEC_K)) { const B = p.ksiazki.find(B => tu(e, B)); if (B) return B; } return (UL.obce.get(bezWww(e.a)) || []).find(B => tu(e, B)) || null; };
+    const brak = adr.filter(a => !lista.some(e => e.a === a && znajdz(e)));   /* półek spoza sieci (albo jeszcze niewczytanych) — tylko ich „midi” */
+    return Promise.all(brak.map((a, n) => danePolki(adresPolki(a)).then(d => { if (d) UL.obce.set(bezWww(a), (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'g' + n + '-' + B.id, _adr: a, _id0: B.id }))); }).catch(() => {})))
+      .then(() => { GOR.p.ks = lista.map(znajdz).filter(Boolean).slice(0, GOR.ile); }); }); }
+const OGL_P = { x: OGL.x + Math.sin(OGL.ry) * 1.4, z: OGL.z + Math.cos(OGL.ry) * 1.4 };   /* tu się staje, żeby czytać (E) */
+function oglModel() { const G = new THREE.Group(); G.position.set(OGL.x, 0, OGL.z); G.rotation.y = OGL.ry; scene.add(G);   // przód (+z) patrzy ukośnie w hol
   bryla(0.7, 0.08, 0.7, M.zloto, 0, 0.04, 0, G); bryla(0.56, 0.1, 0.56, M.drewno2, 0, 0.13, 0, G);
   bryla(0.34, 1.12, 0.34, M.drewno, 0, 0.74, 0, G); bryla(0.38, 0.04, 0.38, M.zloto, 0, 0.5, 0, G); bryla(0.5, 0.06, 0.5, M.zloto, 0, 1.33, 0, G);
   const T = plotno(1024, 640, (x, W, H) => { x.fillStyle = '#24140a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8b46a'; x.lineWidth = 10; x.strokeRect(16, 16, W - 32, H - 32);
@@ -2666,8 +2676,8 @@ function oglModel() { const G = new THREE.Group(); G.position.set(OGL.x, 0, OGL.
   bryla(1.16, 0.76, 0.06, M.zloto, 0, 0, -0.04, P);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.68), new THREE.MeshStandardMaterial({ map: T, roughness: .6, emissive: 0x1a1006, emissiveMap: T })); m.position.z = 0.0; P.add(m);
   bryla(0.3, 0.3, 0.12, M.drewno, 0, 1.45, -0.05, G);
-  const L = new THREE.PointLight(0xffd59a, 0.6, 4.5, 1.6); L.position.set(1.2, 2.6, 0); G.add(L);
-  kol(OGL.x, OGL.z, 0.4, 0.62, 2.1); }
+  const L = new THREE.PointLight(0xffd59a, 0.6, 4.5, 1.6); L.position.set(0, 2.6, 1.2); G.add(L);
+  kol(OGL.x, OGL.z, 0.55, 0.55, 2.1); }
 const OGL_BAZA = /^https?:$/.test(location.protocol) && /wierszarium\.pl$/i.test(location.hostname) ? new URL('../ogloszenia/', location.href).href : 'https://www.wierszarium.pl/ogloszenia/';
 let oglD = null, oglStr = 0, oglO = null; const oglK = 1.35, oglDozw = u => /^(https?:\/\/|mailto:)\S+$/i.test(u || '');
 function oglTekst(S) { const Z = document.createElement('div'); Z.className = 'ogTekst'; const f0 = (S && S.f) || 13;
@@ -2822,7 +2832,8 @@ function hol(f, K) {
     if (s > 0 && f === 0) otw.push({ zc: WN.zc, hw: WN.hw, h: WN.h }); if (s < 0) { const c0 = otw.find(o => Math.abs(o.zc - KZ0) < 0.01), top = W2.zc + W2.hw; if (c0) { const bot = c0.zc - c0.hw; c0.zc = (top + bot) / 2; c0.hw = (top - bot) / 2; } else otw.push({ zc: W2.zc, hw: W2.hw, h: W2.h }); }   /* wejście do L1 i do windy to jeden szeroki otwór — bez słupa między nimi */ otw.sort((a, b) => b.zc - a.zc);
     let z = NAWA.zS; const x = s * (NAWA.w + 0.3);
     const odc = (z0, z1) => { if (z0 - z1 < 0.05) return; sciana(x - 0.3, z1, x + 0.3, z0, NAWA.h, M.sciana); const n = Math.floor((z0 - z1 - 0.3) / 3.4);
-      for (let k = 0; k < n; k++) regal(s * (NAWA.w - 0.3), z0 - (z0 - z1 - n * 3.4) / 2 - 1.7 - k * 3.4, s < 0 ? Math.PI / 2 : -Math.PI / 2, null); };
+      for (let k = 0; k < n; k++) { const rz = z0 - (z0 - z1 - n * 3.4) / 2 - 1.7 - k * 3.4, gor = f === 0 && s > 0 && Math.abs(rz - 1.15) < 0.3 ? GOR.p : null;
+        regal(s * (NAWA.w - 0.3), rz, s < 0 ? Math.PI / 2 : -Math.PI / 2, gor); if (gor) { gor.x = s * (NAWA.w - 0.3); gor.z = rz; gor.f = 0; gor.patrz = -Math.PI / 2; gor.spot = { x: gor.x - 1.9, z: rz - 0.75 }; } } };
     otw.forEach(o => { odc(z, o.zc + o.hw); bryla(0.6, NAWA.h - o.h, o.hw * 2, M.sciana, x, o.h + (NAWA.h - o.h) / 2, o.zc);
       bryla(0.9, 0.2, o.hw * 2 + 0.3, M.drewno, x, o.h - 0.1, o.zc); bryla(0.92, 0.04, o.hw * 2 + 0.32, M.zloto, x, o.h - 0.2, o.zc);   /* listewka maskująca pod nadprożem */
       [o.zc - o.hw - 0.15, o.zc + o.hw + 0.15].forEach(zz => { bryla(0.5, o.h, 0.5, M.boazeria, s * (NAWA.w - 0.1), o.h / 2, zz); bryla(0.6, 0.18, 0.6, M.zloto, s * (NAWA.w - 0.1), o.h + 0.09, zz); kol(s * (NAWA.w - 0.1), zz, 0.25, 0.25, o.h); });
@@ -2847,7 +2858,7 @@ const STRZ = [];   // unoszące się strzałki w windach: parter — w górę, p
 function strzalki(G, f) { const sh = new THREE.Shape(); sh.moveTo(0, 0.42); sh.lineTo(0.34, 0.02); sh.lineTo(0.13, 0.02); sh.lineTo(0.13, -0.38); sh.lineTo(-0.13, -0.38); sh.lineTo(-0.13, 0.02); sh.lineTo(-0.34, 0.02); sh.closePath();
   const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false }); geo.translate(0, 0, -0.035);
   const m = new THREE.MeshBasicMaterial({ color: 0x9ff0d8, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-  [0.9, 1.75, 2.6].forEach((y, i) => { const a = new THREE.Mesh(geo, m); a.position.y = y; if (f === 1) a.rotation.z = Math.PI; G.add(a); STRZ.push({ a, y0: y, ph: i * 2.1, f }); }); }
+  [0.9, 2.6].forEach((y, i) => { const a = new THREE.Mesh(geo, m); a.position.y = y; if (f === 1) a.rotation.z = Math.PI; G.add(a); STRZ.push({ a, y0: y, ph: i * 2.1, f }); }); }
 function strzalkiTik(dt) { STRZ.forEach(S => { if (S.f !== cur) return; S.a.position.y = S.y0 + Math.sin(teraz * 1.6 + S.ph) * 0.12 + (S.f === 0 ? 1 : -1) * ((teraz * 0.25 + S.ph * 0.1) % 1) * 0.0; S.a.rotation.y += dt * 0.9; S.a.material.opacity = .32 + Math.sin(teraz * 2.2 + S.ph) * .1; }); }
 function windaModel(f, nr) { nr = nr || 0; const w = nr ? { x: W2.x, z: W2.z, f } : winda(f), G = new THREE.Group(); G.position.set(w.x, 0, w.z); scene.add(G);
   if (nr) { windaTuba2(G, f); return windaReszta(G, f, w, nr); }
@@ -2880,7 +2891,7 @@ function planPieter() { const T = plotno(2048, 1280, (x, W, H) => {
         x.textAlign = C.s < 0 ? 'right' : 'left'; const tx = C.s < 0 ? cx - 70 : cx + 70; x.fillStyle = '#f3ead6'; dopasuj(x, nap, w / 2 - 100, 60, 'bold #px Georgia'); x.fillText(nap, tx, y - 16);
         x.fillStyle = 'rgba(243,234,214,.65)'; x.font = 'italic 38px Georgia'; x.fillText(n ? odm(n, 'pisarz', 'pisarzy', 'pisarzy') : '—', tx, y + 38); x.textAlign = 'center'; });
       x.fillStyle = '#9ff0c8'; x.beginPath(); x.arc(cx - 50, bot - 56, 19, 0, 7); x.fill(); x.fillStyle = '#123a2e'; x.font = 'bold 24px Georgia'; x.fillText(f === 0 ? '↑' : '↓', cx - 50, bot - 55);   /* druga winda — przy korytarzu L1 */
-      if (f === 1) { x.fillStyle = 'rgba(216,180,106,.3)'; x.fillRect(cx - 150, bot - 30, 300, 62); x.strokeStyle = '#d8b46a'; x.lineWidth = 3; x.strokeRect(cx - 150, bot - 30, 300, 62); x.fillStyle = '#f3ead6'; x.font = 'bold 34px Georgia'; x.fillText('Tajne kategorie', cx, bot + 2); }
+      if (f === 1) { x.fillStyle = 'rgba(216,180,106,.3)'; x.fillRect(cx - 150, bot - 30, 300, 62); x.strokeStyle = '#d8b46a'; x.lineWidth = 3; x.strokeRect(cx - 150, bot - 30, 300, 62); x.fillStyle = '#f3ead6'; x.font = 'bold 34px Georgia'; x.fillText('Sprawdź się', cx, bot + 2); }
       if (f === 0) { x.fillStyle = '#e2b955'; x.beginPath(); x.arc(cx - 20, bot - 20, 18, 0, 7); x.fill(); x.fillStyle = '#e9cd86'; x.font = 'italic 34px Georgia'; x.fillText('jesteś tutaj', cx - 20, bot + 22); } });
   });
   const G = new THREE.Group(); G.position.set(-5.2, 3.3, NAWA.zS - 0.04); G.rotation.y = Math.PI; scene.add(G);
@@ -2938,23 +2949,96 @@ function korytarz(f, C) { const s = C.s, zc = C.zc, nP = C.nP, CL = 2.6 + nP * 3
   const T = tabTex([{ t: duzaW(C.woj), r: 96, k: 'bold #px Georgia', y: .42 }, { t: lista.length ? odm(lista.length, 'pisarz', 'pisarzy', 'pisarzy') : '—', r: 40, k: 'italic #px Georgia', y: .78 }], 1024, 256);
   const tb = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(s * (NAWA.w - 0.02), KH + 1.4, zc); tb.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(tb); }
 
+
+/* ===== 🧗 SPRAWDŹ SIĘ: dwie ścianki wspinaczkowe na ścianie na wprost wejścia do korytarza na piętrze 1 — zasada i wymiary te same co w przejscie.html (Wspinaczka w dziurze):
+   stajesz na macie, naciskasz literę z pierwszego chwytu i dalej po kolei litery z chwytów (małe litery a–z). Zła litera — o chwyt w dół.
+   8 s na chwyt, inaczej zjeżdżasz na dół. Na górze dzwonek, potem lina sama opuszcza cię na dół. Backspace — zjazd w każdej chwili.
+   19 chwytów co 1 m, jak w przejściu — dlatego korytarz „Sprawdź się” ma wysoki strop (SWH, 23 m). ===== */
+const SW = { N: 19, lanes: [], cur: null, hud: null, big: null, TO: 8000, y0: 0, dy: 1.0, h0: 1.6, ac: null }, SWH = 23;
+const SW_K = 'qwertyuiopasdfghjklzxcvbnm'.split(''), SW_OFF = [-0.5, 0.3, -0.15, 0.5, -0.35, 0.15, 0.45, -0.5, 0.05, -0.3];
+const SW_KOL = [[0x3fb950, '#3fb950'], [0x39c5cf, '#39c5cf'], [0xf2c200, '#f2c200'], [0xa371f7, '#a371f7'], [0xff8c2a, '#ff8c2a']];
+const swCele = () => { const T = []; for (let i = 0; i < SW.N; i++) T.push({ k: SW_K[Math.floor(Math.random() * 26)] }); return T; };
+const swW = (L, u, v, y) => ({ x: L.px + L.ax * u + L.nx * v, y, z: L.pz + L.az * u + L.nz * v });   /* punkt w układzie ścianki: u — wzdłuż, v — od ściany */
+const swChwyt = (L, i) => swW(L, SW_OFF[i % 10], 0.28, SW.y0 + SW.h0 + i * SW.dy);
+function swTex(txt, col, hot) { return plotno(128, 128, x => { x.fillStyle = hot ? '#fff3c8' : 'rgba(16,21,29,0.85)'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.strokeStyle = col; x.lineWidth = 8; x.stroke();
+  x.fillStyle = hot ? '#111' : '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 66px sans-serif'; x.fillText(txt, 64, 68); }); }
+function swTor(px, pz) { const li = SW.lanes.length, c = SW_KOL[li % SW_KOL.length], L = { px, pz, nx: 0, nz: -1, ax: 1, az: 0, n: 'Ścianka ' + (li + 1), c: c[0], h: c[1], yaw: Math.PI, holds: [] };   // ściana na końcu korytarza (+z), wspinacz patrzy w nią
+  SW.lanes.push(L); L.f = PIETRA.findIndex(P => P && P.grp === scene); if (L.f < 0) L.f = 1;
+  const top = SW.y0 + SW.h0 + SW.N * SW.dy, H = top - SW.y0 + 1.5;
+  bryla(3.6, H, 0.2, mat(0xc9a27a, { roughness: .9 }), px, H / 2, pz - 0.1); kol(px, pz - 0.1, 1.8, 0.1, H);                 // płyta ścianki
+  for (let k = 0; k < 4; k++) bryla(3.6, 0.05, 0.02, mat(0x4a5a3a, { roughness: .9 }), px, SW.y0 + 3 + k * 5, pz - 0.21);     // listwy co 5 m
+  for (let i = 0; i < SW.N; i++) { const p = swChwyt(L, i), h = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), mat(L.c, { roughness: .6 })); h.scale.set(1.2, 0.9, 0.7); h.rotation.y = L.yaw; h.position.set(p.x, p.y, p.z); scene.add(h);
+    const lp = swW(L, SW_OFF[i % 10] + 0.38, 0.24, p.y + 0.05), lb = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), new THREE.MeshBasicMaterial({ map: swTex('?', L.h), transparent: true }));
+    lb.rotation.y = L.yaw; lb.position.set(lp.x, lp.y, lp.z); scene.add(lb); L.holds.push({ m: h, lb }); }
+  const bl = swW(L, 0, 0.45, top + 0.6), dz = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.28, 0.35, 16), mat(0xd6a75a, { roughness: .3, metalness: .8 })); dz.position.set(bl.x, bl.y, bl.z); scene.add(dz); L.bell = dz;   // dzwonek na górze
+  const mc = swW(L, 0, 1.8, 0.02), mt = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.4), new THREE.MeshBasicMaterial({ color: 0x1d4a25 })); mt.rotation.x = -Math.PI / 2; mt.position.set(mc.x, mc.y, mc.z); scene.add(mt);   // mata
+  const np = swW(L, 0, 0.21, 1.0), nb = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.5), new THREE.MeshBasicMaterial({ map: tabTex([{ t: '🧗 ' + (li + 1), r: 70, k: 'bold #px Georgia', y: .55 }], 320, 120) })); nb.rotation.y = L.yaw; nb.position.set(np.x, np.y, np.z); scene.add(nb); }
+function swTabliczka(x, z) { const T = tabTex([{ t: '🧗 Wspinaczka', r: 64, k: 'bold #px Georgia', y: .38 }, { t: 'stań na macie i naciśnij literę z chwytu', r: 30, k: 'italic #px Georgia', y: .76 }], 1024, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); m.rotation.y = Math.PI / 2; m.position.set(x + 0.03, 2.6, z); scene.add(m); }
+function swHudy() { if (SW.hud) return; const h = document.createElement('div'); h.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:62;display:none;background:rgba(16,21,29,.9);color:#fff;border:1px solid #3fb950;border-radius:12px;padding:8px 18px;font:bold 16px sans-serif;text-align:center;pointer-events:none'; document.body.appendChild(h); SW.hud = h;
+  const b = document.createElement('div'); b.style.cssText = 'position:fixed;bottom:16%;left:50%;transform:translateX(-50%);z-index:62;display:none;background:rgba(255,243,200,.95);color:#111;border-radius:18px;padding:6px 28px;font:bold 64px sans-serif;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.35)'; document.body.appendChild(b); SW.big = b; }
+function swTon(f, d, typ, g, f2) { try { const a = SW.ac || (SW.ac = new (window.AudioContext || window.webkitAudioContext)()), t = a.currentTime, o = a.createOscillator(), v = a.createGain();
+  o.type = typ || 'square'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(g || 0.08, t); v.gain.exponentialRampToValueAtTime(0.0005, t + d); o.connect(v).connect(a.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} }
+const swBeep = (f, d) => swTon(f, d, 'square', 0.06);
+function swPokaz(li, T, i) { const L = SW.lanes[li]; L.holds.forEach((H, k) => { const t = T ? T[k] : null, hot = k === i; H.lb.material.map.dispose(); H.lb.material.map = swTex(t ? t.k.toUpperCase() : '?', L.h, hot); H.lb.material.needsUpdate = true; H.m.material.emissive = new THREE.Color(hot ? 0x553300 : 0x000000); }); }
+function swPrzyMacie() { if (cur !== 1 || stan !== 'gra' || jazda || cY > 0.6) return -1; for (let li = 0; li < SW.lanes.length; li++) { const L = SW.lanes[li], u = (cX - L.px) * L.ax + (cZ - L.pz) * L.az, v = (cX - L.px) * L.nx + (cZ - L.pz) * L.nz; if (L.f === cur && Math.abs(u) < 1.8 && v > 0 && v < 3.4) return li; } return -1; }
+function swStart(li) { const L = SW.lanes[li], q = swW(L, 0, 0.75, cY), C = { lane: li, T: swCele(), i: 0, st: 'climb', arm: 0, y: cY, ty: cY, x: q.x, tx: q.x, z: q.z, tz: q.z }; SW.cur = C;
+  Object.keys(keys).forEach(k => keys[k] = 0); isMov = false; camYaw = L.yaw; cAng = L.yaw; swPokaz(li, C.T, 0); }
+function swKoniec() { const C = SW.cur; if (!C) return; SW.cur = null; swPokaz(C.lane, null, -1); if (bp.armL) { bp.armL.rotation.x = 0; bp.armR.rotation.x = 0; } }
+function swKlawisz(e) { const C = SW.cur, MOD = ['Shift', 'Alt', 'AltGraph', 'Control', 'Meta', 'CapsLock'];
+  if (!C) { const li = swPrzyMacie(); if (li < 0) return false; const first = SW.lanes[li]._preview; if (!first) return false; if (MOD.indexOf(e.key) >= 0) return true;
+    if (String(e.key).toLowerCase() === first.k) { swStart(li); SW.cur.T[0] = first; swPokaz(li, SW.cur.T, 0); swKrok(true); return true; } return false; }
+  if (e.key === 'Escape') return false; if (C.st !== 'climb') return true;
+  if (e.key === 'Backspace') { C.st = 'down'; return true; }
+  if (MOD.indexOf(e.key) >= 0) return true;
+  swKrok(String(e.key).toLowerCase() === C.T[C.i].k); return true; }   /* na chwytach wielkie litery (l i I się nie mylą), klawisz z Shiftem czy bez — obojętnie */
+function swKrok(ok) { const C = SW.cur, now = performance.now(), L = SW.lanes[C.lane];
+  if (ok) { C.lastT = now; const p = swChwyt(L, C.i), q = swW(L, SW_OFF[C.i % 10], 0.75, 0); C.ty = p.y - 1.55; C.tx = q.x; C.tz = q.z; C.i++; C.arm ^= 1; swBeep(520 + C.i * 12, 0.06);
+    if (C.i >= SW.N) { C.st = 'top'; C.topT = now; ulInfo('🔔 Szczyt! Brawo!'); swTon(1320, 1.2, 'sine', 0.12, 1300); setTimeout(() => swTon(1980, 1.0, 'sine', 0.06, 1950), 50); }
+    swPokaz(C.lane, C.T, C.i); }
+  else { swBeep(150, 0.18); if (C.i > 0) { C.i--; C.ty = Math.max(SW.y0, C.i > 0 ? swChwyt(L, C.i - 1).y - 1.55 : SW.y0); } swPokaz(C.lane, C.T, C.i);
+    if (SW.big) { SW.big.style.background = 'rgba(255,120,110,.95)'; setTimeout(() => { if (SW.big) SW.big.style.background = 'rgba(255,243,200,.95)'; }, 200); } } }
+/* co klatkę: przy macie — podgląd pierwszej litery; w czasie wspinaczki — ruch postaci (zwykłe chodzenie stoi) */
+function swTik(dt) { swHudy(); const now = performance.now(), C = SW.cur;
+  if (!C) { const li = swPrzyMacie();
+    if (li >= 0) { const L = SW.lanes[li]; if (!L._preview) { SW.lanes.forEach((L2, k) => { if (L2._preview && k !== li) { L2._preview = null; swPokaz(k, null, -1); } }); L._preview = swCele()[0]; swPokaz(li, [L._preview], 0); }
+      SW.hud.textContent = '🧗 ' + L.n + ' • naciśnij klawisz z pierwszego chwytu • 8 s na chwyt • Backspace — zjazd'; SW.hud.style.display = 'block'; SW.big.textContent = L._preview.k.toUpperCase(); SW.big.style.display = 'block'; }
+    else { SW.lanes.forEach((L2, k) => { if (L2._preview) { L2._preview = null; swPokaz(k, null, -1); } }); if (SW.hud.style.display !== 'none') { SW.hud.style.display = 'none'; SW.big.style.display = 'none'; } }
+    return false; }
+  const L3 = SW.lanes[C.lane];
+  if (C.st === 'top' && now - C.topT > 2500) C.st = 'down';
+  if (C.st === 'climb' && C.lastT && now - C.lastT > SW.TO) { C.st = 'fall'; C.i = 0; swPokaz(C.lane, C.T, -1); swBeep(110, 0.5); ulInfo('🧗 Za długo — zjeżdżasz na dół. Spróbuj jeszcze raz!'); }
+  if (C.st === 'down' || C.st === 'fall') { C.ty = SW.y0; const q = swW(L3, 0, 0.75, 0); C.tx = q.x; C.tz = q.z; if (Math.abs(cY - SW.y0) < 0.05) { cY = SW.y0; swKoniec(); SW.hud.style.display = 'none'; SW.big.style.display = 'none'; L3._preview = null; return false; } }
+  const sp = C.st === 'down' ? 6 : C.st === 'fall' ? 9 : 12; C.y += (C.ty - C.y) * Math.min(1, dt * sp); C.x += (C.tx - C.x) * Math.min(1, dt * sp); C.z += (C.tz - C.z) * Math.min(1, dt * sp);
+  cY = C.y; cX = C.x; cZ = C.z; vY = 0; onGr = true; cAng = L3.yaw; gracz.G.position.set(cX, cY, cZ); gracz.G.rotation.set(0, cAng, 0);
+  if (bp.armL && C.st === 'climb') { bp.armL.rotation.x = C.arm ? -2.9 : -2.2; bp.armR.rotation.x = C.arm ? -2.2 : -2.9; }
+  const t = C.T[Math.min(C.i, SW.N - 1)];
+  SW.hud.textContent = '🧗 ' + L3.n + ' • chwyt ' + Math.min(C.i, SW.N) + '/' + SW.N + (C.st === 'climb' && C.lastT ? ' • ⏳ ' + Math.max(0, (SW.TO - (now - C.lastT)) / 1000).toFixed(1) + ' s' : '') + (C.st === 'climb' ? ' • Backspace — zjazd' : ''); SW.hud.style.display = 'block';
+  if (C.st === 'climb') { SW.big.textContent = t.k.toUpperCase(); SW.big.style.display = 'block'; } else SW.big.style.display = 'none';
+  return true; }
+addEventListener('keydown', e => { if (stan === 'gra' && swKlawisz(e)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+addEventListener('keyup', e => { if (SW.cur) e.stopImmediatePropagation(); }, true);
+const KAT_WL = false;
 /* ===== TAJNE KATEGORIE: korytarz na piętrze 1, wejście w ścianie nad wejściem głównym, ciągnie się na zewnątrz (+z). Regały wzdłuż ścian — jeden na kategorię ===== */
 function korytarzKat(f) { const z0 = NAWA.zS, za = z0 + 0.6, rz = Math.max(2, Math.ceil(KATP.length / 2)), CL = 2.6 + rz * 3.6 + 1.2, z1 = za + CL, H = NAWA.h;
   sciana(-NAWA.w - 0.6, z0, -KW, za, H); sciana(KW, z0, NAWA.w + 0.6, za, H);                     // ściana holu po bokach wejścia
   bryla(KW * 2, H - KH, 0.6, M.sciana, 0, KH + (H - KH) / 2, z0 + 0.3);                              // nad wejściem
   bryla(KW * 2 + 0.3, 0.2, 0.9, M.drewno, 0, KH - 0.1, z0 + 0.3); bryla(KW * 2 + 0.32, 0.04, 0.92, M.zloto, 0, KH - 0.2, z0 + 0.3);   // nadproże z listwą
   [-1, 1].forEach(q => { const x = q * (KW + 0.15); bryla(0.5, KH, 0.5, M.boazeria, x, KH / 2, z0 - 0.1); bryla(0.6, 0.18, 0.6, M.zloto, x, KH + 0.09, z0 - 0.1); kol(x, z0 - 0.1, 0.25, 0.25, KH);
-    sciana(q < 0 ? -KW - 0.6 : KW, za, q < 0 ? -KW : KW + 0.6, z1, KH, M.sciana); });              // ściany korytarza
-  sciana(-KW - 0.6, z1, KW + 0.6, z1 + 0.6, KH, M.sciana);                                          // koniec
-  bryla(KW * 2 + 1.2, 0.3, CL, M.sufit, 0, KH + 0.15, za + CL / 2);
+    sciana(q < 0 ? -KW - 0.6 : KW, za, q < 0 ? -KW : KW + 0.6, z1, SWH, M.sciana); });              // ściany korytarza
+  sciana(-KW - 0.6, z1, KW + 0.6, z1 + 0.6, SWH, M.sciana);                                         // koniec — na nim ścianki wspinaczkowe
+  bryla(KW * 2 + 1.2, SWH - H, 0.6, M.sciana, 0, H + (SWH - H) / 2, z0 + 0.3);                        // nad holem: ściana aż pod wysoki strop korytarza
+  bryla(KW * 2 + 1.2, 0.3, CL + 0.6, M.sufit, 0, SWH + 0.15, za + CL / 2);
+  [-2.0, 2.0].forEach(x => swTor(x, z1));
   const dyw = new THREE.Mesh(new THREE.PlaneGeometry(2.8, CL + 0.6), M.dywan); dyw.rotation.x = -Math.PI / 2; dyw.position.set(0, 0.012, z0 + (CL + 0.6) / 2); scene.add(dyw);
-  const T = tabTex([{ t: 'Tajne kategorie', r: 96, k: 'bold #px Georgia', y: .42 }, { t: KATP.length ? odm(KATP.reduce((q, p) => q + p.ks.length, 0), 'tomik', 'tomiki', 'tomików') : '—', r: 40, k: 'italic #px Georgia', y: .78 }], 1024, 256);
+  const T = tabTex([{ t: 'Sprawdź się', r: 104, k: 'bold #px Georgia', y: .54 }], 1024, 256);
   const tb = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.5), new THREE.MeshStandardMaterial({ map: T, roughness: .5, emissive: 0x221508, emissiveMap: T })); tb.position.set(0, KH + 1.4, z0 - 0.02); tb.rotation.y = Math.PI; scene.add(tb);
   const KW_ = PIETRA[f].kawalki || (PIETRA[f].kawalki = []), LP = PIETRA[f].lampy || (PIETRA[f].lampy = []);
   for (let r = 0, n = 0; r < rz; r++) { if (r % 4 === 0) { KAWAL = { id: f + ':kat:' + r, objs: [], x: 0, z: za + 2.6 + (r + 2) * 3.6 }; KW_.push(KAWAL); }
     [-1, 1].forEach(q => { const p = KATP[n++] || null, x = q * (KW - 0.3), z = za + 2.6 + r * 3.6 + 1.6;
       regal(x, z, q < 0 ? Math.PI / 2 : -Math.PI / 2, p); if (p) { p.spot = { x: x - q * 1.9, z: z + 0.75 }; p.patrz = q < 0 ? Math.PI / 2 : -Math.PI / 2; p.x = x; p.z = z; p.f = f; } }); } KAWAL = null;
-  for (let d = 4; d < CL; d += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x3a2a18 })); LP.push({ m: b, x: 0, z: za + d, v: 0 }); b.position.set(0, KH - 0.6, za + d); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, 0, KH - 0.2, za + d); } }
+  swTabliczka(-KW, za + 1.3);
+  for (let d = 4; d < CL; d += 7) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0x3a2a18 })); LP.push({ m: b, x: 0, z: za + d, v: 0 }); b.position.set(0, SWH - 0.6, za + d); scene.add(b); bryla(0.02, 0.45, 0.02, M.zloto, 0, SWH - 0.2, za + d); } }
 
 /* ===== OKNO ZA WINDĄ: w ścianie na końcu holu (na obu piętrach) — za oknem zimowa noc: góry, śnieg, księżyc, gwiazdy. Mgła biblioteki tego nie zasłania. =====
    Góry liczone tym samym szumem co losowe góry w Tabby (tbTerrNoise, kilka oktaw), tylko wyższe i dalej. */
@@ -3114,7 +3198,8 @@ function czytelnicyTik(dt) { CZYT.forEach(c => { if (c.f !== cur) return; c.t +=
 /* ---------- dane: pisarze z sieci półek; wszystkie 16 województw zawsze (alfabetycznie: 8 na parterze, 8 na piętrze 1) ---------- */
 /* TAJNE KATEGORIE: tomiki z półek bez formularza (SIEC_K), jeden regał na kategorię (gdy się nie mieszczą — kolejny z tą samą nazwą) */
 let KATP = [];
-function zbierzKat() { const M = new Map(); (typeof SIEC_K !== 'undefined' ? SIEC_K : []).forEach(a => (a.ksiazki || []).forEach(B => { if (!B || B.zew || B.napis === DOR) return; const k = katKlucz(B.kat); if (!k) return;
+function zbierzKat() { KATP = []; if (!KAT_WL) return;   /* kategorie wyłączone — korytarz na piętrze 1 to teraz „Sprawdź się” (ścianka wspinaczkowa) */
+  const M = new Map(); (typeof SIEC_K !== 'undefined' ? SIEC_K : []).forEach(a => (a.ksiazki || []).forEach(B => { if (!B || B.zew || B.napis === DOR) return; const k = katKlucz(B.kat); if (!k) return;
     if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push(B); }));
   const gi = k => { const i = KAT_G.findIndex(n => katKlucz(n) === k); return i < 0 ? 99 : i; }; KATP = [];
   [...M.entries()].sort((a, b) => gi(a[0]) - gi(b[0]) || a[1].n.localeCompare(b[1].n, 'pl')).forEach(([k, v]) => { const L = v.L.slice().sort((x, y) => String(x.tytul || '').localeCompare(String(y.tytul || ''), 'pl'));
@@ -3193,7 +3278,7 @@ function teleport(p) { const c = g('bCiemno'); c.classList.add('jest'); setTimeo
 /* ---------- czytanie: ten sam czytnik co na półce; „← Półka” wraca do biblioteki ---------- */
 /* PÓŁKA PISARZA z bliska: zwykły kursor, tomiki stoją przodem (te same okładki co na półce Wierszarium), strzałki przewijają, klik otwiera książkę; „Wyjdź” — z powrotem do ludzika */
 function otworzPolke(p) { stan = 'polka'; zwolnijMysz(); g('bPodp').hidden = true; g('bPolka').hidden = false;
-  g('bpKto').textContent = p.nazwa; g('bpGdzie').textContent = p.kat ? 'Tajne kategorie' : p.miasto + ', ' + p.woj; const F = g('bpFoto'); F.hidden = !p.a.foto; if (p.a.foto) F.src = p.a.foto;
+  g('bpKto').textContent = p.nazwa; g('bpGdzie').textContent = p.podpis != null ? p.podpis : p.kat ? 'Tajne kategorie' : p.miasto + ', ' + p.woj; const F = g('bpFoto'); F.hidden = !p.a.foto; if (p.a.foto) F.src = p.a.foto;
   const tomy = p.ks.map(B => { const d = document.createElement('div'); d.className = 'tom'; d.appendChild(okladkaEl(B)); d.onclick = () => czytaj(B); return d; });
   const D = deskaA(p.nazwa, tomy, null, 'bp'); g('bpDeska').replaceChildren(D); requestAnimationFrame(() => { const t = D.querySelector('.tasma'); if (t) t.dispatchEvent(new Event('scroll')); }); }
 function wyjdzZPolki() { g('bPolka').hidden = true; pauza(); wejdz(); }
@@ -3226,7 +3311,7 @@ addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
 
 /* ---------- kamera: zza pleców (jak w Tabby), nie wchodzi w ściany ani regały; Tab — widok z oczu ---------- */
 const rc = new THREE.Raycaster(), piv = new V3(), kier = new V3();
-function kamera(dist) { const sufit = Math.abs(cX) <= NAWA.w ? NAWA.h : KH, py = (jazda ? 0.2 : cY) + 1.5;
+function kamera(dist) { const sufit = cur === 1 && cZ > NAWA.zS + 0.6 && Math.abs(cX) <= KW ? SWH : Math.abs(cX) <= NAWA.w ? NAWA.h : KH, py = (jazda ? 0.2 : cY) + 1.5;
   if (camStyle === 'fps' && !jazda) { const ey = cY + 1.6; cam.position.set(cX, ey, cZ); cam.lookAt(cX - Math.sin(camYaw) * Math.cos(camPitch) * 10, ey - Math.sin(camPitch) * 10, cZ - Math.cos(camYaw) * Math.cos(camPitch) * 10); return; }
   const ram = jazda ? 0 : 0.55, pp = collide(cX + Math.cos(camYaw) * ram, cZ - Math.sin(camYaw) * ram, 0.25); piv.set(pp[0], py, pp[1]); kier.set(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)); rc.set(piv, kier); rc.far = dist;
   const h = rc.intersectObjects(bloki, false)[0]; let d = h ? Math.max(0.7, h.distance - 0.3) : dist; if (kier.y < 0) d = Math.max(0.35, Math.min(d, (py - 0.3) / -kier.y));   /* patrząc w górę kamera nie wchodzi w podłogę — podjeżdża bliżej */ cam.position.copy(piv).addScaledVector(kier, d); if (cam.position.y > sufit - 0.35) cam.position.y = sufit - 0.35; cam.lookAt(piv); }
@@ -3238,12 +3323,12 @@ function rozejrzyj() { blisko = null; const P = g('bPodp'); let t = '';
   else if (cur === 0 && Math.hypot(cX - szybaP.x, cZ - szybaP.z) < 2.1) blisko = 'szyba';
   else if (cur === 0 && Math.hypot(cX - SZ.x, cZ - (SZ.z - 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
   else if (cur === 0 && Math.hypot(cX - (BL.x + 1.4), cZ - BL.z) < 1.8) { blisko = 'bibl'; t = 'E — Poznajmy się'; }
-  else if (cur === 0 && Math.hypot(cX - (OGL.x - 1.4), cZ - OGL.z) < 1.8) { blisko = 'ogl'; t = 'E — Ogłoszenia'; }
+  else if (cur === 0 && Math.hypot(cX - OGL_P.x, cZ - OGL_P.z) < 1.8) { blisko = 'ogl'; t = 'E — Ogłoszenia'; }
   else if (cur === 0 && Math.hypot(cX - (KGS.x + 1.5), cZ - KGS.z) < 1.6) { blisko = 'ksiega'; t = 'E — księga gości'; }
   else if (cur === 0 && Math.hypot(cX - drzwiP.x, cZ - drzwiP.z) < 2.2) { blisko = 'drzwi'; t = 'E — wróć do Wierszarium'; }
   else for (const k in POJ) { const v = POJ[k]; if (Math.hypot(cX - v.G.position.x, cZ - v.G.position.z) < v.P.r + 1.3) { blisko = v; t = 'E — wsiądź na ' + v.nazwa; break; } }
   /* regał pisarza: stoisz przed nim — E otwiera jego półkę (tomiki przodem, jak na półce Wierszarium) */
-  if (!jazda && !blisko) { let n = 2.4; PIS.concat(KATP).forEach(p => { if (p.f !== cur || p.x == null) return; const fx = p.x + Math.sin(p.patrz) * 1.3, fz = p.z + Math.cos(p.patrz) * 1.3, d = Math.hypot(cX - fx, cZ - fz); if (d < n) { n = d; blisko = { pis: p }; } });
+  if (!jazda && !blisko) { let n = 2.4; PIS.concat(KATP, [GOR.p]).forEach(p => { if (p.f !== cur || p.x == null) return; const fx = p.x + Math.sin(p.patrz) * 1.3, fz = p.z + Math.cos(p.patrz) * 1.3, d = Math.hypot(cX - fx, cZ - fz); if (d < n) { n = d; blisko = { pis: p }; } });
     if (blisko) t = 'E — półka: ' + blisko.pis.nazwa; }
   P.textContent = t; P.hidden = !t || stan !== 'gra'; g('bMuszka').hidden = true;
   /* dymek bibliotekarki nad jej głową */
@@ -3251,6 +3336,7 @@ function rozejrzyj() { blisko = null; const P = g('bPodp'); let t = '';
 
 /* ---------- pętla ---------- */
 function update(dt) {
+  if (swTik(dt)) { kamera(4.6); return; }
   if (jazda) jedz(dt);
   else { let mx = 0, mz = 0; if (keys.w) { mx -= Math.sin(camYaw); mz -= Math.cos(camYaw); } if (keys.s) { mx += Math.sin(camYaw); mz += Math.cos(camYaw); }
     if (keys.a) { mx -= Math.cos(camYaw); mz += Math.sin(camYaw); } if (keys.d) { mx += Math.cos(camYaw); mz -= Math.sin(camYaw); }
@@ -3300,7 +3386,7 @@ function init() { scene = new THREE.Scene(); scene.background = new THREE.Color(
   addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   requestAnimationFrame(petla);
   const gotowe = () => { if (gotowe.raz) return; gotowe.raz = 1; holIKorytarze(zbierz()); stan = 'start'; g('bStartT').textContent = 'Kliknij, aby wejść'; g('bStart').classList.add('gotowy'); };
-  Promise.race([wczytajSiec(), new Promise(r => setTimeout(r, 15000))]).then(gotowe, gotowe); }
+  Promise.race([wczytajSiec().then(goraceWczytaj), new Promise(r => setTimeout(r, 15000))]).then(gotowe, gotowe); }
 init();
 })();
 </script>

@@ -2801,13 +2801,13 @@ body.tel .nowP { top: 108px; height: 100px; gap: 3px; } body.tel .nowG { width: 
   const P = document.createElement('div'); P.className = 'nowP'; P.hidden = true;
   const N = document.createElement('div'); N.className = 'nowNap'; N.hidden = true;
   N.innerHTML = '<span>Gorące – polecamy!</span><svg viewBox="0 0 46 18" width="46" height="18"><path d="M2 9h36" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M31 2.5l10 6.5-10 6.5" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
-  let lista = [], L = [], lp = null, wcz = false; const G = new Map();   /* G: adres półki → jej tomiki („midi”), pobrane tylko dla tej listy */
+  let lista = [], L = [], lp = null, wcz = false;   /* tomiki półek spoza wczytanej sieci trafiają do UL.obce — tam szuka ich też pobieranie treści przy otwarciu */
   const znajdz = e => { const a = bezWww(e.a), tu = B => bezWww(B._adr || '') === a && String(B._id0) === String(e.i);
     if (MOJ_ADRES && a === bezWww(MOJ_ADRES)) return KS.find(B => !B.zew && String(B.id) === String(e.i)) || null;
     for (const p of SIEC.concat(SIEC_K)) { const B = p.ksiazki.find(tu); if (B) return B; }
-    return (G.get(a) || UL.obce.get(a) || []).find(tu) || null; };
-  function dociagnij() { [...new Set(lista.map(e => e.a))].forEach((a, n) => { const k = bezWww(a); if (G.has(k) || (MOJ_ADRES && k === bezWww(MOJ_ADRES))) return; G.set(k, []);
-    danePolki(adresPolki(a)).then(d => { if (!d) return; G.set(k, (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'g' + n + '-' + B.id, _adr: a, _id0: B.id }))); zbierz(); }).catch(() => {}); }); }
+    return (UL.obce.get(a) || []).find(tu) || null; };
+  function dociagnij() { [...new Set(lista.map(e => e.a))].forEach((a, n) => { const k = bezWww(a); if (UL.obce.has(k) || (MOJ_ADRES && k === bezWww(MOJ_ADRES))) return; UL.obce.set(k, []);
+    danePolki(adresPolki(a)).then(d => { if (!d) return; UL.obce.set(k, (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'g' + n + '-' + B.id, _adr: a, _id0: B.id }))); zbierz(); }).catch(() => {}); }); }
   function zbierz() { L = lista.slice().reverse().map(znajdz).filter(Boolean).slice(0, ILE);
     P.innerHTML = ''; L.forEach(B => { const g = document.createElement('button'), t = document.createElement('span'), tyt = String(B.tytul || '').replace(/\s+/g, ' ').trim();
       g.className = 'nowG'; g.style.setProperty('--kol', B.kolor); g.title = [tyt, B.autor].filter(Boolean).join(' — '); t.textContent = tyt; g.appendChild(t); g.onclick = () => { g.blur(); otworz(B); }; P.appendChild(g); });

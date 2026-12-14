@@ -45,7 +45,9 @@
   .okladka::before { content: ''; position: absolute; inset: 2.2em 2em 2.2em 3.4em; border: .12em solid rgba(216,180,106,.75); border-radius: .3em; box-shadow: inset 0 0 0 .35em rgba(0,0,0,0), inset 0 0 0 .47em rgba(216,180,106,.35); }
   .okladka .tyt { position: absolute; left: 15%; right: 10%; top: 24%; text-align: center; font: 700 2.5em/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .03em; color: var(--zloto); text-shadow: 0 .05em .1em rgba(0,0,0,.6); overflow-wrap: break-word; }
   .okladka .wzor { position: absolute; left: 22%; right: 16%; top: 54%; padding: .25em 0; text-align: center; font: 700 1.9em Georgia, serif; letter-spacing: .25em; text-transform: uppercase; color: var(--zloto); border-top: 1px solid rgba(214,178,106,.6); border-bottom: 1px solid rgba(214,178,106,.6); text-shadow: 0 .05em .1em rgba(0,0,0,.6); }
-  .okladka .tyt { white-space: pre-line; }   /* tytuł z pliku może mieć własny podział na linijki */
+  .okladka .tyt { white-space: pre-line; }
+  .okladka .obw { position: absolute; top: 1.15em; right: -2.5em; z-index: 2; width: 9.6em; padding: .3em 0 .34em; transform: rotate(40deg); text-align: center; pointer-events: none;
+    font: italic 700 2.05em/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #2a1a0e; background: linear-gradient(180deg, #f2dc9e, #cfac5f 55%, #a98540); box-shadow: 0 .12em .3em rgba(0,0,0,.55); }   /* tytuł z pliku może mieć własny podział na linijki */
   .okladka .wzor.napis { text-transform: none; letter-spacing: .03em; font: italic 700 2.15em/1.3 Georgia, serif; top: 52%; left: 15%; right: 10%; padding: .3em 0; }
   .kg { position: absolute; inset: 0; } .kgTyt { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font: 600 72px/1 'Caveat', 'Segoe Script', 'Brush Script MT', cursive; color: #3a2410; }
   .kgOp { position: absolute; left: 40px; right: 40px; top: 270px; text-align: center; font: italic 16px/1.55 Georgia, serif; color: #4a3420; }
@@ -691,7 +693,11 @@ const miejscePod = i => PH - MB / Q - 16 - goraPod(i) >= 18;                    
 const nowaKsiazka = () => ({ id: Date.now() + Math.floor(Math.random() * 1000), tytul: 'Nowa książka', autor: '', kolor: KOLORY[KS.length % KOLORY.length], format: 'pion', marg: { l: 0, p: 0 }, piesni: {}, oprawa: { typ: 'klej', mm: 0, pokaz: false }, okl: { pokaz: false, s: [nowaStr(), nowaStr(), nowaStr(), nowaStr()] }, uklad: { typ: 'srodek', od: 1 }, strony: [nowaStr(), nowaStr()] });
 
 // ===== PÓŁKA =====
+/* OBWOLUTKA „NOWOŚĆ”: tomik opublikowany jako nowość (data nowData wpisana przy „Zapisz zip do publikacji”) przez 7 dni nosi złotą szarfę w rogu okładki —
+   u artysty na półce, we „Wszystkich pisarzach” i w Ulubionych. Nic się nie pobiera: data leży w samym tomiku; po tygodniu szarfa znika sama. Tylko na opublikowanych półkach (w edytorze jest złota ramka). */
+const nowTydz = B => { const t = +(B && B.nowData) || 0, n = Date.now(); return t > 0 && t <= n + 864e5 && n - t < 7 * 864e5; };
 function okladkaEl(B) { const d = document.createElement('div'); d.className = 'okladka'; d.style.setProperty('--kol', B.kolor);
+  if (CZ && nowTydz(B)) { const o = document.createElement('span'); o.className = 'obw'; o.textContent = 'Nowość'; d.appendChild(o); }   /* obwolutka „Nowość” przez tydzień od publikacji */
   const t = document.createElement('div'); t.className = 'tyt'; t.textContent = B.tytul; const a = document.createElement('div'); a.className = 'aut'; a.textContent = B.autor; d.append(t, a);
   if (B.napis) { const w = document.createElement('div'); w.className = 'wzor napis'; w.textContent = B.napis; d.appendChild(w); }   /* napis na środku okładki */
   if (!CZ && B.id === 'demo-alicja-gotuje') { const w = document.createElement('div'); w.className = 'wzor'; w.textContent = 'wzór'; d.appendChild(w); }   /* w edytorze: ta książka to wzór, jak układać własną */
@@ -1959,7 +1965,7 @@ async function lbPrzelacz() { if (!LB.ks || LB.leci) return; const id = LB.id, s
   LB.leci = false; if (LB.id === id) lbRysuj(); }
 async function ulPrzelacz() { const k = UL.ks; if (!k) return; const stara = UL.lista;
   if (ulJest(k)) UL.lista = stara.filter(e => !ulTen(e, k)); else { if (stara.length >= UL.max) return ulInfo('Na liście ulubionych mieści się ' + UL.max + ' książek'); UL.lista = stara.concat([k]); }
-  ulSerce(); try { await ulZapisz(); } catch (e) { UL.lista = stara; ulSerce(); ulInfo('Nie udało się zapisać ulubionych'); } }
+  ulSerce(); try { await ulZapisz(); dispatchEvent(new Event('ul-zmiana')); } catch (e) { UL.lista = stara; ulSerce(); ulInfo('Nie udało się zapisać ulubionych'); } }
 /* ramka z kodem: 4 litery (same robią się wielkie, bez polskich znaków) i 4 cyfry; Enter albo OK. Klik obok ramki albo Esc ją zamyka */
 function ulRamka(potem) { if ($('ulRamka')) return; const T = document.createElement('div'); T.id = 'ulRamka';
   T.innerHTML = '<div class="ulOkno"><b>Twój kod</b><div class="ulPola"><input id="ulL" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><i>–</i><input id="ulC" maxlength="4" autocomplete="off" inputmode="numeric" placeholder="1234"></div><button id="ulOk" disabled>OK</button></div>';
@@ -2020,13 +2026,28 @@ const poPolce = new Promise(r => { const go = () => setTimeout(r, 300); if (docu
 /* pisarze dopisują się na „Wszystkich pisarzy” w miarę, jak odpowiadają ich półki — nikt nie czeka na najwolniejszą; przerysowanie najwyżej co pół sekundy */
 let siecOdsw = 0;
 function siecZmiana() { if (siecOdsw) return; siecOdsw = setTimeout(() => { siecOdsw = 0; if (CZ && trybA === 'wsz' && aAut == null && !$('polka').hidden) rysujAutorow(true); dispatchEvent(new Event('siec-zmiana')); }, 500); }
-function wczytajSiec() { if (siecObietnica) return siecObietnica; const ja = bezWww(adresPolki(location.origin + location.pathname));
-  siecObietnica = poPolce.then(() => pobierz(ADRES_SIECI, 'json')).then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
-    return Promise.all(A.map((u, n) => danePolki(u).then(d => { const a = d && autorZ(d.autor); if (!a) return;
-      const p = { ...a, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) };
-      (p._bezF ? SIEC_K : SIEC).push(p); siecZmiana(); }))); })
-    .then(() => { if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
+/* SIEĆ PO WOJEWÓDZTWACH: w siec-polek.json nad adresami stoi nazwa województwa („lubelskie”), pod nią adresy pisarzy z tego województwa; „bez województwa” — półki bez formularza.
+   Na starcie czytamy tylko tę listę (jeden mały plik) — okładki województw stoją na sztywno. „Midi” pisarzy pobiera się dopiero po kliknięciu województwa, i tylko z niego.
+   Wszystkich naraz pytamy dopiero, gdy ktoś sięgnie po Kategorie, wyszukiwarkę, mapę albo Nowości. Adresy bez nazwy województwa nad sobą (stary zapis) dociągają się przy każdym województwie.
+   Nazwy województw to zwykłe linijki bez http — starsze półki pisarzy je pomijają i dalej czytają wszystkie adresy. */
+let SIEC_W = null, siecListaObiet = null; const SIEC_ADR = new Map();   // SIEC_W: województwo ('' — bez nazwy nad sobą, 'bez' — bez województwa) → adresy
+const wojZ = t => { const k = bezOgonkow(String(t || '').replace(/\s+/g, ' ').trim()); return WOJ.find(w => bezOgonkow(w) === k) || (k === 'bez wojewodztwa' ? 'bez' : ''); };
+function listaSieci() { if (siecListaObiet) return siecListaObiet; const ja = bezWww(adresPolki(location.origin + location.pathname));
+  siecListaObiet = poPolce.then(() => pobierz(ADRES_SIECI, 'json')).then(L => { const M = new Map(), juz = new Set(); let w = '';
+    (Array.isArray(L) ? L : []).forEach(x => { const t = String(x || '').trim(); if (!/^https?:\/\//i.test(t)) { w = wojZ(t); return; }
+      const u = adresPolki(t), k = bezWww(u); if (k === ja || juz.has(k)) return; juz.add(k); if (!M.has(w)) M.set(w, []); M.get(w).push(u); });
+    SIEC_W = M; siecZmiana(); return M; });
+  return siecListaObiet; }
+function wczytajAdresy(A) { return Promise.all(A.map(u => { if (SIEC_ADR.has(u)) return SIEC_ADR.get(u); const n = SIEC_ADR.size;
+  const o = danePolki(u).then(d => { const a = d && autorZ(d.autor); if (!a) return;
+    const p = { ...a, _adr: u, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) };
+    (p._bezF ? SIEC_K : SIEC).push(p); siecZmiana(); });
+  SIEC_ADR.set(u, o); return o; })); }
+function wczytajWoj(w) { return listaSieci().then(M => wczytajAdresy((M.get(w) || []).concat(M.get('') || []))); }
+function wczytajSiec() { if (siecObietnica) return siecObietnica;
+  siecObietnica = listaSieci().then(M => wczytajAdresy([...M.values()].flat())).then(() => { if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
   return siecObietnica; }
+function ilePisarzy(w) { if (!SIEC_W) return null; const S = new Set((SIEC_W.get(w) || []).map(bezWww)); AUTORZY().forEach(a => { if (a.woj === w) S.add(a._adr ? bezWww(a._adr) : '·ja'); }); return S.size; }
 const duzaW = w => w ? w[0].toUpperCase() + w.slice(1) : w;
 const nazwaA = a => [a.imie, a.nazwisko].filter(Boolean).join(' ');
 const alfaPl = L => [...L].sort((a, b) => a.localeCompare(b, 'pl'));
@@ -2046,13 +2067,15 @@ function deskaA(nazwa, tomy, wroc, klucz) { const D = document.createElement('di
 /* KATEGORIE: osobna wyszukiwarka obok województw. Każdy tomik może mieć kategorię wpisaną w edytorze (pole „Kategoria” za „Nowość”).
    Na górnej desce „Wszystkich pisarzy” dwie tabliczki: „Województwa” (jak dotąd) i „Kategorie”. Kategorie → wszystkie tomiki z tej kategorii, od wszystkich pisarzy; klik otwiera tomik.
    Ta sama kategoria wpisana różnie („Poezja religijna”, „poezja religijna”) to jedna — z pisownią pierwszego tomiku. */
-let aTryb = 'woj', aKat = null;
+let aTryb = 'woj', aKat = null; const KAT_WL = false;   /* false — szukanie po kategoriach wyłączone */
 const katNap = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40), katKlucz = t => bezOgonkow(katNap(t));
 const KAT_G = ['Poezja', 'Piosenki', 'Malarstwo', 'Fotografia', 'Kulinaria'], katG = t => KAT_G.find(n => katKlucz(n) === katKlucz(t)) || null;   /* gotowe kategorie */
 function KATEGORIE() { const M = new Map(); AUTORZY().concat(SIEC_K, autorJest(AUT) ? [] : [{ ...AUT, ksiazki: KS.filter(B => !B.zew) }]).forEach(a =>   /* + półki bez formularza (tylko tutaj) */ (a.ksiazki || []).forEach(B => { const k = katKlucz(B.kat); if (!k) return; if (!M.has(k)) M.set(k, { n: katG(B.kat) || katNap(B.kat), L: [] }); M.get(k).L.push({ B, a }); })); return M; }
 function dwieTabl(D) { const st = D.querySelector('.tabl'); if (st) st.remove(); const R = document.createElement('div'); R.className = 'tablR';
+  /* KATEGORIE WYŁĄCZONE: zostaje sama tabliczka „Województwa” — bez kliknięcia. Kod kategorii (polkiK, KATEGORIE) zostaje nieużywany, gdyby się kiedyś przydał. */
+  if (!KAT_WL) { const b = document.createElement('div'); b.className = 'tabl'; b.style.cursor = 'default'; b.textContent = 'Województwa'; R.appendChild(b); D.appendChild(R); return D; }
   [['woj', 'Województwa'], ['kat', 'Kategorie']].forEach(([t, n]) => { const b = document.createElement('div'); b.className = 'tabl wroc' + (aTryb === t ? '' : ' tablOff'); b.textContent = n;
-    b.onclick = () => { if (aTryb === t && !aWoj && !aKat) return; aTryb = t; aWoj = aMiasto = aAut = null; aKat = null; rysujAutorow(); }; R.appendChild(b); });
+    b.onclick = () => { if (t === 'kat') wczytajSiec(); if (aTryb === t && !aWoj && !aKat) return; aTryb = t; aWoj = aMiasto = aAut = null; aKat = null; rysujAutorow(); }; R.appendChild(b); });
   D.appendChild(R); return D; }
 function polkiK() { const KM = KATEGORIE(), gi = k => { const i = KAT_G.findIndex(n => katKlucz(n) === k); return i < 0 ? 99 : i; }, klu = [...KM.keys()].sort((x, y) => gi(x) - gi(y) || KM.get(x).n.localeCompare(KM.get(y).n, 'pl')),
     dK = () => dwieTabl(deskaA('Kategorie', klu.map(k => tomA(KM.get(k).n, odm(KM.get(k).L.length, 'tomik', 'tomiki', 'tomików'), kolA(k), false, k === aKat, () => { aKat = k; rysujAutorow(); })), null, 'kat'));
@@ -2060,8 +2083,8 @@ function polkiK() { const KM = KATEGORIE(), gi = k => { const i = KAT_G.findInde
   const kto = x => nazwaA(x.a) || String(x.B.autor || ''), ks = g.L.slice().sort((x, y) => kto(x).localeCompare(kto(y), 'pl') || String(x.B.tytul || '').localeCompare(String(y.B.tytul || ''), 'pl'))
     .map(({ B }) => { const d = document.createElement('div'); d.className = 'tom'; d.appendChild(okladkaEl(B)); d.onclick = () => otworz(B); return d; });
   return [['kat', dK()], ['kb:' + aKat, deskaA(g.n, ks, () => { aKat = null; rysujAutorow(); }, 'kb:' + aKat)]]; }
-function polkiA() { const A = AUTORZY(), W = alfaPl([...new Set(A.map(a => a.woj))]), wA = w => A.filter(a => a.woj === w), mA = (w, m) => wA(w).filter(a => a.miasto === m);
-  const dW = () => dwieTabl(deskaA('Województwa', W.map(w => tomA(duzaW(w), odm(new Set(wA(w).map(a => a.miasto)).size, 'miejscowość', 'miejscowości', 'miejscowości'), kolA(w), false, w === aWoj, () => wybierzA(w, null, null))), null, 'woj'));
+function polkiA() { const A = AUTORZY(), W = WOJ, wA = w => A.filter(a => a.woj === w), mA = (w, m) => wA(w).filter(a => a.miasto === m);
+  const dW = () => dwieTabl(deskaA('Województwa', W.map(w => tomA(duzaW(w), ilePisarzy(w) == null ? '' : odm(ilePisarzy(w), 'pisarz', 'pisarzy', 'pisarzy'), kolA(w), false, w === aWoj, () => wybierzA(w, null, null))), null, 'woj'));
   if (UL.otw && UL.kod) return [['ul', ulDeska()], ['szuk', deskaSzukaj()]];
   if (aTryb === 'kat') return polkiK();   /* otwarte ulubione: na górnej desce one, na dolnej wyszukiwarka */
   if (!aWoj) return [['woj', dW()], ['szuk', deskaSzukaj()]];
@@ -2102,6 +2125,7 @@ function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi',
     W.filter(w => bezOgonkow(w.nazwa).split(/\s+/).some(x => x.startsWith(n))).slice(0, 5).forEach(w => { const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
       r.className = 'szukRzad'; a.className = 'szukNazwa'; a.textContent = w.nazwa; b.className = 'szukTyp'; b.textContent = ' · ' + w.typ; r.append(a, b); r.onclick = () => idz(w); lista.appendChild(r); }); };
   inp.onkeydown = e => { e.stopPropagation(); if ((e.key === 'Enter' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length)) && szukCel) { e.preventDefault(); idz(szukCel); } else if (e.key === 'Escape') { inp.value = ''; czysc(); } };
+  inp.onfocus = () => wczytajSiec(); addEventListener('siec-zmiana', () => { if (inp.value.trim().length >= 3 && document.activeElement === inp) inp.oninput(); });
   szukDeska = D; return D; }
 /* MAPA POEZJI: każdy pisarz z zaznaczonym miejscem natchnienia to złota kropka; klik prowadzi na jego półkę (jak wyszukiwarka) */
 let mapaP = null, mapaWarstwa = null;
@@ -2122,7 +2146,7 @@ function lokStart(L) { LOK.pierwszy = true; if (LOK.kropka) mapaP.setView(LOK.kr
       else { LOK.kropka.setLatLng(ll); LOK.kolo.setLatLng(ll).setRadius(r); }
       if (LOK.pierwszy) { LOK.pierwszy = false; mapaP.setView(ll, Math.max(mapaP.getZoom(), 13)); } },
     () => { lokStop(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }); }
-function otworzMapePoezji() { let o = $('mapaP');
+function otworzMapePoezji(dorysuj) { let o = $('mapaP'); if (!dorysuj) { wczytajSiec(); if (!otworzMapePoezji.s) { otworzMapePoezji.s = 1; addEventListener('siec-zmiana', () => { const m = $('mapaP'); if (m && !m.hidden) otworzMapePoezji(true); }); } }
   if (!o) { document.body.insertAdjacentHTML('beforeend', '<div id="mapaP" hidden><div class="mapaGora"><button id="mapaWroc">← Półka</button><b>Mapa poezji</b></div><div id="mapaM"></div></div>'); o = $('mapaP');
     $('mapaWroc').onclick = () => { o.hidden = true; lokStop(); }; o.addEventListener('keydown', e => { if (e.key === 'Escape') { o.hidden = true; lokStop(); } }); }
   o.hidden = false;
@@ -2135,9 +2159,9 @@ function otworzMapePoezji() { let o = $('mapaP');
       k.bindTooltip(G.map(nazwaA).join(', '), { direction: 'top', offset: [0, -8] });
       if (G.length === 1) k.on('click', () => idz(G[0]));
       else { const d = document.createElement('div'); d.className = 'mapaLista'; G.forEach(a => { const b = document.createElement('button'); b.textContent = nazwaA(a); b.onclick = () => idz(a); d.appendChild(b); }); k.bindPopup(d); } });
-    if (pkt.length > 1) mapaP.fitBounds(pkt, { padding: [60, 60], maxZoom: 9 }); else if (pkt.length) mapaP.setView(pkt[0], 9);
+    if (dorysuj) return; if (pkt.length > 1) mapaP.fitBounds(pkt, { padding: [60, 60], maxZoom: 9 }); else if (pkt.length) mapaP.setView(pkt[0], 9);
   }).catch(() => { if (!$('mapaM').querySelector('.mapaBrak')) $('mapaM').insertAdjacentHTML('beforeend', '<div class="mapaBrak" style="color:#e6d3a3">Mapa potrzebuje internetu</div>'); }); }
-function wybierzA(w, m, a) { UL.otw = false; aTryb = 'woj'; aKat = null; aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
+function wybierzA(w, m, a) { if (w) wczytajWoj(w); UL.otw = false; aTryb = 'woj'; aKat = null; aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
 /* autor: okładka ze zdjęciem pojawia się i płynnie jedzie w bok nad pierwszą książkę; obok wyłania się opis */
 function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = D && D.querySelector('.pisarz'), dol = P.children[1], a = AUTORZY().filter(x => x.woj === aWoj && x.miasto === aMiasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl'))[aAut];
   if (!T || !dol || !a) return; const ok = () => nr === aRuch && T.isConnected, czekaj = (ms, f) => setTimeout(() => { if (ok()) f(); }, bezRuchu ? 0 : ms);
@@ -2166,7 +2190,7 @@ $('pHtml').onclick = e => { e.currentTarget.blur(); zapiszHtmlPrzegl(e.currentTa
 $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTarget); }; $('pPlik').onchange = () => { const f = $('pPlik').files[0]; if (f) wczytajPolkeZ(f, $('pWczytaj')); };
 
 (async () => {
-  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); }   /* każda półka do czytania ma „Wszystkich pisarzy” — bez formularza widać ją tylko w Kategoriach */ document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } wczytajSiec();
+  if (CZ) { KS = (CZ.ksiazki || []).map(norma); RZ = rzedyZ(CZ.polki); AUT = autorZ(CZ.autor); { $('pMoja').classList.add('jest'); $('pWsz').classList.add('jest'); }   /* każda półka do czytania ma „Wszystkich pisarzy” — bez formularza widać ją tylko w Kategoriach */ document.querySelector('#polka h1').textContent = GLOWNA ? 'Wierszarium' : CZ.nazwa || 'Półka'; if (GLOWNA) { document.title = 'Wierszarium'; $('pMoja').textContent = 'Półka Wierszarium'; } listaSieci();
     if (GLOWNA) { const red = redWczytaj(), W = await Promise.race([red, new Promise(r => setTimeout(() => r(null), 1200))]);   /* książki redakcji: chwilę na nie czekamy, żeby stanęły na półce razem z resztą; spóźnione dochodzą potem */
       if (W) redNaPolke(W); else red.then(W => { if (redNaPolke(W) && trybA === 'moja' && !$('polka').hidden) rysujPolke(); }); }
     return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
@@ -2735,16 +2759,19 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 .nowNap svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.7)); }
 @keyframes nowLew { from { transform: translateY(-5px); } to { transform: translateY(4px); } }
 body.tel .nowP { top: 108px; height: 100px; gap: 3px; } body.tel .nowG { width: 24px; height: 100px; } body.tel .nowG span { line-height: 24px; } body.tel .nowG:hover { transform: rotate(7deg); }
+.nowNap.klik { pointer-events: auto; cursor: pointer; } .nowNap.czeka { opacity: .55; }   /* przed kliknięciem napis jest przyciskiem; po nim — jak dawniej, tylko ozdoba przy grzbietach */
 @media (prefers-reduced-motion: reduce) { .nowNap { animation: none; } }
 </style>
 <script>
 (function(){
-  if (!window.POLKA_CZYTANIE || !document.body.classList.contains('glowna')) return;
+  const NOWOSCI_WL = false;   /* NOWOŚCI WYŁĄCZONE (pytały wszystkich pisarzy) — kod zostaje nieużywany */
+  if (!NOWOSCI_WL || !window.POLKA_CZYTANIE || !document.body.classList.contains('glowna')) return;
   const ILE = 10, TEL = document.body.classList.contains('tel');
   const P = document.createElement('div'); P.className = 'nowP'; P.hidden = true;
   const N = document.createElement('div'); N.className = 'nowNap'; N.hidden = true;
-  N.innerHTML = '<span>Nowości</span><svg viewBox="0 0 46 18" width="46" height="18"><path d="M2 9h36" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M31 2.5l10 6.5-10 6.5" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
-  let L = [], lista = null;
+  N.title = 'Pokaż nowości'; N.innerHTML = '<span>Nowości</span><svg viewBox="0 0 46 18" width="46" height="18"><path d="M2 9h36" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M31 2.5l10 6.5-10 6.5" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  let L = [], lista = null, wolane = false;
+  N.onclick = () => { if (wolane) return; wolane = true; N.classList.add('czeka'); wczytajSiec().then(() => { N.classList.remove('czeka'); zbierz(); }); };
   /* nowości: książki z półek sieci z datą publikacji; data z przyszłości (źle ustawiony zegar u pisarza) się nie liczy */
   function zbierz() { const granica = Date.now() + 864e5;
     L = SIEC.flatMap(p => p.ksiazki.map(B => ({ B, p }))).filter(x => +x.B.nowData > 0 && +x.B.nowData <= granica).sort((a, b) => b.B.nowData - a.B.nowData).slice(0, ILE);
@@ -2755,12 +2782,49 @@ body.tel .nowP { top: 108px; height: 100px; gap: 3px; } body.tel .nowG { width: 
     if (P.parentNode !== D) D.append(P, N);
     const l = D.querySelector('.szukLista'); if (l && l !== lista) { lista = l; new MutationObserver(ustaw).observe(l, { childList: true }); }
     P.hidden = !L.length || !!(l && l.children.length);   /* podpowiedzi wyszukiwarki rozwijają się w tym samym miejscu */
-    N.hidden = true; if (!P.hidden && !TEL) { N.hidden = false; N.hidden = N.getBoundingClientRect().right + 14 > P.getBoundingClientRect().left; }
+    const lp = !!(l && l.children.length); N.classList.toggle('klik', !wolane);
+    if (!wolane) N.hidden = lp; else { N.hidden = true; if (!P.hidden && !TEL) { N.hidden = false; N.hidden = N.getBoundingClientRect().right + 14 > P.getBoundingClientRect().left; } }
     dispatchEvent(new Event('resize-nowosci')); }
   new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true });
   new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', ustaw);
-  addEventListener('siec-zmiana', zbierz); wczytajSiec().then(zbierz);
+  addEventListener('siec-zmiana', () => { if (wolane) zbierz(); }); ustaw();
+})();
+</script>
+<script>
+/* ===== GORĄCE – POLECAMY! (tylko półka główna, „Wszyscy pisarze”, dolna półka — w miejscu dawnych nowości): książki z listy ulubionych pod stałym kodem EDEK-1977.
+   Kto wejdzie w Ulubione tym kodem i kliknie serduszko przy tomiku — tomik staje tutaj; odkliknie — znika. Bez szukania w sieci: jeden odczyt listy z Firebase
+   i „midi” tylko tych pisarzy, których tomiki są na liście. Do 10 tomików, ostatnio dodany z lewej; wygląd jak dawne nowości (grzbiety). ===== */
+(function(){
+  if (!window.POLKA_CZYTANIE || !document.body.classList.contains('glowna')) return;
+  const KOD = 'EDEK-1977', ILE = 10, TEL = document.body.classList.contains('tel');
+  const P = document.createElement('div'); P.className = 'nowP'; P.hidden = true;
+  const N = document.createElement('div'); N.className = 'nowNap'; N.hidden = true;
+  N.innerHTML = '<span>Gorące – polecamy!</span><svg viewBox="0 0 46 18" width="46" height="18"><path d="M2 9h36" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M31 2.5l10 6.5-10 6.5" stroke="#d8b46a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+  let lista = [], L = [], lp = null, wcz = false; const G = new Map();   /* G: adres półki → jej tomiki („midi”), pobrane tylko dla tej listy */
+  const znajdz = e => { const a = bezWww(e.a), tu = B => bezWww(B._adr || '') === a && String(B._id0) === String(e.i);
+    if (MOJ_ADRES && a === bezWww(MOJ_ADRES)) return KS.find(B => !B.zew && String(B.id) === String(e.i)) || null;
+    for (const p of SIEC.concat(SIEC_K)) { const B = p.ksiazki.find(tu); if (B) return B; }
+    return (G.get(a) || UL.obce.get(a) || []).find(tu) || null; };
+  function dociagnij() { [...new Set(lista.map(e => e.a))].forEach((a, n) => { const k = bezWww(a); if (G.has(k) || (MOJ_ADRES && k === bezWww(MOJ_ADRES))) return; G.set(k, []);
+    danePolki(adresPolki(a)).then(d => { if (!d) return; G.set(k, (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'g' + n + '-' + B.id, _adr: a, _id0: B.id }))); zbierz(); }).catch(() => {}); }); }
+  function zbierz() { L = lista.slice().reverse().map(znajdz).filter(Boolean).slice(0, ILE);
+    P.innerHTML = ''; L.forEach(B => { const g = document.createElement('button'), t = document.createElement('span'), tyt = String(B.tytul || '').replace(/\s+/g, ' ').trim();
+      g.className = 'nowG'; g.style.setProperty('--kol', B.kolor); g.title = [tyt, B.autor].filter(Boolean).join(' — '); t.textContent = tyt; g.appendChild(t); g.onclick = () => { g.blur(); otworz(B); }; P.appendChild(g); });
+    ustaw(); }
+  function wczytaj() { ulCzytaj(KOD).then(x => { lista = x; dociagnij(); zbierz(); }).catch(() => {}); }
+  function ustaw() { const pol = document.getElementById('polka'), D = pol && !pol.hidden ? document.querySelector('#regal > .deska[data-k="szuk"]') : null; if (!D) return;
+    if (!wcz) { wcz = true; wczytaj(); }
+    if (P.parentNode !== D) D.append(P, N);
+    const l = D.querySelector('.szukLista'); if (l && l !== lp) { lp = l; new MutationObserver(ustaw).observe(l, { childList: true }); }
+    P.hidden = !L.length || !!(l && l.children.length);   /* podpowiedzi wyszukiwarki rozwijają się w tym samym miejscu */
+    N.hidden = true; if (!P.hidden && !TEL) { N.hidden = false; N.hidden = N.getBoundingClientRect().right + 14 > P.getBoundingClientRect().left; }
+    dispatchEvent(new Event('resize-nowosci')); }
+  new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true });
+  new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', ustaw); addEventListener('siec-zmiana', () => { if (lista.length) zbierz(); });
+  addEventListener('ul-zmiana', () => { if (UL.kod === KOD) { lista = UL.lista.slice(); dociagnij(); zbierz(); } });   /* serduszko klikane pod kodem EDEK-1977 — od razu widać zmianę */
+  ustaw();
 })();
 </script>
 </body>

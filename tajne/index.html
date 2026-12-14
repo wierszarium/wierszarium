@@ -43,7 +43,9 @@
   .okladka::before { content: ''; position: absolute; inset: 2.2em 2em 2.2em 3.4em; border: .12em solid rgba(216,180,106,.75); border-radius: .3em; box-shadow: inset 0 0 0 .35em rgba(0,0,0,0), inset 0 0 0 .47em rgba(216,180,106,.35); }
   .okladka .tyt { position: absolute; left: 15%; right: 10%; top: 24%; text-align: center; font: 700 2.5em/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .03em; color: var(--zloto); text-shadow: 0 .05em .1em rgba(0,0,0,.6); overflow-wrap: break-word; }
   .okladka .wzor { position: absolute; left: 22%; right: 16%; top: 54%; padding: .25em 0; text-align: center; font: 700 1.9em Georgia, serif; letter-spacing: .25em; text-transform: uppercase; color: var(--zloto); border-top: 1px solid rgba(214,178,106,.6); border-bottom: 1px solid rgba(214,178,106,.6); text-shadow: 0 .05em .1em rgba(0,0,0,.6); }
-  .okladka .tyt { white-space: pre-line; }   /* tytuł z pliku może mieć własny podział na linijki */
+  .okladka .tyt { white-space: pre-line; }
+  .okladka .obw { position: absolute; top: 1.05em; right: -2.35em; z-index: 2; width: 8.6em; padding: .22em 0 .26em; transform: rotate(40deg); text-align: center; pointer-events: none;
+    font: italic 700 1.55em/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .04em; color: #2a1a0e; background: linear-gradient(180deg, #f2dc9e, #cfac5f 55%, #a98540); box-shadow: 0 .12em .3em rgba(0,0,0,.55); }   /* tytuł z pliku może mieć własny podział na linijki */
   .okladka .wzor.napis { text-transform: none; letter-spacing: .03em; font: italic 700 2.15em/1.3 Georgia, serif; top: 52%; left: 15%; right: 10%; padding: .3em 0; }
   .kg { position: absolute; inset: 0; } .kgTyt { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font: 600 72px/1 'Caveat', 'Segoe Script', 'Brush Script MT', cursive; color: #3a2410; }
   .kgOp { position: absolute; left: 40px; right: 40px; top: 270px; text-align: center; font: italic 16px/1.55 Georgia, serif; color: #4a3420; }
@@ -737,7 +739,11 @@ const miejscePod = i => PH - MB / Q - 16 - goraPod(i) >= 18;                    
 const nowaKsiazka = () => ({ id: Date.now() + Math.floor(Math.random() * 1000), tytul: 'Nowa książka', autor: '', kolor: KOLORY[KS.length % KOLORY.length], format: 'pion', marg: { l: 0, p: 0 }, piesni: {}, oprawa: { typ: 'klej', mm: 0, pokaz: false }, okl: { pokaz: false, s: [nowaStr(), nowaStr(), nowaStr(), nowaStr()] }, uklad: { typ: 'srodek', od: 1 }, strony: [nowaStr(), nowaStr()] });
 
 // ===== PÓŁKA =====
+/* OBWOLUTKA „NOWOŚĆ”: tomik opublikowany jako nowość (data nowData wpisana przy „Zapisz zip do publikacji”) przez 7 dni nosi złotą szarfę w rogu okładki —
+   u artysty na półce, we „Wszystkich pisarzach” i w Ulubionych. Nic się nie pobiera: data leży w samym tomiku; po tygodniu szarfa znika sama. Tylko na opublikowanych półkach (w edytorze jest złota ramka). */
+const nowTydz = B => { const t = +(B && B.nowData) || 0, n = Date.now(); return t > 0 && t <= n + 864e5 && n - t < 7 * 864e5; };
 function okladkaEl(B) { const d = document.createElement('div'); d.className = 'okladka'; d.style.setProperty('--kol', B.kolor);
+  if (nowTydz(B)) { const o = document.createElement('span'); o.className = 'obw'; o.textContent = 'Nowość'; d.appendChild(o); }   /* obwolutka „Nowość” przez tydzień od publikacji */
   const t = document.createElement('div'); t.className = 'tyt'; t.textContent = B.tytul; const a = document.createElement('div'); a.className = 'aut'; a.textContent = B.autor; d.append(t, a);
   if (B.napis) { const w = document.createElement('div'); w.className = 'wzor napis'; w.textContent = B.napis; d.appendChild(w); }   /* napis na środku okładki */
   if (!CZ && B.id === 'demo-alicja-gotuje') { const w = document.createElement('div'); w.className = 'wzor'; w.textContent = 'wzór'; d.appendChild(w); }   /* w edytorze: ta książka to wzór, jak układać własną */
@@ -2412,8 +2418,11 @@ function tabTex(linie, w, h, tlo) { return plotno(w, h, (x) => {
 function grzbiet(B) { return plotno(64, 320, (x, w, h) => { x.fillStyle = B.kolor || '#5a1f1a'; x.fillRect(0, 0, w, h);
   const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(.3, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
   x.fillStyle = '#d8b46a'; x.fillRect(4, 16, w - 8, 3); x.fillRect(4, h - 19, w - 8, 3);
-  const t = String(B.tytul || '').replace(/\s+/g, ' ').trim(); x.save(); x.translate(w / 2, h / 2); x.rotate(Math.PI / 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#efd894';
-  dopasuj(x, t, h - 50, 26, 'bold #px Georgia'); x.fillText(t, 0, 1); x.restore(); }); }
+  const nowa = nowTydz(B);   /* obwolutka „Nowość” na grzbiecie: złoty pasek u góry przez tydzień od publikacji */
+  if (nowa) { const zl = x.createLinearGradient(0, 0, 0, 44); zl.addColorStop(0, '#f2dc9e'); zl.addColorStop(.55, '#cfac5f'); zl.addColorStop(1, '#a98540'); x.fillStyle = zl; x.fillRect(0, 26, w, 44);
+    x.fillStyle = '#2a1a0e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic bold 12px Georgia'; x.fillText('Nowość', w / 2, 48); }
+  const t = String(B.tytul || '').replace(/\s+/g, ' ').trim(); x.save(); x.translate(w / 2, nowa ? h / 2 + 30 : h / 2); x.rotate(Math.PI / 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#efd894';
+  dopasuj(x, t, nowa ? h - 110 : h - 50, 26, 'bold #px Georgia'); x.fillText(t, 0, 1); x.restore(); }); }
 const SYLW = plotno(128, 160, (x, w, h) => { x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, w, h); x.fillStyle = '#b9a27a'; x.beginPath(); x.arc(64, 60, 28, 0, 7); x.fill(); x.beginPath(); x.ellipse(64, 160, 52, 56, 0, 0, 7); x.fill(); });
 
 /* ---------- budowanie: bryły, kolizje (prostokąty jak w Tabby), bloki dla kamery ---------- */
@@ -3205,7 +3214,7 @@ function zbierzKat() { KATP = []; if (!KAT_WL) return;   /* kategorie wyłączon
   [...M.entries()].sort((a, b) => gi(a[0]) - gi(b[0]) || a[1].n.localeCompare(b[1].n, 'pl')).forEach(([k, v]) => { const L = v.L.slice().sort((x, y) => String(x.tytul || '').localeCompare(String(y.tytul || ''), 'pl'));
     for (let i = 0; i < L.length; i += 60) KATP.push({ nazwa: v.n, kat: true, klucz: k, ks: L.slice(i, i + 60), a: { foto: '' }, miasto: '', woj: '' }); }); }
 function zbierz() { zbierzKat(); const A = AUTORZY().filter(a => a && a.woj && a.miasto);
-  PIS = A.map(a => ({ a, nazwa: nazwaA(a), woj: a.woj, miasto: a.miasto, ks: (a.ksiazki || []).filter(B => B && !B.zew && B.napis !== DOR) })).filter(p => p.ks.length);
+  PIS = A.map(a => ({ a, nazwa: nazwaA(a), woj: a.woj, miasto: a.miasto, ks: (a.ksiazki || []).filter(B => B && !B.zew) }))   /* tomiki „Dla dorosłych” też stoją na regałach — napis na okładce mówi sam za siebie */.filter(p => p.ks.length);
   return WOJ.map(w => ({ woj: w, lista: PIS.filter(p => p.woj === w).sort((x, y) => x.miasto.localeCompare(y.miasto, 'pl') || x.nazwa.localeCompare(y.nazwa, 'pl')) })); }
 
 /* ---------- droga do celu: złota ścieżka na podłodze i słup światła nad regałem ---------- */

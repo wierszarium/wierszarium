@@ -844,7 +844,8 @@ function idz(cel, potem) {
   let koniec = false; const fin = () => { if (koniec) return; koniec = true; kartka.remove(); leci = false; if (!K) return; rysuj(); if (potem) potem(); };   /* książka zamknięta w trakcie przewracania (powrót na półkę) — nie ma już czego rysować */
   kartka.addEventListener('transitionend', fin); setTimeout(fin, 1000); }
 
-function otworz(B) { ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
+function otworz(B) { if (B && B._lekka) { if (B._czeka) return; B._czeka = true; dociagnijTresc(B).then(() => otworz(B), () => ulInfo('Nie udało się pobrać tej książki')).finally(() => { B._czeka = false; }); return; }   /* książka z sieci: najpierw jej treść */
+  ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
   $('kTytul').value = B.tytul; $('kAutor').value = B.autor; katUstaw(B); $('kFormat').value = B.format; rysujKolory(); dorPrzycisk(); nowPrzycisk();
   $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
@@ -1896,9 +1897,9 @@ function ulZnajdz(e) { const a = bezWww(e.a), tu = B => bezWww(B._adr || '') ===
   for (const p of SIEC.concat(SIEC_K)) { const B = p.ksiazki.find(tu); if (B) return B; }
   return (UL.obce.get(a) || []).find(tu) || null; }
 function ulDociagnij() { const juz = new Set(SIEC.concat(SIEC_K).flatMap(p => p.ksiazki.map(B => bezWww(B._adr || '')))), brak = [...new Set(UL.lista.map(e => e.a))].filter(a => bezWww(a) !== bezWww(MOJ_ADRES) && !juz.has(bezWww(a)) && !UL.obce.has(bezWww(a)));
-  brak.forEach((a, n) => { UL.obce.set(bezWww(a), []); const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
-    fetch(a, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r.text() : null).then(h => { const d = h && daneZPolki(h, a); if (!d) return;
-      UL.obce.set(bezWww(a), (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'u' + UL.obce.size + n + '-' + B.id, _adr: a, _id0: B.id }))); ulOdswiez(); }).catch(() => {}).finally(() => clearTimeout(t)); }); }
+  brak.forEach((a, n) => { UL.obce.set(bezWww(a), []);
+    danePolki(adresPolki(a)).then(d => { if (!d) return;
+      UL.obce.set(bezWww(a), (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 'u' + UL.obce.size + n + '-' + B.id, _adr: a, _id0: B.id }))); ulOdswiez(); }).catch(() => {}); }); }
 function ulOdswiez() { ulSerce(); if (CZ && !$('polka').hidden && trybA === 'moja') rysujPolke(); }
 function ulSerce() { const b = $('kSerce'); if (!b) return; b.hidden = !UL.ks; const j = ulJest(UL.ks); b.classList.toggle('wl', j); b.title = j ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'; }
 function ulKsiazka(B) { UL.ks = ulKlucz(B); ulSerce(); lbKsiazka(); }
@@ -1950,12 +1951,30 @@ if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrz
   if (/^[A-Z]{4}-[0-9]{4}$/.test(k)) ulCzytaj(k).then(L => { UL.kod = k; UL.lista = L; ulDociagnij(); ulOdswiez(); }).catch(() => {}); }
 function daneZPolki(html, baza) { const z = '<script>window.POLKA_CZYTANIE = '; let i = -1;
   while ((i = html.indexOf(z, i + 1)) >= 0) { const j = html.indexOf(';<\/script>', i); if (j < 0) break; try { return JSON.parse(html.slice(i + z.length, j).replace(/"foto\//g, '"' + baza + 'foto/')); } catch (e) {} } return null; }
+/* pobieranie z sieci: limit 25 s (słaby zasięg), bez wyjątków — brak pliku to null */
+const pobierz = (u, jak) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 25000); return fetch(u, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r[jak]() : null).catch(() => null).finally(() => clearTimeout(t)); };
+const zFoto = (t, u) => { try { const d = JSON.parse(t.replace(/"foto\//g, '"' + u + 'foto/')); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } };
+/* „MIDI” PISARZA: półka pyta każdą półkę z sieci tylko o malutki pisarz.json (autor + okładki tomików, bez treści). Treść (polka.json) pobiera się dopiero,
+   gdy ktoś otworzy książkę tego pisarza — i tylko jego. Starsze półki bez pisarz.json czytane są jak dawniej: polka.json, a w ostateczności cały index.html. */
+function danePolki(u) { return pobierz(u + 'pisarz.json', 'text').then(t => { const d = t && zFoto(t, u); if (d && d.lekka) { d.ksiazki = (Array.isArray(d.ksiazki) ? d.ksiazki : []).map(B => ({ ...B, strony: [], piesni: {}, _lekka: true })); return d; }
+  return pobierz(u + 'polka.json', 'text').then(t => (t && zFoto(t, u)) || pobierz(u, 'text').then(h => h && daneZPolki(h, u))); }); }
+const TRESC = new Map();   /* adres półki → obietnica jej polka.json (pobiera się raz) */
+function dociagnijTresc(B) { const u = adresPolki(B._adr); if (!TRESC.has(u)) TRESC.set(u, pobierz(u + 'polka.json', 'text').then(t => (t && zFoto(t, u)) || pobierz(u, 'text').then(h => h && daneZPolki(h, u))));
+  return TRESC.get(u).then(d => { if (!d) { TRESC.delete(u); throw new Error('treść'); } const M = new Map((Array.isArray(d.ksiazki) ? d.ksiazki : []).map(x => [String(x.id), x]));
+    const wszystkie = SIEC.concat(SIEC_K).flatMap(p => p.ksiazki).concat([...UL.obce.values()].flat()).filter(x => x._lekka && bezWww(adresPolki(x._adr)) === bezWww(u));
+    wszystkie.forEach(x => { const z = M.get(String(x._id0)); if (!z) return; const id = x.id, adr = x._adr, id0 = x._id0; Object.assign(x, JSON.parse(JSON.stringify(z))); x.id = id; x._adr = adr; x._id0 = id0; delete x.zew; delete x.demo; norma(x); x._lekka = false; });
+    if (B._lekka) throw new Error('treść'); }); }
+/* sieć zaczyna się pobierać dopiero, gdy półka już stoi — pierwszy ekran nie walczy o łącze z półkami pisarzy */
+const poPolce = new Promise(r => { const go = () => setTimeout(r, 300); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); });
+/* pisarze dopisują się na „Wszystkich pisarzy” w miarę, jak odpowiadają ich półki — nikt nie czeka na najwolniejszą; przerysowanie najwyżej co pół sekundy */
+let siecOdsw = 0;
+function siecZmiana() { if (siecOdsw) return; siecOdsw = setTimeout(() => { siecOdsw = 0; if (CZ && trybA === 'wsz' && aAut == null && !$('polka').hidden) rysujAutorow(true); dispatchEvent(new Event('siec-zmiana')); }, 500); }
 function wczytajSiec() { if (siecObietnica) return siecObietnica; const ja = bezWww(adresPolki(location.origin + location.pathname));
-  const pobierz = (u, jak) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000); return fetch(u, { cache: 'no-cache', signal: c.signal }).then(r => r.ok ? r[jak]() : null).catch(() => null).finally(() => clearTimeout(t)); };
-  siecObietnica = pobierz(ADRES_SIECI, 'json').then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
-    return Promise.all(A.map((u, n) => pobierz(u, 'text').then(h => { const d = h && daneZPolki(h, u), a = d && autorZ(d.autor); if (!a) return null;
-      return { ...a, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) }; }))); })
-    .then(W => { const W2 = (W || []).filter(Boolean); SIEC = W2.filter(p => !p._bezF); SIEC_K = W2.filter(p => p._bezF); if (CZ && trybA === 'wsz' && aAut == null) rysujAutorow(true); if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
+  siecObietnica = poPolce.then(() => pobierz(ADRES_SIECI, 'json')).then(L => { const A = [...new Set((Array.isArray(L) ? L : []).map(adresPolki).filter(u => /^https?:\/\//i.test(u)))].filter(u => bezWww(u) !== ja);
+    return Promise.all(A.map((u, n) => danePolki(u).then(d => { const a = d && autorZ(d.autor); if (!a) return;
+      const p = { ...a, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) };
+      (p._bezF ? SIEC_K : SIEC).push(p); siecZmiana(); }))); })
+    .then(() => { if (UL.kod) { ulDociagnij(); ulOdswiez(); } });
   return siecObietnica; }
 const duzaW = w => w ? w[0].toUpperCase() + w.slice(1) : w;
 const nazwaA = a => [a.imie, a.nazwisko].filter(Boolean).join(' ');

@@ -268,6 +268,7 @@ body.czyt #prawaKol { display: none !important; }
   .tom.pisarz.grzb .grzbA { opacity: 1; pointer-events: auto; }
   body.tel .opisA { transition: opacity 1s ease, left .6s ease, width .6s ease; }
   #mapaP { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #1a0f08; } #mapaP[hidden] { display: none; }
+  #mapaP .mapaOstrz { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 1200; padding: 8px 18px; border-radius: 8px; background: rgba(26,15,8,.88); border: 1px solid #a98540; color: #e6d3a3; font: italic 15px Georgia, serif; pointer-events: none; white-space: nowrap; } #mapaP .mapaOstrz[hidden] { display: none; }
   .mapaGora { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 16px; } .mapaGora b { font: 600 22px Georgia, serif; letter-spacing: .06em; color: var(--zloto); }
   #mapaM { position: relative; flex: 1; background: #2a1a0e; } .mapaLista button { display: block; width: 100%; margin: 4px 0; padding: 5px 10px; font: 14px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 6px; cursor: pointer; } .mapaLista button:hover { background: #f3e3c3; } body.tel .szukLista { min-height: 80px; }
   .tasma > .tom:first-child { margin-left: auto; } .tasma > .tom:last-child { margin-right: auto; }
@@ -2159,7 +2160,7 @@ function lokStart(L) { LOK.pierwszy = true; if (LOK.kropka) mapaP.setView(LOK.kr
       else { LOK.kropka.setLatLng(ll); LOK.kolo.setLatLng(ll).setRadius(r); }
       if (LOK.pierwszy) { LOK.pierwszy = false; mapaP.setView(ll, Math.max(mapaP.getZoom(), 13)); } },
     () => { lokStop(); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }); }
-function otworzMapePoezji(dorysuj) { let o = $('mapaP'); if (!dorysuj) { wczytajSiec(); if (!otworzMapePoezji.s) { otworzMapePoezji.s = 1; addEventListener('siec-zmiana', () => { const m = $('mapaP'); if (m && !m.hidden) otworzMapePoezji(true); }); } }
+function otworzMapePoezji(dorysuj) { let o = $('mapaP'); if (!dorysuj) { mapaOstrz(wczytajSiec()); if (!otworzMapePoezji.s) { otworzMapePoezji.s = 1; addEventListener('siec-zmiana', () => { const m = $('mapaP'); if (m && !m.hidden) otworzMapePoezji(true); }); } }
   if (!o) { document.body.insertAdjacentHTML('beforeend', '<div id="mapaP" hidden><div class="mapaGora"><button id="mapaWroc">← Półka</button><b>Mapa poezji</b></div><div id="mapaM"></div></div>'); o = $('mapaP');
     $('mapaWroc').onclick = () => { o.hidden = true; lokStop(); }; o.addEventListener('keydown', e => { if (e.key === 'Escape') { o.hidden = true; lokStop(); } }); }
   o.hidden = false;
@@ -2174,6 +2175,12 @@ function otworzMapePoezji(dorysuj) { let o = $('mapaP'); if (!dorysuj) { wczytaj
       else { const d = document.createElement('div'); d.className = 'mapaLista'; G.forEach(a => { const b = document.createElement('button'); b.textContent = nazwaA(a); b.onclick = () => idz(a); d.appendChild(b); }); k.bindPopup(d); } });
     if (dorysuj) return; if (pkt.length > 1) mapaP.fitBounds(pkt, { padding: [60, 60], maxZoom: 9 }); else if (pkt.length) mapaP.setView(pkt[0], 9);
   }).catch(() => { if (!$('mapaM').querySelector('.mapaBrak')) $('mapaM').insertAdjacentHTML('beforeend', '<div class="mapaBrak" style="color:#e6d3a3">Mapa potrzebuje internetu</div>'); }); }
+/* OSTRZEŻENIE MAPY: mapa pobiera „midi” wszystkich pisarzy (współrzędne są tylko w pisarz.json). Gdy w siec jest ponad MAPA_PROG adresów,
+   na mapie pojawia się napis, który znika sam, gdy dojdą wszystkie kropki. Przy mniejszej liczbie nic się nie pokazuje. */
+const MAPA_PROG = 300;
+function mapaOstrz(wszystko) { listaSieci().then(M => { const n = [...M.values()].reduce((q, L) => q + L.length, 0), o = $('mapaP'); if (n <= MAPA_PROG || !o) return;
+  let d = o.querySelector('.mapaOstrz'); if (!d) { d = document.createElement('div'); d.className = 'mapaOstrz'; d.textContent = 'Dużo pisarzy — mapa wczytuje się dłużej'; o.appendChild(d); }
+  d.hidden = false; Promise.resolve(wszystko).catch(() => {}).then(() => { d.hidden = true; }); }).catch(() => {}); }
 function wybierzA(w, m, a) { if (w) wczytajWoj(w); UL.otw = false; aTryb = 'woj'; aKat = null; aWoj = w; aMiasto = m; aAut = a; rysujAutorow(); }
 /* autor: okładka ze zdjęciem pojawia się i płynnie jedzie w bok nad pierwszą książkę; obok wyłania się opis */
 function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = D && D.querySelector('.pisarz'), dol = P.children[1], a = AUTORZY().filter(x => x.woj === aWoj && x.miasto === aMiasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl'))[aAut];

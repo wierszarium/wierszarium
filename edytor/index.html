@@ -1979,12 +1979,16 @@ function siecZmiana() { if (siecOdsw) return; siecOdsw = setTimeout(() => { siec
    Na starcie czytamy tylko tę listę (jeden mały plik) — okładki województw stoją na sztywno. „Midi” pisarzy pobiera się dopiero po kliknięciu województwa, i tylko z niego.
    Wszystkich naraz pytamy dopiero, gdy ktoś sięgnie po Kategorie, wyszukiwarkę, mapę albo Nowości. Adresy bez nazwy województwa nad sobą (stary zapis) dociągają się przy każdym województwie.
    Nazwy województw to zwykłe linijki bez http — starsze półki pisarzy je pomijają i dalej czytają wszystkie adresy. */
-let SIEC_W = null, siecListaObiet = null; const SIEC_ADR = new Map();   // SIEC_W: województwo ('' — bez nazwy nad sobą, 'bez' — bez województwa) → adresy
+let SIEC_W = null, siecListaObiet = null; const SIEC_ADR = new Map();
+/* SIEC_OPIS: z siec-polek.json — po „#” przy adresie administrator dopisuje „Imię Nazwisko|Miejscowość” (województwo daje nagłówek nad adresem).
+   Wyszukiwarka szuka w tym od razu, nic nie pobierając; starsze programy odcinają wszystko od „#”, więc dla nich to zwykły adres. */
+const SIEC_OPIS = new Map();   // SIEC_W: województwo ('' — bez nazwy nad sobą, 'bez' — bez województwa) → adresy
 const wojZ = t => { const k = bezOgonkow(String(t || '').replace(/\s+/g, ' ').trim()); return WOJ.find(w => bezOgonkow(w) === k) || (k === 'bez wojewodztwa' ? 'bez' : ''); };
 function listaSieci() { if (siecListaObiet) return siecListaObiet; const ja = bezWww(adresPolki(location.origin + location.pathname));
   siecListaObiet = poPolce.then(() => pobierz(ADRES_SIECI, 'json')).then(L => { const M = new Map(), juz = new Set(); let w = '';
     (Array.isArray(L) ? L : []).forEach(x => { const t = String(x || '').trim(); if (!/^https?:\/\//i.test(t)) { w = wojZ(t); return; }
-      const u = adresPolki(t), k = bezWww(u); if (k === ja || juz.has(k)) return; juz.add(k); if (!M.has(w)) M.set(w, []); M.get(w).push(u); });
+      const u = adresPolki(t), k = bezWww(u); if (k === ja || juz.has(k)) return; juz.add(k); if (!M.has(w)) M.set(w, []); M.get(w).push(u);
+      const h = t.indexOf('#'); if (h > 0 && w && w !== 'bez') { let o = t.slice(h + 1); try { o = decodeURIComponent(o); } catch (e) {} const [n, m] = o.split('|').map(q => String(q || '').replace(/\s+/g, ' ').trim()); if (n && m) SIEC_OPIS.set(k, { adr: u, nazwa: n, miasto: m, woj: w }); } });
     SIEC_W = M; siecZmiana(); return M; });
   return siecListaObiet; }
 function wczytajAdresy(A) { return Promise.all(A.map(u => { if (SIEC_ADR.has(u)) return SIEC_ADR.get(u); const n = SIEC_ADR.size;
@@ -2057,9 +2061,11 @@ function rysujAutorow(bezRuchu) { const fok = !!szukDeska && szukDeska.contains(
 let szukDeska = null, szukCel = null;
 const bezOgonkow = t => String(t || '').toLowerCase().replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e').replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o').replace(/ś/g, 's').replace(/[żź]/g, 'z');
 const nrA = (a, A) => A.filter(x => x.woj === a.woj && x.miasto === a.miasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl')).indexOf(a);   /* miejsce pisarza na półce jego miejscowości */
-function wpisySzukania() { const A = AUTORZY(), W = [], juz = new Set();
-  A.forEach(a => { const k = a.woj + '|' + a.miasto; if (!juz.has(k)) { juz.add(k); W.push({ nazwa: a.miasto, typ: 'miejscowość, ' + a.woj, woj: a.woj, miasto: a.miasto, aut: null }); } });
+function wpisySzukania() { const A = AUTORZY(), W = [], juz = new Set(), sa = new Set(A.filter(a => a._adr).map(a => bezWww(a._adr)));
+  const O = [...SIEC_OPIS.entries()].filter(([k]) => !sa.has(k)).map(([, o]) => o);   /* pisarze z siec, jeszcze niepobrani */
+  A.concat(O).forEach(a => { const k = a.woj + '|' + a.miasto; if (!juz.has(k)) { juz.add(k); W.push({ nazwa: a.miasto, typ: 'miejscowość, ' + a.woj, woj: a.woj, miasto: a.miasto, aut: null }); } });
   A.forEach(a => W.push({ nazwa: nazwaA(a), typ: 'pisarz, ' + a.miasto, woj: a.woj, miasto: a.miasto, aut: nrA(a, A) }));
+  O.forEach(o => W.push({ nazwa: o.nazwa, typ: 'pisarz, ' + o.miasto, woj: o.woj, miasto: o.miasto, aut: null, adr: o.adr }));
   return W; }
 function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi', 'wchodzi'); return szukDeska; }
   const D = document.createElement('div'); D.className = 'deska'; D.dataset.k = 'szuk'; const B = document.createElement('div'); B.className = 'szukBlok';
@@ -2068,13 +2074,15 @@ function deskaSzukaj() { if (szukDeska) { szukDeska.classList.remove('wychodzi',
   const tb = document.createElement('div'); tb.className = 'tabl'; tb.textContent = 'Wyszukiwarka'; D.append(B, tb);
   const inp = B.querySelector('input'), cien = B.querySelector('.szukCien'), lista = B.querySelector('.szukLista');
   const czysc = () => { szukCel = null; cien.textContent = ''; lista.innerHTML = ''; };
-  const idz = c => { inp.value = ''; czysc(); inp.blur(); wybierzA(c.woj, c.miasto, c.aut); };
+  const idz = c => { inp.value = ''; czysc(); inp.blur(); if (!c.adr) { wybierzA(c.woj, c.miasto, c.aut); return; }
+    /* pisarz znaleziony w siec: pobiera się tylko jego województwo, potem półka jak zwykle */
+    wczytajWoj(c.woj).then(() => { const A = AUTORZY(), a = A.find(x => x._adr && bezWww(x._adr) === bezWww(c.adr)); if (a) wybierzA(a.woj, a.miasto, nrA(a, A)); else wybierzA(c.woj, c.miasto, null); }); };
   inp.oninput = () => { const v = inp.value; czysc(); if (v.trim().length < 3) return; const n = bezOgonkow(v.trim()), W = wpisySzukania();
     const t = W.find(w => bezOgonkow(w.nazwa).startsWith(bezOgonkow(v))); if (t) { szukCel = t; cien.textContent = v + t.nazwa.slice(v.length); }
     W.filter(w => bezOgonkow(w.nazwa).split(/\s+/).some(x => x.startsWith(n))).slice(0, 5).forEach(w => { const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
       r.className = 'szukRzad'; a.className = 'szukNazwa'; a.textContent = w.nazwa; b.className = 'szukTyp'; b.textContent = ' · ' + w.typ; r.append(a, b); r.onclick = () => idz(w); lista.appendChild(r); }); };
   inp.onkeydown = e => { e.stopPropagation(); if ((e.key === 'Enter' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length)) && szukCel) { e.preventDefault(); idz(szukCel); } else if (e.key === 'Escape') { inp.value = ''; czysc(); } };
-  inp.onfocus = () => wczytajSiec(); addEventListener('siec-zmiana', () => { if (inp.value.trim().length >= 3 && document.activeElement === inp) inp.oninput(); });
+  inp.onfocus = () => listaSieci().then(M => wczytajAdresy([...M.values()].flat().filter(u => !SIEC_OPIS.has(bezWww(u)))));   /* pobiera tylko adresy bez „#Imię Nazwisko|Miejscowość” w siec */ addEventListener('siec-zmiana', () => { if (inp.value.trim().length >= 3 && document.activeElement === inp) inp.oninput(); });
   szukDeska = D; return D; }
 /* MAPA POEZJI: każdy pisarz z zaznaczonym miejscem natchnienia to złota kropka; klik prowadzi na jego półkę (jak wyszukiwarka) */
 let mapaP = null, mapaWarstwa = null;

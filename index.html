@@ -184,6 +184,7 @@
   body.tel .rzad { gap: 46px 24px; padding: 0 10px 46px; min-height: 230px; background: repeating-linear-gradient(180deg, transparent 0 208px, #1c0f07 208px 212px, #5a3520 212px 226px, #2e190d 226px 230px); }
   body.tel .tom { width: 130px; height: 184px; font-size: 4.73px; } body.tel .tom:hover { transform: none; }
   body.tel .tabl { top: 205px; left: 14px; }
+  body.tel .ytP.yt2 { top: 435px; right: 14px; }   /* telefon: YouTube na desce drugiej półki (Księga gości + Historia), serduszko Ulubione zostaje na pierwszej */
   /* KATEGORIE: dwie tabliczki na górnej desce „Wszystkich pisarzy” — wybrana świeci, druga przygaszona */
   .tablR { position: absolute; left: 28px; top: 233px; z-index: 2; display: flex; gap: 10px; } .tablR .tabl, body.tel .tablR .tabl { position: relative; left: auto; top: auto; }
   .tabl.tablOff { filter: saturate(.45) brightness(.72); } .tabl.tablOff:hover { filter: saturate(.7) brightness(.9); }
@@ -232,6 +233,7 @@ body.czyt #prawaKol { display: none !important; }
   .deska.wychodzi > :not(.tabl):not(.tablR):not(.ulP):not(.tasma):not(.kot):not(.kotZ), .deska.wychodzi .tom, .rzad.wychodzi > .tom { animation: tZnik .15s ease-in both !important; animation-delay: 0s !important; }
   #regal.swiezy > .rzad > .tom, #regal.swiezy1 > .rzad:first-child > .tom { animation: tPokaz .22s ease-out both; }
   .tasma { display: flex; gap: 34px; overflow-x: auto; scroll-behavior: smooth; padding: 0 56px; height: 236px; align-items: flex-end; scrollbar-width: none; } .tasma::-webkit-scrollbar { display: none; }
+  @media (pointer: fine) { .tasma { cursor: grab; } } .tasma.ciag, .tasma.ciag * { cursor: grabbing !important; user-select: none; }   /* komputer: taśmę można złapać myszką */
   .szukBlok { height: 236px; padding: 0 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; }   /* półka „Wyszukiwarka” (jak w dawnym Wierszarium) */
   .szukGora { width: 100%; max-width: 660px; display: flex; gap: 12px; align-items: center; } .szukMapa { flex: none; white-space: nowrap; }
   .szukPole { flex: 1; min-width: 0; width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(214,178,106,.35); border-radius: 14px; transition: border-color .25s; }
@@ -285,7 +287,7 @@ body.czyt #prawaKol { display: none !important; }
            scrollbar-width: thin; scrollbar-color: rgba(216,180,106,.45) transparent; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
   .opisA.jest { opacity: 1; } .opisA h3 { margin: 0 0 2px; font-size: 20px; color: var(--zloto); white-space: normal; } .opisA .gdzie { margin: 0 0 12px; font-style: italic; color: #b9a27a; font-size: 13px; white-space: normal; }
   body.tel .deska { height: 230px; background: linear-gradient(180deg, transparent 0 208px, #1c0f07 208px 212px, #5a3520 212px 226px, #2e190d 226px 230px); }
-  body.tel .tasma { height: 208px; gap: 18px; padding: 0 44px; } body.tel .strzP { top: 80px; width: 32px; height: 32px; } body.tel .opisA { height: 184px; font-size: 12px; } body.tel .opisA h3 { font-size: 15px; }
+  body.tel .tasma { height: 208px; gap: 18px; padding: 0 44px; } body.tel .strzP { top: 80px; width: 32px; height: 32px; } body.tel .opisA { height: 184px; font-size: 12px; } body.tel .opisA h3 { font-size: 15px; overflow-wrap: anywhere; }
   /* PEŁNY EKRAN: mały znaczek w prawym górnym rogu (tylko komputer) */
   #pelny { position: fixed; top: 10px; right: 12px; z-index: 40; width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(36,20,10,.6); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; color: #d6b26a; cursor: pointer; opacity: .7; }
   #pelny[hidden] { display: none; } #pelny:hover { opacity: 1; } #pelny svg { width: 16px; height: 16px; display: block; } #pelny .b, #pelny.wl .a { display: none; } #pelny.wl .b { display: block; }
@@ -795,7 +797,9 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     el2.onclick = () => otworzHistorie();
     const yt = document.createElement('a'); yt.className = 'ytP'; yt.href = 'https://www.youtube.com/@wierszarium'; yt.target = '_blank'; yt.rel = 'noopener'; yt.title = 'Kanał Wierszarium na YouTube';   /* po prawej na desce: prosto na kanał */
     yt.innerHTML = '<svg viewBox="0 0 24 17"><rect width="24" height="17" rx="4.5" fill="#e0443a"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>YouTube';
-    R.append(el, el2, t, yt); P.appendChild(R); } ulNaGore(P); }
+    if (document.body.classList.contains('tel')) {   /* TELEFON: bez „Pisz książkę” (edytor i tak nie działa na telefonie) — Historia i YouTube idą na półkę z Księgą gości, zostają dwie półki */
+      const G = [...P.querySelectorAll('.rzad')].pop(); if (G) { const T = [...G.querySelectorAll(':scope > .tom')].pop(); if (T) T.after(el2); else G.prepend(el2); yt.classList.add('yt2'); G.appendChild(yt); } else { R.append(el2, yt); P.appendChild(R); } }
+    else { R.append(el, el2, t, yt); P.appendChild(R); } } ulNaGore(P); }
 /* półka do czytania: plik książki przeciągnięty z pulpitu na półkę staje na „Książkach z zewnątrz” */
 if (CZ) { $('polka').addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.items || [])].some(q => q.kind === 'file')) e.preventDefault(); });
   $('polka').addEventListener('drop', async e => { const f = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (!f.length) return; e.preventDefault(); for (const x of f) await dodajKsiazkeZ(x, $('pDodaj')); }); }
@@ -2092,7 +2096,20 @@ function deskaA(nazwa, tomy, wroc, klucz) { const D = document.createElement('di
   const l = document.createElement('button'), p = document.createElement('button'); l.className = 'strzP l'; l.textContent = '◀'; p.className = 'strzP p'; p.textContent = '▶';
   l.onclick = () => T.scrollBy({ left: -T.clientWidth * .8 }); p.onclick = () => T.scrollBy({ left: T.clientWidth * .8 });
   const strz = () => { const za = T.scrollWidth > T.clientWidth + 2; l.hidden = !za || T.scrollLeft < 4; p.hidden = !za || T.scrollLeft + T.clientWidth > T.scrollWidth - 4; }; T.addEventListener('scroll', strz);
+  przeciagnij(T);
   const tb = document.createElement('div'); tb.className = 'tabl' + (wroc ? ' wroc' : ''); tb.textContent = nazwa; if (wroc) tb.onclick = wroc; D.append(T, l, p, tb); return D; }
+/* PRZECIĄGANIE MYSZKĄ (komputer): złap taśmę z książkami i ciągnij w bok — po puszczeniu jeszcze chwilę jedzie i wyhamowuje. Tylko mysz: dotyk na telefonie przewija jak dotąd.
+   Przesunięcie o więcej niż 6 px to przeciąganie — wtedy książka pod kursorem się nie otwiera. */
+function przeciagnij(T) { let d = null, raf = 0;
+  const hamuj = v => { cancelAnimationFrame(raf); const krok = () => { if (Math.abs(v) < .02) { T.style.scrollBehavior = ''; return; } T.scrollLeft -= v * 16; v *= .93; raf = requestAnimationFrame(krok); }; raf = requestAnimationFrame(krok); };
+  T.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; cancelAnimationFrame(raf); d = { x: e.clientX, s: T.scrollLeft, ruch: false, v: 0, lx: e.clientX, lt: performance.now() }; });
+  T.addEventListener('dragstart', e => { if (d) e.preventDefault(); });   /* zdjęcie okładki nie „odkleja się” przy ciągnięciu */
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x;
+    if (!d.ruch && Math.abs(dx) > 6) { d.ruch = true; T.style.scrollBehavior = 'auto'; T.classList.add('ciag'); }
+    if (!d.ruch) return; T.scrollLeft = d.s - dx; const t = performance.now(), dt = Math.max(1, t - d.lt); d.v = d.v * .6 + ((e.clientX - d.lx) / dt) * .4; d.lx = e.clientX; d.lt = t; });
+  addEventListener('pointerup', () => { if (!d) return; const b = d; d = null; if (!b.ruch) return; T.classList.remove('ciag');
+    const stop = e => { e.stopPropagation(); e.preventDefault(); }; T.addEventListener('click', stop, true); setTimeout(() => T.removeEventListener('click', stop, true), 0);   /* to było ciągnięcie, nie klik */
+    if (performance.now() - b.lt > 80) b.v = 0; hamuj(b.v); }); }
 /* KATEGORIE: osobna wyszukiwarka obok województw. Każdy tomik może mieć kategorię wpisaną w edytorze (pole „Kategoria” za „Nowość”).
    Na górnej desce „Wszystkich pisarzy” dwie tabliczki: „Województwa” (jak dotąd) i „Kategorie”. Kategorie → wszystkie tomiki z tej kategorii, od wszystkich pisarzy; klik otwiera tomik.
    Ta sama kategoria wpisana różnie („Poezja religijna”, „poezja religijna”) to jedna — z pisownią pierwszego tomiku. */
@@ -2204,7 +2221,7 @@ function wybierzA(w, m, a) { if (w) wczytajWoj(w); UL.otw = false; aTryb = 'woj'
 /* autor: okładka ze zdjęciem pojawia się i płynnie jedzie w bok nad pierwszą książkę; obok wyłania się opis */
 function autorRuch(nr, bezRuchu) { const P = $('regal'), D = P.children[0], T = D && D.querySelector('.pisarz'), dol = P.children[1], a = AUTORZY().filter(x => x.woj === aWoj && x.miasto === aMiasto).sort((x, y) => nazwaA(x).localeCompare(nazwaA(y), 'pl'))[aAut];
   if (!T || !dol || !a) return; const ok = () => nr === aRuch && T.isConnected, czekaj = (ms, f) => setTimeout(() => { if (ok()) f(); }, bezRuchu ? 0 : ms);
-  const ustaw = natychmiast => { const rD = D.getBoundingClientRect(), tas = T.parentNode, rT = tas.getBoundingClientRect(), x0 = rD.left + T.offsetLeft - tas.scrollLeft, zw = T.classList.contains('grzb'), dx = rT.left + (zw ? 4 : (parseFloat(getComputedStyle(tas).paddingLeft) || 0)) - x0;   /* zwinięty do grzbietu: pod samą ściankę */   /* książka pisarza jedzie po prostu do lewej krawędzi półki */
+  const ustaw = natychmiast => { const rD = D.getBoundingClientRect(), tas = T.parentNode, rT = tas.getBoundingClientRect(), x0 = rD.left + T.offsetLeft - tas.scrollLeft, zw = T.classList.contains('grzb'), dx = rT.left + (zw || TEL ? 4 : (parseFloat(getComputedStyle(tas).paddingLeft) || 0)) - x0;   /* telefon: także rozłożona okładka staje pod samą ścianką — opis ma więcej miejsca i nie wychodzi za półkę */   /* zwinięty do grzbietu: pod samą ściankę */   /* książka pisarza jedzie po prostu do lewej krawędzi półki */
     T.style.setProperty('--poz', `translate(${dx}px, 0)`); if (natychmiast) T.style.transition = 'none'; T.style.transform = `translate(${dx}px, 0)`; if (natychmiast) { T.offsetWidth; T.style.transition = ''; }
     const O = D.querySelector('.opisA'); if (O) { const lewy = x0 + dx + (zw ? 26 : T.offsetWidth) - rD.left + (zw ? 12 : TEL ? 16 : 34), pr = rD.width - (TEL ? 12 : 56);   /* opis do prawego końca półki, nigdy dalej */ O.style.left = lewy + 'px'; O.style.width = Math.max(150, pr - lewy) + 'px'; } };
   czekaj(380, () => { T.classList.add('lot'); ustaw(bezRuchu);
@@ -2398,7 +2415,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     }, 'ws', { t: 'Wierszarium', tyl: wstepL, spod: wstepP });
     await pokaz(KROKI1);
     if (!stop) await czekaj(400);
-    await pokaz(KROKI2);
+    if (!document.body.classList.contains('tel')) await pokaz(KROKI2);   /* na telefonie nie ma „Pisz książkę” — ten krok pomijamy */
     await ksiazka(`${rysList}<p class="adr">${adresMail}</p>`, `${rysFilm}<p class="du">${tekstFilmiki}</p><p class="adr">${adresYT}</p>`, async K => {   /* książka „Pisz książkę” otwiera się od razu na ostatniej rozkładówce: filmiki i e-mail */
       const F = K.querySelectorAll('.pwO .b p'), M = K.querySelectorAll('.pwP .a p');
       await pisz(F[0], 32); await pisz(F[1]); await czekajK(400); await pisz(M[0]); await czekajK(6500);

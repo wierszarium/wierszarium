@@ -395,6 +395,24 @@ body.czyt #prawaKol { display: none !important; }
   #pzSzyba .pzOk.maZdj { background-size: cover; background-position: center; }
   @keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
   #pzSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
+  /* POZNAJMY SIĘ NA TELEFONIE (body.tel — tylko telefon; komputer tych reguł nie czyta): szyba prawie na cały ekran, treść przewija się w środku,
+     trzy zdjęcia redakcji w jednym rzędzie, pięć okienek bibliotekarzy pod nimi, życiorys pod zdjęciem zamiast obok */
+  body.tel #pzSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; border-radius: 14px; }
+  body.tel #pzSzyba h3 { margin: 0 0 8px; font-size: 25px; }
+  body.tel #pzTresc { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  body.tel #pzSzyba .pzZdj { gap: 8px; flex-wrap: nowrap; margin-top: 4px; }
+  body.tel #pzSzyba .pzZdj figure { min-width: 0; flex: 1 1 0; white-space: normal; }
+  body.tel #pzSzyba .pzZdj img { width: min(26vw, 100px); height: min(32vw, 123px); }
+  body.tel #pzSzyba .pzZdj figcaption { margin-top: 6px; font-size: 12.5px; line-height: 1.25; }
+  body.tel #pzSzyba .pzBibT { flex: none; margin: 22px 0 10px; font-size: 18px; }
+  body.tel #pzSzyba .pzBib { gap: 6px; flex-wrap: nowrap; margin-bottom: 6px; }
+  body.tel #pzSzyba .pzOkW { flex: 1 1 0; min-width: 0; }
+  body.tel #pzSzyba .pzOk { width: min(16vw, 64px); height: min(18.5vw, 74px); }
+  body.tel #pzSzyba .pzOk svg { width: 16px; height: 16px; }
+  body.tel #pzSzyba .pzPod { font-size: 11px; white-space: normal; line-height: 1.2; }
+  body.tel #pzSzyba .pzZyc { left: 12px !important; right: 12px; bottom: 12px; padding-right: 4px; }
+  body.tel #pzSzyba .pzFun { left: 12px; font-size: 13px; }
+  body.tel #pzKontakt { inset: 58px 12px 12px; overflow-y: auto; align-items: flex-start; }
 </style>
 </head>
 <body>
@@ -936,9 +954,10 @@ function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz)
 /* klik w zdjęcie: ramka szyby zostaje, reszta znika, zdjęcie płynnie jedzie w lewy górny róg, obok pojawia się życiorys ze strony książki. Klik w zdjęcie — powrót. */
 function pzWybierz(img, Z, f) { const W = $('pzSzyba').firstChild; if (W.querySelector('.pzKlon')) return; const rw = W.getBoundingClientRect(), r = img.getBoundingClientRect();
   const k = img.cloneNode(true); k.classList.add('pzKlon'); const x0 = r.left - rw.left, y0 = r.top - rw.top; k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; k.style.width = r.width + 'px'; k.style.height = r.height + 'px'; k.style.margin = 0;   /* bez nadpisywania tła — zdjęcie bibliotekarza zostaje */ W.appendChild(k);
-  const P = document.createElement('div'); P.className = 'pzFun'; P.textContent = f || ''; P.style.top = (34 + r.height + 10) + 'px'; P.style.width = (r.width + 4) + 'px';
-  Z.style.left = (40 + r.width + 28) + 'px'; W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
-  requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = '40px'; k.style.top = '34px'; }));
+  const T = document.body.classList.contains('tel'), X0 = T ? 12 : 40, Y0 = T ? 58 : 34;   /* telefon: mniejszy margines, życiorys pod zdjęciem (body.tel w stylach) */
+  const P = document.createElement('div'); P.className = 'pzFun'; P.textContent = f || ''; P.style.top = (Y0 + r.height + (T ? 6 : 10)) + 'px'; P.style.width = (r.width + 4) + 'px';
+  Z.style.left = (40 + r.width + 28) + 'px'; if (T) Z.style.top = (Y0 + r.height + 34) + 'px'; W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = X0 + 'px'; k.style.top = Y0 + 'px'; }));
   k.onclick = () => { W.classList.remove('pzWyb'); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); img.style.visibility = ''; }, 520); }; }
 /* życiorys ze strony książki; k — powiększenie liter, jedno dla wszystkich: największe, przy którym cały życiorys redaktor naczelnej (najdłuższy) mieści się bez przewijania */
 function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'pzZyc'; let start = false;
@@ -947,7 +966,7 @@ function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'p
     if (q.a === 'c' || (!q.a && S.sr)) L.style.textAlign = 'center'; Z.appendChild(L); }); return Z; }
 function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0), L = ((D && D.redakcja) || []).slice().sort((a, b) => dl(b) - dl(a)), S = L[0] && L[0].zyciorys; if (!S) return 1.12;   /* wielkość liter dobrana do najdłuższego życiorysu */ const Z = pzZyc(S, 1); Z.style.visibility = 'hidden'; Z.style.opacity = 1; Z.style.overflow = 'hidden'; W.appendChild(Z);
   const miesci = k => { Z.querySelectorAll('span, .pzL').forEach(e => { if (e.dataset.f == null) e.dataset.f = parseFloat(e.style.fontSize) || ''; if (e.dataset.f) e.style.fontSize = (e.dataset.f * k) + 'px'; }); return Z.scrollHeight <= Z.clientHeight; };
-  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); return Math.floor(a * 100) / 100; }
+  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); a = Math.floor(a * 100) / 100; return document.body.classList.contains('tel') ? Math.min(a, 1.1) : a; }   /* telefon: litery nie większe niż 1,1 — życiorys się przewija */
 /* KONTAKT: tabliczka w lewym górnym rogu — szyba obraca się jak kartka i pokazuje kontakt; ✕ obraca z powrotem */
 function pzObroc(tyl) { const W = $('pzSzyba').firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
   setTimeout(() => { W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }

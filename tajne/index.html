@@ -330,6 +330,7 @@ body.czyt #prawaKol { display: none !important; }
 .szOkno { width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; }
 #bSzyba.mapa .szOkno { padding: 14px; } #bSzyba.mapa .szSz, #bSzyba:not(.mapa) #szMapa { display: none; }
 #szMapa { width: 100%; height: 100%; border-radius: 10px; overflow: hidden; opacity: .94; }
+#bSzyba .szOkno { position: relative; } #bSzyba .mapaOstrz { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); z-index: 1200; padding: 8px 18px; border-radius: 8px; background: rgba(26,15,8,.88); border: 1px solid #a98540; color: #e6d3a3; font: italic 15px Georgia, serif; pointer-events: none; white-space: nowrap; } #bSzyba .mapaOstrz[hidden], #bSzyba:not(.mapa) .mapaOstrz { display: none; }
 #szWej { width: 100%; box-sizing: border-box; padding: 14px 20px; border-radius: 12px; border: 1px solid rgba(216,180,106,.6); background: rgba(10,20,28,.35); color: #fff; font: 22px Georgia, serif; outline: none; }
 #szWej::placeholder { color: rgba(220,240,250,.55); font-style: italic; }
 #szLista { margin-top: 14px; }
@@ -357,6 +358,9 @@ body.czyt #prawaKol { display: none !important; }
 .sfRz.gra { background: rgba(216,180,106,.28); } .sfRz.gra b { color: #fff3cf; } .sfRz span { display: block; font: italic 13px Georgia, serif; opacity: .65; } .sfRz span:empty { display: none; }
 .sfPusto { padding: 10px 16px; color: #f3ead6; opacity: .7; font: italic 17px Georgia, serif; }
 #sfStop { align-self: center; margin-top: 14px; padding: 10px 34px; border-radius: 12px; font: 18px Georgia, serif; background: rgba(10,20,28,.35); border: 1px solid rgba(216,180,106,.6); color: #f3ead6; }
+#bWoj { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); } #bWoj[hidden] { display: none; }
+#bWoj .szOkno { width: min(560px, 90vw); height: auto; max-height: 84vh; display: flex; flex-direction: column; padding: 22px 30px; } .wjPasek { height: 14px; margin: 18px 8px 10px; border-radius: 7px; background: rgba(0,0,0,.35); border: 1px solid #a98540; overflow: hidden; } .wjPasek i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a98540, #f2dc9e); transition: width .25s; }
+#bWoj h3 { margin: 0 0 12px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; } #wjLista { overflow: auto; }
 #bBibl { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
 #bBibl .szOkno { width: min(560px, 90vw); height: auto; max-height: 80vh; display: flex; flex-direction: column; padding: 26px 30px; }
 #bBibl h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
@@ -2103,7 +2107,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 <div id="b3d"></div>
 <div id="bStart"><div class="bsK"><h2>Tajna ukryta biblioteka</h2><p id="bStartT">Otwieram bibliotekę…</p><small>W A S D · mysz · Shift — bieg · E</small></div></div>
 <div id="bPodp" hidden></div>
-<div id="bDymek" hidden>Dzień dobry! <b>E</b> — szukaj, <b>F</b> — mapa</div>
+<div id="bDymek" hidden>Dzień dobry! <b>E</b> — szukaj, <b>F</b> — mapa, <b>W</b> — województwo</div>
 <div id="bCel" hidden></div>
 <div id="bMuszka" hidden></div>
 <div id="bCiemno"></div>
@@ -2451,7 +2455,7 @@ function regal(cx, cz, ry, p) { const G = new THREE.Group(); G.position.set(cx, 
     /* zdjęcie pisarza w ramce, stoi na 4. desce (regał kategorii — bez zdjęcia) */
     let ram = null; if (!p.kat) { ram = bryla(0.86, 1.04, 0.06, M.zloto, 0, poz(3) + 0.52, 0.02, G); ram.rotation.x = -0.06;
     const fm = new THREE.MeshStandardMaterial({ map: SYLW, color: 0xbbbbbb, roughness: .8 }), fot = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.9), fm); fot.position.set(0, 0, 0.032); ram.add(fot);
-    if (p.a.foto) new THREE.TextureLoader().setCrossOrigin('anonymous').load(p.a.foto, t => { fm.map = t; fm.color.setHex(0xdddddd); fm.needsUpdate = true; }, undefined, () => {}); }
+    if (p.a.foto) { p._fm = fm; p._fotoUrl = p.a.foto; } }   /* zdjęcie pobiera się dopiero przy regale — fotoTik */
     /* wisząca mosiężna tabliczka — u pisarza: imię i miejscowość, na regale kategorii: kategoria i „Tajne kategorie” */
     const TP = tabTex([{ t: p.nazwa, r: 64, k: 'bold #px Georgia', y: .4 }, { t: p.podpis != null ? p.podpis : p.kat ? 'Tajne kategorie' : p.miasto, r: 40, k: 'italic #px Georgia', y: .78 }], 768, 200, 'mosiadz');
     const tp = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.32, 0.02), [M.zloto, M.zloto, M.zloto, M.zloto, new THREE.MeshStandardMaterial({ map: TP, roughness: .35, metalness: .35 }), M.zloto]);
@@ -2826,8 +2830,8 @@ function wmBlisko() { let n = null, dn = 2.3; if (stan === 'gra') WMP.forEach(P 
   if (n === wmAkt) return; wmAkt = n; let O = document.getElementById('wmKartka');
   if (!O) { O = document.createElement('div'); O.id = 'wmKartka'; O.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .35s'; const C = document.createElement('canvas'); C.style.cssText = 'max-width:80vw;max-height:72vh;width:auto;height:auto;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.65)'; O.appendChild(C); document.body.appendChild(O); }
   if (!n) { O.style.opacity = 0; return; } const C = O.firstChild; C.width = n.c.width; C.height = n.c.height; C.getContext('2d').drawImage(n.c, 0, 0); O.style.opacity = 1; }
-function holIKorytarze(WOJ16) { PRAWDZIWA = scene;
-  [0, 1].forEach(f => nowePietro(f).plan = planPietra(WOJ16.slice(f * 8, f * 8 + 8))); PIETRA.forEach(P => budujNa(P, () => hol(P.f, P.plan))); zimaZaOknem(); wierszeMiesiaca();   /* plany obu pięter najpierw — plan pięter na parterze pokazuje oba */
+function holIKorytarze(WOJ16, znowu) { PRAWDZIWA = scene;
+  [0, 1].forEach(f => nowePietro(f).plan = planPietra(WOJ16.slice(f * 8, f * 8 + 8))); PIETRA.forEach(P => budujNa(P, () => hol(P.f, P.plan))); if (!znowu) zimaZaOknem(); wierszeMiesiaca();   /* znowu: zmiana województwa — śnieg za oknem już jest */   /* plany obu pięter najpierw — plan pięter na parterze pokazuje oba */
   zmienPietro(0); }
 function hol(f, K) {
   const podloga = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ map: parkiet, roughness: .7 })); podloga.rotation.x = -Math.PI / 2; scene.add(podloga);
@@ -2890,7 +2894,7 @@ function windaTuba2(G, f) { const szk = new THREE.Mesh(new THREE.CylinderGeometr
 /* PLAN PIĘTER na ścianie z drzwiami, po lewej od wejścia (naprzeciw szafy grającej) */
 function planPieter() { const T = plotno(2048, 1280, (x, W, H) => {
     x.fillStyle = '#24140a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8b46a'; x.lineWidth = 10; x.strokeRect(14, 14, W - 28, H - 28);
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#e9cd86'; x.font = 'italic bold 92px Georgia'; x.fillText('Plan biblioteki', W / 2, 96);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#e9cd86'; x.font = 'italic bold 92px Georgia'; x.fillText('Plan biblioteki · ' + duzaW(TW), W / 2, 96);
     PIETRA.forEach((P, f) => { const ox = 70 + f * 984, w = 924, top = 200, bot = 1220, cx = ox + w / 2;
       x.fillStyle = '#f1d48a'; x.font = 'bold 64px Georgia'; x.fillText(NAZWY_P[f], cx, top + 10);
       x.fillStyle = 'rgba(216,180,106,.16)'; x.fillRect(cx - 50, top + 70, 100, bot - top - 110); x.strokeStyle = '#a98540'; x.lineWidth = 3; x.strokeRect(cx - 50, top + 70, 100, bot - top - 110);
@@ -3213,9 +3217,63 @@ function zbierzKat() { KATP = []; if (!KAT_WL) return;   /* kategorie wyłączon
   const gi = k => { const i = KAT_G.findIndex(n => katKlucz(n) === k); return i < 0 ? 99 : i; }; KATP = [];
   [...M.entries()].sort((a, b) => gi(a[0]) - gi(b[0]) || a[1].n.localeCompare(b[1].n, 'pl')).forEach(([k, v]) => { const L = v.L.slice().sort((x, y) => String(x.tytul || '').localeCompare(String(y.tytul || ''), 'pl'));
     for (let i = 0; i < L.length; i += 60) KATP.push({ nazwa: v.n, kat: true, klucz: k, ks: L.slice(i, i + 60), a: { foto: '' }, miasto: '', woj: '' }); }); }
+
+/* ===== JEDNO WOJEWÓDZTWO: cała biblioteka (parter i piętro) to zawsze jedno województwo — to wybrane na półce Wierszarium (?woj=…), a bez wyboru lubelskie.
+   Na starcie: siec-polek.json i „midi” tylko pisarzy spod tego województwa (plus adresy bez nazwy województwa nad sobą). Korytarze to miasta tego województwa,
+   w losowej kolejności (więcej niż 16 miast — po kilka w korytarzu). U pani W — lista województw; wybór otwiera bibliotekę na nowo, już przy pani. ===== */
+let TW = (() => { let w = ''; try { w = new URLSearchParams(location.search).get('woj') || ''; } catch (e) {} const k = bezOgonkow(String(w).replace(/\s+/g, ' ').trim()); return WOJ.find(x => bezOgonkow(x) === k) || 'lubelskie'; })();
+let TW_ILE = {};   /* województwo → ilu pisarzy ma w siec-polek.json */
+function wczytajWojTajne() { const ja = bezWww(adresPolki(location.origin + location.pathname));
+  return pobierz(ADRES_SIECI, 'json').then(L => { const M = {}, juz = new Set(); let w = '';
+    (Array.isArray(L) ? L : []).forEach(x => { const t = String(x || '').trim(); if (!/^https?:\/\//i.test(t)) { const k = bezOgonkow(t.replace(/\s+/g, ' ')); w = WOJ.find(q => bezOgonkow(q) === k) || (k === 'bez wojewodztwa' ? 'bez' : ''); return; }
+      const u = adresPolki(t), kk = bezWww(u); if (kk === ja || juz.has(kk)) return; juz.add(kk); (M[w] = M[w] || []).push(u);
+      const h = t.indexOf('#'); if (h > 0 && w && w !== 'bez') { let o = t.slice(h + 1); try { o = decodeURIComponent(o); } catch (e) {} const [n, m] = o.split('|').map(q => String(q || '').replace(/\s+/g, ' ').trim()); if (n && m) SIEC_OPIS.set(kk, { adr: u, nazwa: n, miasto: m, woj: w }); } });
+    TW_ILE = {}; WOJ.forEach(q => { TW_ILE[q] = (M[q] || []).length; }); SIEC_M = M; return wczytajTW(); }); }
+let SIEC_M = null;
+const SIEC_OPIS = new Map();   /* z siec: adres → { nazwa, miasto, woj } (dopisek „#Imię Nazwisko|Miejscowość”) — wyszukiwarka u pani szuka w tym w całej Polsce, nic nie pobierając */
+const OBCE = new Map();        /* pisarze spoza budynku pobrani dla wyszukiwarki (adresy bez dopisku) i mapy: adres → { adr, nazwa, miasto, woj, miejsce } */   /* podział siec-polek.json na województwa — pobrany raz, przy wejściu */
+function wczytajTW(postep) { const M = SIEC_M || {}, A = (M[TW] || []).concat(M[''] || []); let ok = 0; if (postep) postep(0, A.length);
+    return Promise.all(A.map((u, n) => danePolki(u).then(d => { const a = d && autorZ(d.autor); if (!a) return;
+      const p = { ...a, _adr: u, _bezF: !autorJest(a), ksiazki: (Array.isArray(d.ksiazki) ? d.ksiazki : []).filter(B => B && !B.zew).map(B => ({ ...B, id: 's' + n + '-' + B.id, _adr: u, _id0: B.id })) };
+      (p._bezF ? SIEC_K : SIEC).push(p); }).catch(() => {}).then(() => { ok++; if (postep) postep(ok, A.length); }))); }
+/* korytarze = miasta województwa, losowo; najwyżej 16 korytarzy (8 na piętro) */
+function grupyMiast(lista) { const M = new Map(); lista.forEach(p => { if (!M.has(p.miasto)) M.set(p.miasto, []); M.get(p.miasto).push(p); });
+  const miasta = [...M.keys()]; for (let i = miasta.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [miasta[i], miasta[j]] = [miasta[j], miasta[i]]; }
+  const G = []; miasta.forEach((m, i) => { const k = miasta.length <= 16 ? i : i % 16; (G[k] = G[k] || { nazwy: [], lista: [] }).nazwy.push(m); G[k].lista.push(...M.get(m).sort((x, y) => x.nazwa.localeCompare(y.nazwa, 'pl'))); });
+  return G.map(g => ({ woj: g.nazwy.join(' · '), lista: g.lista })); }
+/* po zmianie województwa: postać staje od razu przed panią */
+function doPani() { let u = ''; try { u = new URLSearchParams(location.search).get('u') || ''; } catch (e) {} if (u !== 'pani') return;
+  cX = szybaP.x - 1.6; cZ = szybaP.z; cAng = -Math.PI / 2; camYaw = cAng; if (gracz) { gracz.G.position.set(cX, 0, cZ); gracz.G.rotation.set(0, cAng, 0); } }
+function panelWoj() { let O = g('bWoj');
+  if (!O) { O = document.createElement('div'); O.id = 'bWoj'; O.hidden = true; O.innerHTML = '<div class="szOkno"><h3>Województwo</h3><div id="wjLista"></div></div>'; document.body.appendChild(O); O.onpointerdown = e => { if (e.target === O && !WJL) zamknijUI(); }; UIs.push('bWoj'); }
+  return O; }
+function otworzWoj() { stan = 'woj'; zwolnijMysz(); g('bPodp').hidden = true; g('bDymek').hidden = true; const O = panelWoj();
+  const L = g('wjLista'); L.innerHTML = '';
+  WOJ.forEach(w => { const r = document.createElement('div'); r.className = 'sfRz' + (w === TW ? ' gra' : ''); r.innerHTML = '<b></b><span></span>'; r.firstChild.textContent = duzaW(w); const n = TW_ILE[w] || 0; r.lastChild.textContent = n ? odm(n, 'pisarz', 'pisarzy', 'pisarzy') : '—';
+    r.onclick = () => { if (w === TW) { zamknijUI(); return; } przebuduj(w); }; L.appendChild(r); });
+  O.hidden = false; }
+
+/* ZMIANA WOJEWÓDZTWA bez przeładowania strony: panel zostaje (z paskiem postępu), pobierają się tylko „midi” nowego województwa,
+   potem oba piętra są burzone i stawiane od nowa z nowymi korytarzami-miastami. Postać stoi dalej przy pani. Dopiero gdy wszystko gotowe — panel znika. */
+let WJL = false;   /* trwa ładowanie — panelu nie da się zamknąć */
+function przebuduj(w, po) { if (WJL) return; WJL = true; TW = w; const O = g('bWoj'); O.querySelector('h3').textContent = duzaW(w);
+  const L = g('wjLista'); L.innerHTML = '<div class="wjPasek"><i></i></div>'; const pas = L.querySelector('i');
+  const postep = (a, n) => { pas.style.width = (n ? 5 + 85 * a / n : 90) + '%'; };
+  try { const U = new URL(location.href); U.searchParams.set('woj', w); U.searchParams.delete('u'); history.replaceState(null, '', U.href); } catch (e) {}
+  SIEC.length = 0; SIEC_K.length = 0;
+  wczytajTW(postep).catch(() => {}).then(() => { pas.style.width = '95%'; requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { zburz(); holIKorytarze(zbierz(), true); } catch (e) { console.error(e); }
+    pas.style.width = '100%'; setTimeout(() => { WJL = false; O.querySelector('h3').textContent = 'Województwo'; if (po) { UIs.forEach(id => g(id).hidden = true); po(); } else zamknijUI(); }, 250); })); }); }
+/* zburzenie obu pięter: zdjęcie ich ze sceny, zwolnienie pamięci karty graficznej i wyczyszczenie list, które budowanie zapełnia */
+function zburz() { ustawCel(null); celK = null; blisko = null; wmAkt = null; const kq = document.getElementById('wmKartka'); if (kq) kq.style.opacity = 0;
+  PIETRA.forEach(P => { PRAWDZIWA.remove(P.grp); P.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.dispose && o.isInstancedMesh) o.dispose(); }); });
+  PIETRA.length = 0; STRZ.length = 0; PARA.length = 0; klebv.length = 0; CZYT.length = 0; WMP.length = 0; SW.lanes.length = 0; SW.cur = null; slup = null; KAWAL = null; }
+/* zdjęcia pisarzy: dopiero gdy podejdziesz do regału (nie wszystkie na starcie) */
+function fotoTik() { PIS.forEach(p => { if (!p._fotoUrl || p._fotoZ || p.f !== cur || p.x == null || Math.hypot(cX - p.x, cZ - p.z) > 16) return; p._fotoZ = 1;
+  new THREE.TextureLoader().setCrossOrigin('anonymous').load(p._fotoUrl, t => { p._fm.map = t; p._fm.color.setHex(0xdddddd); p._fm.needsUpdate = true; }, undefined, () => {}); }); }
 function zbierz() { zbierzKat(); const A = AUTORZY().filter(a => a && a.woj && a.miasto);
-  PIS = A.map(a => ({ a, nazwa: nazwaA(a), woj: a.woj, miasto: a.miasto, ks: (a.ksiazki || []).filter(B => B && !B.zew) }))   /* tomiki „Dla dorosłych” też stoją na regałach — napis na okładce mówi sam za siebie */.filter(p => p.ks.length);
-  return WOJ.map(w => ({ woj: w, lista: PIS.filter(p => p.woj === w).sort((x, y) => x.miasto.localeCompare(y.miasto, 'pl') || x.nazwa.localeCompare(y.nazwa, 'pl')) })); }
+  PIS = A.map(a => ({ a, _adr: a._adr, nazwa: nazwaA(a), woj: a.woj, miasto: a.miasto, ks: (a.ksiazki || []).filter(B => B && !B.zew) }))   /* tomiki „Dla dorosłych” też stoją na regałach — napis na okładce mówi sam za siebie */.filter(p => p.ks.length);
+  PIS = PIS.filter(p => p.woj === TW); return grupyMiast(PIS); }
 
 /* ---------- droga do celu: złota ścieżka na podłodze i słup światła nad regałem ---------- */
 let sciezka = null, slup = null, strzT = null, sciezkaT = 0, sciezkaOd = null;
@@ -3243,11 +3301,30 @@ function pauza() { stan = 'pauza'; g('bStartT').textContent = 'Kliknij, aby wró
 function otworzSzybe(t) { if (jazda) return; tryb = t; stan = 'szyba'; zwolnijMysz(); g('bSzyba').hidden = false; g('bSzyba').classList.toggle('mapa', t === 'mapa'); g('bPodp').hidden = true;
   if (t === 'szuk') { const i = g('szWej'); i.value = ''; g('szLista').innerHTML = ''; setTimeout(() => i.focus(), 30); } else mapa(); }
 function zamknijUI() { UIs.forEach(id => g(id).hidden = true); pauza(); }
+/* WYSZUKIWARKA I MAPA U PANI — cała Polska. Pisarze z budynku (PIS) jak dotąd; pisarze z innych województw — z siec (nazwisko i miasto po „#”),
+   a gdy w siec brak dopisku: z ich pisarz.json, pobranego dopiero przy kliknięciu w pole wyszukiwania. Klik w kogoś spoza budynku: pasek ładowania,
+   budynek przebudowuje się na jego województwo, potem jak zwykle „Przenieś mnie” / „Idę pieszo”. Mapa pobiera wszystkich (współrzędne są tylko w pisarz.json);
+   gdy w siec jest ponad MAPA_PROG adresów, na mapie jest napis, który znika, gdy dojdą wszystkie kropki. */
+const MAPA_PROG = 300;
+function obcyAdr() { const M = SIEC_M || {}, tu = new Set(PIS.map(p => bezWww(p._adr || ''))), L = [];
+  Object.keys(M).forEach(w => { if (w === TW || w === '' || w === 'bez') return; M[w].forEach(u => { if (!tu.has(bezWww(u))) L.push({ u, w }); }); }); return L; }
+function obcy() { return obcyAdr().map(({ u, w }) => { const k = bezWww(u), o = OBCE.get(k) || SIEC_OPIS.get(k); return o ? { ...o, woj: w, adr: u } : null; }).filter(Boolean); }
+const obcePob = new Map();
+function pobierzObcych(L) { return Promise.all(L.map(({ u }) => { const k = bezWww(u); if (obcePob.has(k)) return obcePob.get(k);
+  const o = danePolki(u).then(d => { const a = d && autorZ(d.autor); if (a) { OBCE.set(k, { adr: u, nazwa: nazwaA(a), miasto: a.miasto, woj: a.woj, miejsce: a.miejsce }); obceZmiana(); } }).catch(() => {}); obcePob.set(k, o); return o; })); }
+let obceT = 0; function obceZmiana() { clearTimeout(obceT); obceT = setTimeout(() => { if (stan !== 'szyba') return; if (tryb === 'mapa') mapa(true); else if (g('szWej').value.trim().length >= 3) g('szWej').oninput(); }, 150); }
+/* klik w kogoś spoza budynku: przebudowa na jego województwo, potem wybór jak zwykle */
+function idzDo(o) { const znajdz = () => PIS.find(p => bezWww(p._adr || '') === bezWww(o.adr)) || PIS.find(p => p.miasto === o.miasto) || null;
+  if (o.woj === TW) { const p = znajdz(); if (p) wybor(p); return; }
+  g('bSzyba').hidden = true; stan = 'woj'; const O = panelWoj(); O.hidden = false; przebuduj(o.woj, () => { const p = znajdz(); if (p) wybor(p); else pauza(); }); }
 function wpisy() { const W = [], juz = new Set(); PIS.forEach(p => { const k = p.woj + '|' + p.miasto; if (!juz.has(k)) { juz.add(k); W.push({ nazwa: p.miasto, typ: 'miejscowość, ' + p.woj, p }); } });
-  PIS.forEach(p => W.push({ nazwa: p.nazwa, typ: 'pisarz, ' + p.miasto, p })); return W; }
+  PIS.forEach(p => W.push({ nazwa: p.nazwa, typ: 'pisarz, ' + p.miasto, p }));
+  const O = obcy(); O.forEach(o => { const k = o.woj + '|' + o.miasto; if (o.miasto && !juz.has(k)) { juz.add(k); W.push({ nazwa: o.miasto, typ: 'miejscowość, ' + o.woj, o }); } });
+  O.forEach(o => W.push({ nazwa: o.nazwa, typ: 'pisarz, ' + (o.miasto || o.woj), o })); return W; }
+g('szWej').addEventListener('focus', () => pobierzObcych(obcyAdr().filter(({ u }) => !SIEC_OPIS.has(bezWww(u)))));   /* tylko adresy bez dopisku w siec */
 g('szWej').oninput = () => { const v = g('szWej').value.trim(), L = g('szLista'); L.innerHTML = ''; if (v.length < 3) return; const n = bezOgonkow(v);
   wpisy().filter(w => bezOgonkow(w.nazwa).split(/\s+/).some(x => x.startsWith(n))).slice(0, 8).forEach(w => { const r = document.createElement('div'); r.className = 'szRz';
-    r.innerHTML = '<b></b><span></span>'; r.firstChild.textContent = w.nazwa; r.lastChild.textContent = ' · ' + w.typ; r.onclick = () => wybor(w.p); L.appendChild(r); }); };
+    r.innerHTML = '<b></b><span></span>'; r.firstChild.textContent = w.nazwa; r.lastChild.textContent = ' · ' + w.typ; r.onclick = () => w.p ? wybor(w.p) : idzDo(w.o); L.appendChild(r); }); };
 /* SZUKAJ PO KATEGORII: przycisk pod wyszukiwarką → złote tabliczki z kategoriami tomików w bibliotece → tomiki z kategorii → klik: „Przenieś mnie od razu” / „Idę pieszo” do regału pisarza */
 const KAT_G = ['Poezja', 'Piosenki', 'Malarstwo', 'Fotografia', 'Kulinaria'], katNap = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40), katKlucz = t => bezOgonkow(katNap(t)),
   katG = t => KAT_G.find(n => katKlucz(n) === katKlucz(t)) || null;
@@ -3263,13 +3340,17 @@ function rysujKategorie() { const L = g('szLista'), K = szKategorie(); L.innerHT
 g('szKat').onclick = e => { e.currentTarget.blur(); szKatW = null; rysujKategorie(); };
 g('szWej').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { const r = g('szLista').firstChild; if (r) r.click(); } else if (e.key === 'Escape') zamknijUI(); };
 let mapaL = null, mapaW = null;
-function mapa() { wczytajLeaflet().then(L => { if (!mapaL) { mapaL = L.map('szMapa', { zoomControl: true }); kafle(L).addTo(mapaL); mapaL.setView([52.1, 19.4], 6); }
+function mapa(dorysuj) { if (!dorysuj) { const Lo = obcyAdr(), wsz = pobierzObcych(Lo), n = Object.values(SIEC_M || {}).reduce((q, A) => q + A.length, 0), S = g('szMapa').parentNode;
+    let d = S.querySelector('.mapaOstrz'); if (n > MAPA_PROG) { if (!d) { d = document.createElement('div'); d.className = 'mapaOstrz'; d.textContent = 'Dużo pisarzy — mapa wczytuje się dłużej'; S.appendChild(d); } d.hidden = false; wsz.then(() => { d.hidden = true; }); } else if (d) d.hidden = true; }
+  wczytajLeaflet().then(L => { if (!mapaL) { mapaL = L.map('szMapa', { zoomControl: true }); kafle(L).addTo(mapaL); mapaL.setView([52.1, 19.4], 6); }
     mapaL.invalidateSize(); if (mapaW) mapaW.remove(); mapaW = L.layerGroup().addTo(mapaL); const grupy = new Map(), pkt = [];
-    PIS.forEach(p => { const m = p.a.miejsce; if (!m) return; const k = m.lat + '|' + m.lng; if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(p); });
-    grupy.forEach(G => { const q = [G[0].a.miejsce.lat, G[0].a.miejsce.lng]; pkt.push(q); const k = L.circleMarker(q, { radius: 9, color: '#7a5418', weight: 2, fillColor: '#e2b955', fillOpacity: .95 }).addTo(mapaW);
+    const X = PIS.map(p => ({ p, nazwa: p.nazwa, m: p.a.miejsce })).concat(obcy().filter(o => OBCE.has(bezWww(o.adr))).map(o => ({ o, nazwa: o.nazwa, m: o.miejsce })));
+    X.forEach(x => { const m = x.m; if (!m) return; const k = m.lat + '|' + m.lng; if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(x); });
+    const klik = x => x.p ? wybor(x.p) : idzDo(x.o);
+    grupy.forEach(G => { const q = [G[0].m.lat, G[0].m.lng]; pkt.push(q); const k = L.circleMarker(q, { radius: 9, color: '#7a5418', weight: 2, fillColor: '#e2b955', fillOpacity: .95 }).addTo(mapaW);
       k.bindTooltip(G.map(p => p.nazwa).join(', '), { direction: 'top', offset: [0, -8] });
-      if (G.length === 1) k.on('click', () => wybor(G[0])); else { const d = document.createElement('div'); d.className = 'mapaLista'; G.forEach(p => { const b = document.createElement('button'); b.textContent = p.nazwa; b.onclick = () => wybor(p); d.appendChild(b); }); k.bindPopup(d); } });
-    if (pkt.length > 1) mapaL.fitBounds(pkt, { padding: [50, 50], maxZoom: 9 }); else if (pkt.length) mapaL.setView(pkt[0], 9);
+      if (G.length === 1) k.on('click', () => klik(G[0])); else { const d = document.createElement('div'); d.className = 'mapaLista'; G.forEach(x => { const b = document.createElement('button'); b.textContent = x.nazwa; b.onclick = () => klik(x); d.appendChild(b); }); k.bindPopup(d); } });
+    if (dorysuj) return; if (pkt.length > 1) mapaL.fitBounds(pkt, { padding: [50, 50], maxZoom: 9 }); else if (pkt.length) mapaL.setView(pkt[0], 9);
     setTimeout(() => mapaL.invalidateSize(), 250); }).catch(() => { g('szMapa').textContent = 'Mapa potrzebuje internetu'; }); }
 let wyb = null;
 function wybor(p) { wyb = p; g('bSzyba').hidden = true; stan = 'wybor'; g('wbKto').textContent = p.nazwa; g('wbGdzie').textContent = p.kat ? 'Tajne kategorie · piętro 1' : p.miasto + ', ' + p.woj; g('bWybor').hidden = false; }
@@ -3309,9 +3390,11 @@ document.addEventListener('keydown', e => { if (stan === 'czyta') return;
   if (stan === 'polka') { if (e.code === 'Escape') { e.preventDefault(); wyjdzZPolki(); } return; }
   if (stan === 'ogl') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); if (oglO) oglO.hidden = true; } return; }
   if (stan === 'poz') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); const O = document.getElementById('pzSzyba'); if (O) O.hidden = true; } return; }
+  if (stan === 'woj') { e.preventDefault(); if (!WJL && (e.code === 'Escape' || e.code === 'KeyW')) zamknijUI(); return; }   /* w czasie ładowania nie da się wyjść */
   if (stan === 'szafa' || stan === 'bibl' || stan === 'ksiega') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); zamknijUI(); } return; }
   if (stan === 'szyba' || stan === 'wybor') { if (e.code === 'Escape') { e.preventDefault(); zamknijUI(); } else if (stan === 'szyba' && document.activeElement !== g('szWej')) { if (e.code === 'KeyF' && tryb !== 'mapa') otworzSzybe('mapa'); else if (e.code === 'KeyE' && tryb !== 'szuk') otworzSzybe('szuk'); else if (e.code === 'KeyE' || e.code === 'KeyF') zamknijUI(); } return; }
-  if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
+  if (stan !== 'gra') return; if (e.code === 'KeyW' && blisko === 'szyba' && !jazda) { e.preventDefault(); Object.keys(keys).forEach(k => keys[k] = 0); otworzWoj(); return; }   /* u pani W — województwo */
+  if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
   if (e.code === 'Tab') { e.preventDefault(); if (!jazda) { camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; } }
   if (e.code === 'KeyE') { if (jazda) zsiadz(); else if (blisko === 'szyba') otworzSzybe('szuk'); else if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'bibl') otworzPoznajmy(); else if (blisko === 'ogl') otworzOgloszenia(); else if (blisko === 'ksiega') otworzKsiege(); else if (blisko === 'drzwi') location.href = DOM; else if (blisko && blisko.G) wsiadz(blisko); else if (blisko && blisko.pis) otworzPolke(blisko.pis); }
   if (e.code === 'KeyF' && blisko === 'szyba' && !jazda) otworzSzybe('mapa'); });
@@ -3361,7 +3444,7 @@ let mgla = 1;
 function kawalkiTik(dt) { const P = PIETRA[cur]; if (!P) return; kawT -= dt;
   /* mgła: w holu jasno jak dawniej (daleka mgła), w korytarzu blisko — dalsza część korytarza tonie w ciemności */
   const wHolu = Math.abs(cX) <= NAWA.w + 0.6 && cZ <= NAWA.zS + 0.6 ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;
-  if (kawT <= 0) { kawT = 0.2; (P.kawalki || []).forEach(k => { const v = Math.hypot(cX - k.x, cZ - k.z) < ZASIEG; if (k.vis !== v) { k.vis = v; k.objs.forEach(o => o.visible = v); } }); }
+  if (kawT <= 0) { kawT = 0.2; fotoTik(); (P.kawalki || []).forEach(k => { const v = Math.hypot(cX - k.x, cZ - k.z) < ZASIEG; if (k.vis !== v) { k.vis = v; k.objs.forEach(o => o.visible = v); } }); }
   (P.lampy || []).forEach(L => { const cel = Math.hypot(cX - L.x, cZ - L.z) < LAMPY_Z ? 1 : 0; if (L.v === cel) return; L.v += Math.sign(cel - L.v) * Math.min(Math.abs(cel - L.v), dt * 2.5); L.m.material.color.copy(zgaszona).lerp(ciepla, L.v); }); }
 /* WINDA bez drzwi: stań na platformie — po chwili rusza (w górę z parteru, w dół z piętra 1); na nowym piętrze trzeba z niej zejść, żeby pojechała znowu */
 const WJ = { t: 0, czeka: 0, zeszla: true };
@@ -3394,8 +3477,8 @@ function init() { scene = new THREE.Scene(); scene.background = new THREE.Color(
   gracz = osoba({ koszula: 0x3366cc, spodnie: 0x444455, wlosy: 0x443322 }); bp = gracz.P; gracz.G.position.set(cX, 0, cZ);
   addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   requestAnimationFrame(petla);
-  const gotowe = () => { if (gotowe.raz) return; gotowe.raz = 1; holIKorytarze(zbierz()); stan = 'start'; g('bStartT').textContent = 'Kliknij, aby wejść'; g('bStart').classList.add('gotowy'); };
-  Promise.race([wczytajSiec().then(goraceWczytaj), new Promise(r => setTimeout(r, 15000))]).then(gotowe, gotowe); }
+  const gotowe = () => { if (gotowe.raz) return; gotowe.raz = 1; holIKorytarze(zbierz()); doPani(); stan = 'start'; g('bStartT').textContent = 'Kliknij, aby wejść'; g('bStart').classList.add('gotowy'); };
+  Promise.race([wczytajWojTajne().then(goraceWczytaj), new Promise(r => setTimeout(r, 15000))]).then(gotowe, gotowe); }
 init();
 })();
 </script>

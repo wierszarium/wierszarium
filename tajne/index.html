@@ -51,6 +51,7 @@
   .kgOp { position: absolute; left: 40px; right: 40px; top: 270px; text-align: center; font: italic 16px/1.55 Georgia, serif; color: #4a3420; }
   .kg .kgTab { position: absolute; left: 14px; top: 14px; width: 409px; height: 592px; display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
   .kgNarz { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 12px; background: rgba(42,26,14,.88); box-shadow: 0 4px 14px rgba(0,0,0,.3); } .kgNarz[hidden] { display: none; }
+  .kg.kgPod { position: fixed; inset: auto; left: 0; top: 0; width: 0; height: 0; z-index: 70; } .kg.kgPod .kgNarz { bottom: auto; top: 0; }   /* pasek narzędzi księgi gości — pod kartką, nie na niej */
   .kg button { font: 16px Georgia, serif; color: #3a2410; background: #fffaf0; border: 1px solid #c4a468; border-radius: 8px; cursor: pointer; } .kg button:disabled { opacity: .45; cursor: default; }
   .kg .kgK { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); } .kg .kgK.wl { border-color: #f1d48a; box-shadow: 0 0 0 2px rgba(241,212,138,.4); }
   .kg .kgG { width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; } .kgG i { display: block; border-radius: 50%; background: #3a2410; } .kg .kgG.wl { background: #f0dfb4; border-color: #f1d48a; }
@@ -1093,13 +1094,21 @@ function kgEl(d, S) { d.classList.add('kgStr'); const el = document.createElemen
   if (S.ksiega !== 'pad' && !(S.ksiega && S.ksiega.tab >= 0)) return; const tab = S.ksiega === 'pad' ? 0 : S.ksiega.tab, P = () => KG.pend[tab] || (KG.pend[tab] = []);
   el.innerHTML = '<canvas class="kgTab" width="' + KG.W * 2 + '" height="' + KG.H * 2 + '"></canvas><div class="kgNarz" hidden></div>';
   const c = el.querySelector('canvas'), x = c.getContext('2d'), N = el.querySelector('.kgNarz');
+  /* PASEK NARZĘDZI POD KARTKĄ: kolory, grubości, ↶ ✕ ✓ nie leżą na polu rysowania, tylko tuż pod kartką (osobna warstwa na stronie, jedzie za kartką).
+     Gdy pod kartką nie ma już miejsca na ekranie — przy samym dolnym brzegu ekranu. */
+  const H = document.createElement('div'); H.className = 'kg kgPod'; H.appendChild(N); document.body.appendChild(H); ['pointerdown', 'touchstart', 'touchend', 'keydown', 'click', 'contextmenu'].forEach(t => H.addEventListener(t, stop));
+  let jedzie = false; const pozN = () => { if (!c.isConnected) { H.remove(); jedzie = false; return; } if (N.hidden) { jedzie = false; return; }
+    const r = c.getBoundingClientRect(), wid = r.width > 0 && c.offsetParent !== null; H.style.visibility = wid ? '' : 'hidden';
+    if (wid) { const h = N.offsetHeight || 40; let t = r.bottom + 10; if (t + h > innerHeight - 6) t = Math.max(6, innerHeight - h - 6); H.style.left = (r.left + r.width / 2) + 'px'; H.style.top = t + 'px'; }
+    requestAnimationFrame(pozN); };
+  const jedz = () => { if (!jedzie && !N.hidden) { jedzie = true; pozN(); } };
   const kreska = (q, sx, sy) => { x.strokeStyle = q[0]; x.lineWidth = q[1] * Math.min(sx, sy); x.beginPath(); x.moveTo(q[2] * sx, q[3] * sy); if (q.length === 4) x.lineTo(q[2] * sx + .01, q[3] * sy); for (let k = 4; k < q.length; k += 2) x.lineTo(q[k] * sx, q[k + 1] * sy); x.stroke(); };
-  const rys = () => { if (!c.isConnected) { KG.rysy.delete(rys); return; } x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, KG.W, KG.H); x.lineCap = x.lineJoin = 'round';
+  const rys = () => { if (!c.isConnected) { KG.rysy.delete(rys); H.remove(); return; } x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, KG.W, KG.H); x.lineCap = x.lineJoin = 'round';
     KG.wpisy.forEach(w => { if (w.k === tab) w.s.forEach(q => kreska(q, KG.W / w.W, KG.H / w.H)); }); P().concat(KG.biez && KG.biezT === tab ? [KG.biez] : []).forEach(q => kreska(q, 1, 1)); }; KG.rysy.add(rys);
   const narz = () => { const pisze = P().length > 0 || (!!KG.biez && KG.biezT === tab); N.hidden = !pisze; if (!pisze) return; N.innerHTML = '';
     KG.kolory.forEach(k => { const b = document.createElement('button'); b.className = 'kgK' + (k === KG.kolor ? ' wl' : ''); b.style.background = k; b.onclick = () => { KG.kolor = k; narz(); }; N.appendChild(b); });
     KG.grub.forEach(g => { const b = document.createElement('button'); b.className = 'kgG' + (g === KG.g ? ' wl' : ''); b.innerHTML = '<i style="width:' + (g + 4) + 'px;height:' + (g + 4) + 'px"></i>'; b.onclick = () => { KG.g = g; narz(); }; N.appendChild(b); });
-    [['↶', () => { P().pop(); narz(); rys(); }], ['✕', () => { KG.pend[tab] = []; narz(); rys(); }], ['✓', zapisz]].forEach(([t, f]) => { const b = document.createElement('button'); b.className = 'kgB' + (t === '✓' ? ' kgOk' : ''); b.textContent = t; b.onclick = f; N.appendChild(b); }); };
+    [['↶', () => { P().pop(); narz(); rys(); }], ['✕', () => { KG.pend[tab] = []; narz(); rys(); }], ['✓', zapisz]].forEach(([t, f]) => { const b = document.createElement('button'); b.className = 'kgB' + (t === '✓' ? ' kgOk' : ''); b.textContent = t; b.onclick = f; N.appendChild(b); }); jedz(); };
   const zapisz = async () => { const Q = P(); if (!Q.length) return; const dane = JSON.stringify({ s: Q, W: KG.W, H: KG.H, k: tab }); if (dane.length > 99000) { kgToast('Za długi wpis — cofnij kilka kresek (↶)'); return; }
     N.querySelectorAll('button').forEach(b => b.disabled = true);
     try { const j = await (await fetch(KG.url, { method: 'POST', body: JSON.stringify({ op: 'add', d: dane, n: '' }) })).json(); if (!j || !j.ok) throw 0; KG.wpisy.push({ i: j.i, s: Q, W: KG.W, H: KG.H, k: tab }); KG.n = Math.max(KG.n, j.i); KG.pend[tab] = []; kgKartki(); }

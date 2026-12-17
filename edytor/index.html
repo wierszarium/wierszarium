@@ -351,8 +351,12 @@ html.dzien #pzSzyba, html.dzien #ogSzyba { background: rgba(60,35,15,.3); }
 html.dzien body.tel { background: transparent; }
 html.dzien body.tel::before { background: repeating-linear-gradient(0deg, rgba(150,100,40,.05) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(120,80,30,.04) 0 2px, transparent 2px 23px), linear-gradient(180deg, #ecd0a0, #e3c08a); }   /* telefon: tło rysuje warstwa pod stroną (jak w nocy), tylko jasna */
 /* tabliczka „dzień / noc” na dolnej desce, na środku — w stylu tabliczek Ulubione i YouTube */
-.wygW { position: relative; height: 0; }
-.wygP { position: absolute; left: 50%; top: -18px; z-index: 3; transform: translate(-50%, -50%); height: 24px; padding: 0 3px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 3px; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.wygW { height: 0; }
+.wygP { position: fixed; top: 10px; right: 52px; z-index: 40; height: 32px; padding: 0 6px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; background: rgba(36,20,10,.6); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; }
+@media (max-width: 1100px) { .wygP { top: 3px; right: 31px; height: 24px; padding: 0 3px; gap: 3px; border-radius: 6px; } }
+body.tel .wygW { position: relative; width: 170px; height: 16px; margin: 34px auto 26px; border-radius: 2px; box-shadow: 0 7px 10px rgba(0,0,0,.5); background: linear-gradient(180deg, #120905 0 2px, #b07a48 2px 3.5px, #7a4c2c 3.5px 9px, #5e3920 9px 13px, #2a170c 13px 16px); }
+html.dzien body.tel .wygW { box-shadow: 0 6px 9px rgba(70,40,15,.3); background: linear-gradient(180deg, #3a2112 0 2px, #b07a48 2px 3.5px, #8a5a36 3.5px 9px, #6b4226 9px 13px, #4a2c18 13px 16px); }
+body.tel .wygP { position: absolute; top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); z-index: 3; background: linear-gradient(180deg, #3a2414, #24140a); border: 1px solid #d6b26a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.6); }
 .wygP i { display: block; width: 26px; height: 16px; border-radius: 2px; border: 1px solid rgba(0,0,0,.45); cursor: pointer; position: relative; opacity: .75; } .wygP i:hover { opacity: 1; }
 .wygP i.d { background: linear-gradient(180deg, #f5e3bd, #e3c08a); } .wygP i.n { background: linear-gradient(180deg, #4a2c18, #1a0e07); }
 .wygP i svg { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
@@ -2218,7 +2222,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke(); })();
 
-/* ===== WYGLĄD DZIEŃ / NOC: tabliczka z dwoma polami na dolnej desce regału (edytor i każda zapisana półka). Klik w pole ustawia wygląd i zapisuje wybór. ===== */
+/* ===== WYGLĄD DZIEŃ / NOC: tabliczka z dwoma polami — komputer: przy znaczku pełnego ekranu, telefon: na krótkiej desce pod regałem (edytor i każda zapisana półka). Klik w pole ustawia wygląd i zapisuje wybór. ===== */
 (function () { const R = document.getElementById('regal'); if (!R) return;
   const H = document.documentElement, T = document.createElement('div'); T.className = 'wygP';
   T.innerHTML = '<i class="d" title="Dzień — jasne drewno"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.4" fill="#b8791f"/><path d="M6 .6v1.8M6 9.6v1.8M.6 6h1.8M9.6 6h1.8M2.2 2.2l1.3 1.3M8.5 8.5l1.3 1.3M2.2 9.8l1.3-1.3M8.5 3.5l1.3-1.3" stroke="#b8791f" stroke-width="1.1" stroke-linecap="round"/></svg></i>'
@@ -2227,19 +2231,16 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = w === 'dzien' ? '#e3c08a' : '#1e1109'; };
   T.querySelector('.d').onclick = e => { e.stopPropagation(); ustaw('dzien'); }; T.querySelector('.n').onclick = e => { e.stopPropagation(); ustaw('noc'); };
   ustaw(H.classList.contains('noc') ? 'noc' : 'dzien');
-  /* Tabliczka NIE jest dzieckiem regału (regał liczy i przerysowuje swoje dzieci — półki), tylko leży tuż za nim, a miejsce na dolnej desce wyliczam z pomiaru.
-     Komputer: środek deski. Telefon: na wąskiej desce szuka wolnego miejsca — najpierw po prawej, potem po lewej, na środku, a gdy wszędzie coś stoi, tuż pod regałem.
-     (Półka główna: po prawej stoi YouTube, więc staje po lewej; „Wszyscy pisarze”: po lewej stoi Wyszukiwarka, więc staje po prawej.) */
+  /* Tabliczka NIE stoi na półce. Leży w osobnym pudełku tuż za regałem (znika razem z półką, gdy otwarta jest książka).
+     Komputer: w prawym górnym rogu, po lewej stronie znaczka pełnego ekranu (i przycisku „Wierszarium”, jeśli tam jest) — miejsce liczę z pomiaru.
+     Telefon: pudełko jest krótką deską pod regałem, a tabliczka wisi na jej środku. */
   const W = document.createElement('div'); W.className = 'wygW'; R.insertAdjacentElement('afterend', W); W.appendChild(T); let czeka = 0;
-  const miejsce = () => { czeka = 0; const tel = document.body.classList.contains('tel'), r = R.getBoundingClientRect(), w = W.getBoundingClientRect(), d = R.lastElementChild; if (!r.width || !d) return;
-    const dr = d.getBoundingClientRect(), y = dr.bottom - (tel ? 11 : 13), tw = T.offsetWidth, th = T.offsetHeight, ram = parseFloat(getComputedStyle(R).borderLeftWidth) || 0, odst = ram + 12 + tw / 2;
-    const proby = tel ? [[r.right - odst, y], [r.left + odst, y], [r.left + r.width / 2, y], [r.left + r.width / 2, r.bottom + th / 2 + 8]] : [[r.left + r.width / 2, y]];
-    const inne = tel ? [...R.querySelectorAll('.tabl, .ulP, .ytP, .nowP, .strzP')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()) : [];
-    const wolne = ([x, yy]) => !inne.some(q => q.left < x + tw / 2 + 6 && q.right > x - tw / 2 - 6 && q.top < yy + th / 2 && q.bottom > yy - th / 2);
-    const [x, yy] = proby.find(wolne) || proby[proby.length - 1]; T.style.left = Math.round(x - w.left) + 'px'; T.style.top = Math.round(yy - w.top) + 'px'; };
+  const miejsce = () => { czeka = 0; if (document.body.classList.contains('tel')) { T.style.right = ''; return; }
+    const obok = ['pelny', 'pDom'].map(i => document.getElementById(i)).filter(e => e && e.getClientRects().length && getComputedStyle(e).position === 'fixed').map(e => e.getBoundingClientRect().left);
+    T.style.right = obok.length ? Math.round(document.documentElement.clientWidth - Math.min(...obok) + 8) + 'px' : (innerWidth <= 1100 ? '3px' : '12px'); };
   const pozniej = () => { if (!czeka) czeka = requestAnimationFrame(miejsce); };
-  new MutationObserver(pozniej).observe(R, { childList: true, subtree: true });   /* półki rysują się od nowa, a tabliczki dochodzą z opóźnieniem — miejsce liczę po każdej zmianie */
-  if (window.ResizeObserver) new ResizeObserver(pozniej).observe(R); addEventListener('resize', pozniej); pozniej(); setTimeout(pozniej, 1500);
+  const mo = new MutationObserver(pozniej); ['pelny', 'pDom'].forEach(i => { const e = document.getElementById(i); if (e) mo.observe(e, { attributes: true }); }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', pozniej); document.addEventListener('fullscreenchange', pozniej); pozniej(); setTimeout(pozniej, 600); setTimeout(pozniej, 1500);
 })();
 </script>
 </body>

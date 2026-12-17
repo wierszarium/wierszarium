@@ -344,8 +344,10 @@ const SCENY = [async (L, P) => {
     const tl = tresc(L); tl.innerHTML = '<div class="zach" style="margin-top:calc(var(--H) * .06)"></div><div class="lst"></div>';
     await pisz(tl.querySelector('.zach'), 'Na głównej półce znalazły się:', 3);
     await lista(tl.querySelector('.lst'), [['🖋️', 'edytor'], ['📖', 'księga gości'], ['🌙', 'wiersze miesiąca'], ['❤️', 'kolekcja ulubionych'], ['🔥', 'gorąco polecane przez redakcję']]);
-    if (!P) return; await widac(P); const tp = tresc(P); tp.innerHTML = akap(2, .06) + '<div class="edP" style="margin-top:calc(var(--H) * .05)"><span>Info o tobie na stronę</span></div>';
-    await akapPisz(tp, ['Każdy, kto opublikuje swoją półkę, może przystąpić do społeczności Wierszarium.', 'Warunkiem przystąpienia jest wypełnienie formularza, który wcześniej pominęliśmy:']); tp.querySelector('.edP').classList.add('jest'); await czekaj(600); },
+    if (!P) return; await widac(P); const tp = tresc(P); tp.innerHTML = akap(2, .03) + '<div class="edP" style="margin-top:calc(var(--H) * .03)"><span>Info o tobie na stronę</span></div>' + akap(3, .028);
+    await akapPisz(tp, ['Każdy, kto opublikuje swoją półkę, może przystąpić do społeczności Wierszarium.', 'Warunkiem przystąpienia jest wypełnienie formularza, który wcześniej pominęliśmy:']); tp.querySelector('.edP').classList.add('jest'); await czekaj(900);
+    const u = tp.querySelectorAll('.ak'); await pisz(u[2], 'Hmm… pewnie pomyślałeś o wyłudzaniu danych?', 3); await czekaj(500); u[3].innerHTML = '<b></b>'; await pisz(u[3].firstChild, 'Haha — nic podobnego!', 2); await czekaj(300);
+    await pisz(u[4], 'Nie podajesz niczego istotnego.\nSam zobacz dalej…', 3); },
   async (L, P) => {                                                    /* co podać w formularzu | punkt na mapie i wyszukiwarka pisarzy */
     const tl = tresc(L); tl.innerHTML = '<div class="zach zpT" style="margin-top:calc(var(--H) * .03)"></div><div class="lst m"></div><div class="zach zpT" style="margin-top:calc(var(--H) * .04)"></div><div class="lst m"></div>';
     const [e1, e2] = tl.querySelectorAll('.zach'), [l1, l2] = tl.querySelectorAll('.lst');

@@ -6,7 +6,7 @@
 <title>Wierszarium</title>
 <style>
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #4a2f1a 0%, #24150b 60%, #140b05 100%); font-family: Georgia, 'Times New Roman', serif; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; } html { background: #e3c08a; } body { background: repeating-linear-gradient(0deg, rgba(150,100,40,.05) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(120,80,30,.04) 0 2px, transparent 2px 23px), linear-gradient(180deg, #ecd0a0, #e3c08a); }   /* jasne drewno — jak dzienny wygląd Wierszarium */
   /* wymiary jednej strony — liczone w JS z wielkości ekranu */
   :root { --W: 340px; --H: 470px; }
   #scena { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; perspective: 2200px; }
@@ -15,7 +15,7 @@
   #ksiazka.jest { opacity: 1; transform: translateX(calc(var(--W) / -2)) scale(1); }
   #ksiazka.otwarta { transform: translateX(0) scale(1); }
   /* cień pod książką */
-  #ksiazka::after { content: ''; position: absolute; left: 50%; right: 0; bottom: -26px; height: 30px; background: radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%); transition: left 1s; z-index: -1; }
+  #ksiazka::after { content: ''; position: absolute; left: 50%; right: 0; bottom: -26px; height: 30px; background: radial-gradient(ellipse at center, rgba(60,35,15,.42), transparent 70%); transition: left 1s; z-index: -1; }
   #ksiazka.otwarta::after { left: 0; }
   /* lewa strona leżąca pod spodem (wnętrze tylnej części) i blok kartek po prawej — widać grubość książki */
   .spod { position: absolute; top: 0; width: var(--W); height: var(--H); transition: width .9s ease-in-out, height .9s ease-in-out, left .9s ease-in-out; }
@@ -41,7 +41,7 @@
   .okl .dol { position: absolute; left: 30px; right: 20px; bottom: 42px; text-align: center; font: calc(var(--W) * .034) Georgia, serif; color: #c9a24f; letter-spacing: 2px; text-transform: uppercase; }
   .wkl { border-radius: 6px 0 0 6px; background: repeating-linear-gradient(45deg, #5a1a24 0 6px, #521620 6px 12px); box-shadow: inset -8px 0 14px rgba(0,0,0,.35); }
   /* strzałki — pokazują się dopiero po wejściu */
-  .strz { position: fixed; top: 50%; margin-top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(241,212,138,.45); background: rgba(20,10,4,.55); color: #f1d48a; font-size: 18px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .6s; z-index: 5; }
+  .strz { position: fixed; top: 50%; margin-top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(241,212,138,.6); background: rgba(58,33,18,.88); color: #f1d48a; font-size: 18px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .6s; z-index: 5; }
   .strz.jest { opacity: .85; pointer-events: auto; } .strz:hover { opacity: 1; } .strz:disabled { opacity: .25; cursor: default; }
   #wL { left: calc(50% - var(--W) - 62px); } #wP { right: calc(50% - var(--W) - 62px); }   /* przy samych brzegach otwartej książki, jak w Wierszarium */
   .strz { width: 44px; height: 44px; margin-top: -22px; font-size: 16px; }
@@ -113,12 +113,12 @@
   .zach.zpT { font-size: calc(var(--W) * .042); line-height: 1.5; margin-top: calc(var(--H) * .015); }
   /* pasek przycisków półki nad książką (tylko komputer) — taki jak w edytorze; świeci ten przycisk, o którym właśnie mowa */
   #pasekP { position: fixed; left: 0; right: 0; top: 12px; z-index: 4; display: flex; justify-content: center; gap: 10px; opacity: 0; transform: translateY(-14px); transition: opacity .5s, transform .5s; pointer-events: none; }
-  #pasekP.jest { opacity: 1; transform: none; } #pasekP.jest span { pointer-events: auto; cursor: pointer; } #pasekP span:hover { background: rgba(255,255,255,.15); }
+  #pasekP.jest { opacity: 1; transform: none; } #pasekP.jest span { pointer-events: auto; cursor: pointer; } #pasekP span:hover { background: rgba(255,250,235,.95); }
   #pasekP span.zl, #pasekP span.zl:hover { color: #fff; background: #2f8f3e; border-color: #7fe08c; box-shadow: 0 0 0 3px rgba(80,200,100,.3); }
   .zpP span { transition: background .3s, box-shadow .3s; } .zpP.zl span { background: #2f8f3e; border-color: #7fe08c; box-shadow: 0 0 0 5px rgba(80,200,100,.35), 0 3px 8px rgba(0,0,0,.3); }
   .zpT { transition: background .3s, box-shadow .3s; border-radius: 6px; } .zpT.zl { background: rgba(70,180,90,.22); box-shadow: 0 0 0 6px rgba(70,180,90,.22); } body.tel #pasekP { display: none; }
-  #pasekP span { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #f3ead6; background: rgba(255,255,255,.07); border: 1px solid rgba(216,180,106,.45); border-radius: 999px; padding: 7px 15px; white-space: nowrap; transition: color .3s, border-color .3s, background .3s, box-shadow .3s; }
-  #pasekP span.wl { color: #d8b46a; border-color: #d8b46a; background: rgba(216,180,106,.12); box-shadow: 0 0 0 3px rgba(216,180,106,.18); }
+  #pasekP span { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: #3a2112; background: rgba(255,250,235,.6); border: 1px solid rgba(74,42,18,.55); border-radius: 999px; padding: 7px 15px; white-space: nowrap; transition: color .3s, border-color .3s, background .3s, box-shadow .3s; }
+  #pasekP span.wl { color: #2a1a0e; border-color: #7a5a26; background: linear-gradient(180deg, #f2dc9e, #d2b064 55%, #b08c45); box-shadow: 0 0 0 3px rgba(176,140,69,.3); }
   /* czerwony X na przycisku, którego teraz nie ruszamy */
   .edP span { position: relative; } .edP .iks { position: absolute; left: -8%; top: -45%; width: 116%; height: 190%; overflow: visible; pointer-events: none; }
   .edP .iks path { fill: none; stroke: #e0241b; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .35s ease-in; } .edP .iks.go path { stroke-dashoffset: 0; } .edP .iks.go path + path { transition-delay: .3s; }
@@ -134,7 +134,7 @@
   .mapaD b { position: absolute; left: 58%; top: 18%; font-size: calc(var(--W) * .085); line-height: 1; font-weight: 400; opacity: 0; transform: translateY(-160%); transition: transform .55s cubic-bezier(.3,1.5,.5,1), opacity .2s; } .mapaD.pin b { opacity: 1; transform: none; }
   .klaw { margin: calc(var(--H) * .03) auto 0; text-align: center; } .klaw > div { margin-top: 5px; } .klaw b { display: inline-block; width: 2.1em; height: 2.1em; margin: 0 3px; border-radius: 6px; background: #fbf5e6; border: 1px solid #b9a67c; box-shadow: 0 3px 0 #b9a67c; font: 700 calc(var(--W) * .045)/2.1em 'Segoe UI', system-ui, sans-serif; color: #4a2a12; opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .3s; } .klaw b.jest { opacity: 1; transform: none; }
   /* pełny ekran — przycisk w prawym górnym rogu, ten sam co w Wierszarium (tylko komputer) */
-  #pelny { position: fixed; top: 10px; right: 12px; z-index: 40; width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(36,20,10,.6); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; color: #d6b26a; cursor: pointer; opacity: .7; }
+  #pelny { position: fixed; top: 10px; right: 12px; z-index: 40; width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(58,33,18,.8); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; color: #d6b26a; cursor: pointer; opacity: .7; }
   #pelny[hidden] { display: none; } #pelny:hover { opacity: 1; } #pelny svg { width: 16px; height: 16px; display: block; } #pelny .b, #pelny.wl .a { display: none; } #pelny.wl .b { display: block; }
   /* strona „Tak!”: litery liczone też od wysokości kartki, żeby w formacie poziomym tekst się mieścił */
   .takS .witaj { font-size: min(calc(var(--W) * .12), calc(var(--H) * .11)); } .takS .zach { font-size: min(calc(var(--W) * .047), calc(var(--H) * .044)); margin-top: calc(var(--H) * .03); }
@@ -147,7 +147,7 @@
   .spis button:hover span { color: #7a2430; text-decoration: underline; } .spis i { flex: 1; border-bottom: 1px dotted #b9a67c; transform: translateY(-.25em); } .spis b { font-weight: 400; font-style: italic; color: #8a7350; }
   .spisL { margin-top: calc(var(--H) * .05); padding-top: calc(var(--H) * .03); border-top: 1px solid #c9a24f; font: calc(var(--W) * .04)/1.9 Georgia, serif; color: #3a2414; text-align: left; } .spisL a { color: #7a2430; font-weight: 700; text-decoration: underline; }
   #spisO .spisL { margin-top: 16px; padding-top: 12px; font-size: 16px; }
-  #spisH { position: fixed; left: calc(50% - var(--W) - 86px); top: calc(50% + 34px); width: 96px; padding: 4px 0; background: none; border: 0; color: #c9b386; font: italic 13px Georgia, serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 5; } #spisH.jest { opacity: .8; pointer-events: auto; } #spisH:hover { opacity: 1; color: #f1d48a; } body.tel #spisH { display: none; }
+  #spisH { position: fixed; left: calc(50% - var(--W) - 86px); top: calc(50% + 34px); width: 96px; padding: 4px 0; background: none; border: 0; color: #5a3a1a; font: italic 13px Georgia, serif; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .5s; z-index: 5; } #spisH.jest { opacity: .85; pointer-events: auto; } #spisH:hover { opacity: 1; color: #2a1a0e; text-decoration: underline; } body.tel #spisH { display: none; }
   #spisT { position: fixed; top: 10px; right: 10px; z-index: 30; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(241,212,138,.6); background: rgba(20,10,4,.75); color: #f1d48a; font-size: 20px; }
   #spisO { position: fixed; inset: 0; z-index: 29; display: none; align-items: center; justify-content: center; background: rgba(10,5,2,.7); } #spisO.jest { display: flex; }
   #spisO > div { width: min(88vw, 380px); max-height: 92vh; overflow-y: auto; padding: 22px 22px 14px; border-radius: 8px; background: #f3e9d1; box-shadow: 0 10px 30px rgba(0,0,0,.6); } #spisO .spis button { font-size: 17px; padding: 6px 0; border-bottom: 1px dotted #c9b88f; }

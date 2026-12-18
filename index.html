@@ -114,6 +114,7 @@
   .margH.gk { height: 9px; margin-top: -4px; z-index: 5; } .margH.gk::after { top: 4px; border-top: 1px dashed rgba(40,70,150,.6); } .margH.gk:hover::after, .margH.gk.ciagnie::after { border-top: 2px solid #28469a; }
   .ob { position: absolute; cursor: grab; touch-action: none; }
   .ob img { display: block; width: 100%; height: 100%; pointer-events: none; border-radius: 2px; }
+  .oklObW { position: absolute; inset: 0; pointer-events: none; } .oklObW .ob { cursor: default; } .oklObW .ob s { display: none !important; }   /* zdjęcia na okładce — bez opływania tekstem */
   /* YOUTUBE: miniaturka filmu w książce pisarza — klik w ▶ włącza film w jej miejscu, zawsze w książce (plik z dysku gra przez wierszarium.pl/film.html) */
   .ob.yt { background: #111; border-radius: 6px; } .ob.yt img { object-fit: cover; border-radius: 6px; }
   .ob.yt .ytG { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; } .ob.yt .ytG svg { width: 24%; min-width: 24px; height: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
@@ -722,7 +723,11 @@ const nowaKsiazka = () => ({ id: Date.now() + Math.floor(Math.random() * 1000), 
 const nowTydz = B => { const t = +(B && B.nowData) || 0, n = Date.now(); return t > 0 && t <= n + 864e5 && n - t < 7 * 864e5; };
 function okladkaEl(B) { const d = document.createElement('div'); d.className = 'okladka'; d.style.setProperty('--kol', B.kolor);
   if (CZ && nowTydz(B)) { const o = document.createElement('span'); o.className = 'obw'; o.textContent = 'Nowość'; d.appendChild(o); }   /* obwolutka „Nowość” przez tydzień od publikacji */
-  const t = document.createElement('div'); t.className = 'tyt'; t.textContent = B.tytul; const a = document.createElement('div'); a.className = 'aut'; a.textContent = B.autor; d.append(t, a);
+  const t = document.createElement('div'); t.className = 'tyt'; t.textContent = B.tytul; const a = document.createElement('div'); a.className = 'aut'; a.textContent = B.autor;
+  /* ZDJĘCIA I NAKLEJKI NA OKŁADCE (B.oklOb z edytora, wymiary w jednostkach strony): rysowane w procentach, więc pasują do okładki każdej wielkości; leżą pod tytułem i autorem */
+  if (B.oklOb && B.oklOb.length) { const [fw, fh] = FORMATY[B.format] || FORMATY.pion, pw = fw / Q, ph = fh / Q, w = document.createElement('div'); w.className = 'oklObW';
+    B.oklOb.forEach(o => { const e = document.createElement('div'); e.className = 'ob'; e.style.cssText = `left:${o.x / pw * 100}%;top:${o.y / ph * 100}%;width:${o.w / pw * 100}%;height:${o.w * o.r / ph * 100}%;` + (o.o ? `transform:rotate(${o.o}deg)` : ''); const im = document.createElement('img'); im.src = o.src; im.alt = ''; e.appendChild(im); w.appendChild(e); }); d.appendChild(w); }
+  d.append(t, a);
   if (B.napis) { const w = document.createElement('div'); w.className = 'wzor napis'; w.textContent = B.napis; d.appendChild(w); }   /* napis na środku okładki */
   if (!CZ && B.id === 'demo-alicja-gotuje') { const w = document.createElement('div'); w.className = 'wzor'; w.textContent = 'wzór'; d.appendChild(w); }   /* w edytorze: ta książka to wzór, jak układać własną */
   return d; }

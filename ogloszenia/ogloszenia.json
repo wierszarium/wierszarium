@@ -8,16 +8,19 @@
     {
      "r": [
       {
-       "t": "PRÓBA U BRAJANSÓW",
+       "t": "WITAJ W NASZEJ BIBLIOTECE",
        "f": 18,
        "b": 1
       }
      ]
     },
     {
+     "r": []
+    },
+    {
      "r": [
       {
-       "t": "Nagrywamy kolędę ",
+       "t": "Bardzo się cieszymy z Twoich odwiedzin.",
        "f": 13
       }
      ]
@@ -25,15 +28,7 @@
     {
      "r": [
       {
-       "t": "w",
-       "f": 13
-      }
-     ]
-    },
-    {
-     "r": [
-      {
-       "t": "squadzie",
+       "t": "To nasza wspólna biblioteka — bez poetów i pisarzy stałaby pusta.",
        "f": 13
       }
      ]
@@ -44,7 +39,7 @@
     {
      "r": [
       {
-       "t": "Rozi",
+       "t": "Zachęcamy do założenia karty czytelnika.",
        "f": 13
       }
      ]
@@ -52,7 +47,7 @@
     {
      "r": [
       {
-       "t": "Br..",
+       "t": "To minimum formalności: nick i numer, który znasz tylko Ty.",
        "f": 13
       }
      ]
@@ -60,7 +55,18 @@
     {
      "r": [
       {
-       "t": "Dar..",
+       "t": "Karta jest po to, żeby nikt przypadkowy nie psuł nam pracy — wiemy, jakie są czasy.",
+       "f": 13
+      }
+     ]
+    },
+    {
+     "r": []
+    },
+    {
+     "r": [
+      {
+       "t": "Z kartą możesz od razu odkładać swoje wiersze w wolne miejsca na wszystkich regałach,",
        "f": 13
       }
      ]
@@ -68,31 +74,18 @@
     {
      "r": [
       {
-       "t": "Zul",
+       "t": "zapisywać ulubione i dodawać serduszka.",
        "f": 13
       }
      ]
     },
     {
-     "r": [
-      {
-       "t": "Ed",
-       "f": 13
-      }
-     ]
+     "r": []
     },
     {
      "r": [
       {
-       "t": "...",
-       "f": 13
-      }
-     ]
-    },
-    {
-     "r": [
-      {
-       "t": ".",
+       "t": "Życzymy miłego czytania i pisania.",
        "f": 13
       }
      ]

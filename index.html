@@ -29,13 +29,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #czPanele .czLewa { left: 40px; } #czPanele .czPrawa { right: 40px; } #czPanele .czTafla[hidden] { display: none; }   /* tafle po bokach ekranu, środek wolny — widok na okno */
 #czPanele .czWstan, #czPanele .czWroc { position: absolute; top: 14px; z-index: 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; font: 22px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.65); border: 1px solid rgba(216,180,106,.7); cursor: pointer; pointer-events: auto; } #czPanele .czWstan { right: 18px; } #czPanele .czWroc { left: 18px; } #czPanele .czWroc[hidden] { display: none; } #czPanele .czWstan:hover, #czPanele .czWroc:hover { background: rgba(80,50,20,.8); }
 #czPanele .czLista { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; } #czPanele .czW { padding: 10px 14px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); cursor: pointer; } #czPanele .czW:hover { background: rgba(216,180,106,.16); } #czPanele .czW.otw { background: rgba(216,180,106,.12); }
-#czPanele .czWT { color: #f5ecd8; font: 700 15px Georgia, serif; } #czPanele .czWN { color: rgba(241,212,138,.8); font: italic 14px Georgia, serif; margin-left: 8px; } #czPanele .czTekst { display: none; margin-top: 10px; white-space: pre-wrap; color: #f5ecd8; font: 15px/1.5 Georgia, serif; } #czPanele .czW.otw .czTekst { display: block; }
+#czPanele .czWT { color: #f5ecd8; font: 700 15px Georgia, serif; } #czPanele .czWN { color: rgba(241,212,138,.8); font: italic 14px Georgia, serif; margin-left: 8px; } #czPanele .czTekst { display: none; margin-top: 10px; white-space: pre-wrap; user-select: text; cursor: text; color: #f5ecd8; font: 15px/1.5 Georgia, serif; } #czPanele .czW.otw .czTekst { display: block; }
 #czPanele .czDok { display: none; margin-top: 10px; } #czPanele .czW.otw .czDok { display: inline-block; }
 #czPanele .czForm { flex: 1; min-height: 0; display: flex; flex-direction: column; } #czPanele .wrRz { display: flex; gap: 12px; margin-bottom: 10px; } #czPanele .wrDol { display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
 #czPanele .wrP { flex: 1; min-width: 0; height: 38px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 16px Georgia, serif; outline: none; } #czPanele .wrNick { flex: .6; } #czPanele .wrP::placeholder, #czPanele .wrTx::placeholder { color: rgba(245,236,216,.5); font-style: italic; }
 #czPanele .wrTx { flex: 1; min-height: 80px; resize: none; box-sizing: border-box; border-radius: 6px; background: rgba(20,12,6,.35); border: 1px solid rgba(216,180,106,.45); padding: 12px 14px; color: #f5ecd8; font: 15px/1.55 Georgia, serif; outline: none; } #czPanele .wrP { height: 34px; font-size: 14px; } #czPanele .wrBtn { padding: 6px 12px; font-size: 14px; }
 #czPanele .wrBtn { padding: 8px 18px; border-radius: 4px; font: italic 700 16px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; white-space: nowrap; } #czPanele .wrBtn:disabled { opacity: .6; cursor: default; } #czPanele .wrSzuf { background: rgba(36,20,10,.55); color: #f1d48a; border-color: rgba(216,180,106,.7); }
-#czPanele .wrKat { cursor: pointer; } #czPanele .wrKat option, #czPanele .wrKat optgroup { background: #2a170c; color: #f5ecd8; } #czPanele .wrBlad { min-height: 20px; margin-top: 6px; color: #ffb38a; font: italic 15px Georgia, serif; text-align: center; } #czPanele .czPocz { color: rgba(241,212,138,.85); font: italic 14px Georgia, serif; margin: -4px 0 8px; }
+#czPanele .wrKat { cursor: pointer; flex: 1 1 auto; min-width: 136px; padding: 0 6px; font-size: 15px; } #czPanele .wrDol .wrBtn { flex: none; padding: 8px 12px; } #czPanele .wrKat option, #czPanele .wrKat optgroup { background: #2a170c; color: #f5ecd8; } #czPanele .wrBlad { min-height: 20px; margin-top: 6px; color: #ffb38a; font: italic 15px Georgia, serif; text-align: center; } #czPanele .czPocz { color: rgba(241,212,138,.85); font: italic 14px Georgia, serif; margin: -4px 0 8px; }
 #czPanele .krPusto { padding: 10px 14px; color: rgba(245,236,216,.7); font: italic 16px Georgia, serif; }
 #bPodp { position: fixed; left: 50%; bottom: 46px; z-index: 12; transform: translateX(-50%); padding: 8px 18px; border-radius: 999px; background: rgba(20,12,6,.78); border: 1px solid rgba(216,180,106,.6); color: #f3ead6; font: 15px Georgia, serif; white-space: nowrap; pointer-events: none; }
 /* szklana tafla (ta sama co przy ogłoszeniach i kartce wiersza) */
@@ -180,7 +180,7 @@ body.tel { overflow: auto; background: #2a170c; } body.tel #b3d { display: none;
 <body>
 <div id="b3d"></div>
 <div id="bStart"><div class="bsK"><h2>Biblioteka</h2><p id="bStartT">Otwieram bibliotekę…</p><small>W A S D · mysz · Shift — bieg · Spacja — skok · Q — legenda</small></div></div>
-<div id="bLeg"><div class="lgT">Q — Legenda</div><div class="lgL" hidden><div><b>TAB</b> — tryb jednej osoby</div><div><b>E</b> — funkcyjny</div><div><b>F</b> — mapa biblioteki</div><div><b>K</b> — moja karta</div><div><b>Esc</b> — pauza / zamknij</div></div><div class="lgL lgP" hidden><div><b>E</b> — usiądź / wstań</div><div><b>F</b> — kursor (siedząc)</div><div>klik w laptop — tafla</div><div><b>K</b> — moja karta</div><div>winda — stań na platformie</div></div></div>
+<div id="bLeg"><div class="lgT">Q — Legenda</div><div class="lgL" hidden><div><b>TAB</b> — tryb jednej osoby</div><div><b>E</b> — funkcyjny</div><div><b>F</b> — mapa biblioteki</div><div><b>K</b> — moja karta</div><div><b>Ctrl</b> — którędy dalej</div><div><b>Esc</b> — pauza / zamknij</div></div><div class="lgL lgP" hidden><div><b>E</b> — usiądź / wstań</div><div><b>F</b> — kursor (siedząc)</div><div>klik w laptop — tafla</div><div><b>K</b> — moja karta</div><div>winda — stań na platformie</div></div></div>
 <div id="bCzyt" hidden></div>
 <button id="pelny" title="Pełny ekran" hidden><svg class="a" viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="bPodp" hidden></div>
@@ -680,6 +680,30 @@ function buduj() {
     szafka(KS(k.x), KS(k.y), [0, 1], [0, 1, 2, 3, 4].map(p => kolorK(k.t * 5 + 40 + p)), (zt - WT) - KS(k.y) - 0.35); });
 }
 buduj();
+/* KTÓRĘDY DALEJ: po wciśnięciu Ctrl na podłodze przed Tobą rozświetla się na sekundę mała zielona strzałka — kierunek do głównego korytarza.
+   Drogę liczymy raz, falą od holu i alej, przez dokładnie te same przejścia, którymi stawiane są ściany. */
+const DROGA_WYJ = (function () {
+  const przejscie = (a, b) => { if (!zajete(a[0], a[1]) || !zajete(b[0], b[1])) return false; if (polaczone(a, b)) return true;
+    if (jestAleja(b[0], b[1]) && drzwiAl(a, b)) return true; if (jestAleja(a[0], a[1]) && drzwiAl(b, a)) return true;
+    const A = KR.get(klucz(a[0], a[1])), B = KR.get(klucz(b[0], b[1]));
+    return !!(A && B && DRZWI.has([klucz(a[0], a[1]), klucz(b[0], b[1])].sort().join('|'))); };
+  const odl = new Map(), kolejka = [];
+  LAB.kratki.forEach(k => { for (const d of D) if (rdzen(k.x + d[0], k.y + d[1]) && przejscie([k.x, k.y], [k.x + d[0], k.y + d[1]])) { odl.set(klucz(k.x, k.y), 1); kolejka.push(k); break; } });
+  for (let i = 0; i < kolejka.length; i++) { const k = kolejka[i], dk = odl.get(klucz(k.x, k.y));
+    for (const d of D) { const n = KR.get(klucz(k.x + d[0], k.y + d[1])); if (!n || odl.has(klucz(n.x, n.y)) || !przejscie([k.x, k.y], [n.x, n.y])) continue; odl.set(klucz(n.x, n.y), dk + 1); kolejka.push(n); } }
+  return (x, y) => { if (jestHol(x, y)) return null;
+    if (jestAleja(x, y)) return pion(x, y) ? [0, y < 0 ? 1 : -1] : [x < 0 ? 1 : -1, 0];
+    const dk = odl.get(klucz(x, y)); if (!dk) return null;
+    if (dk === 1) { for (const d of D) if (rdzen(x + d[0], y + d[1]) && przejscie([x, y], [x + d[0], y + d[1]])) return d; }
+    for (const d of D) { const n = KR.get(klucz(x + d[0], y + d[1])); if (n && odl.get(klucz(n.x, n.y)) === dk - 1 && przejscie([x, y], [n.x, n.y])) return d; } return null; };
+})();
+const STRZ = { m: null, t: 0 };
+(function () { const T = plotno(128, 128, (x) => { x.fillStyle = '#4cff6a'; x.beginPath(); x.moveTo(64, 8); x.lineTo(118, 74); x.lineTo(86, 74); x.lineTo(86, 120); x.lineTo(42, 120); x.lineTo(42, 74); x.lineTo(10, 74); x.closePath(); x.fill(); });
+  STRZ.m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: T, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  STRZ.m.rotation.x = Math.PI / 2; STRZ.m.visible = false; scene.add(STRZ.m); })();
+function pokazKierunek() { const d = DROGA_WYJ(NAK(cX), NAK(cZ)); if (!d) return;
+  STRZ.m.position.set(cX + d[0] * 2.2, 0.04, cZ + d[1] * 2.2); STRZ.m.rotation.z = -Math.atan2(d[0], d[1]); STRZ.m.visible = true; STRZ.t = 1.4; }
+function strzalkaTik(dt) { if (STRZ.t <= 0) return; STRZ.t -= dt; STRZ.m.material.opacity = Math.min(1, STRZ.t / 0.5) * 0.9; if (STRZ.t <= 0) STRZ.m.visible = false; }
 
 /* ---------- okna na końcach głównych korytarzy: za oknem zimowa noc (góry z szumu Tabby, księżyc, gwiazdy, śnieg) — jak w tajnej bibliotece ---------- */
 function tbTerrNoise(seed){ // szum simplex 2D z ziarnem — z Tabby
@@ -1105,12 +1129,13 @@ function czPanele() { const Pn = g('czPanele'), L = Pn.querySelector('.czLista')
   const tx = krEl('textarea', 'wrTx'); tx.placeholder = 'Pisz…'; tx.maxLength = 3000; const blad = krEl('div', 'wrBlad'), r3 = krEl('div', 'wrDol');
   const kat = krEl('select', 'wrP wrKat'); const o0 = krEl('option', null, 'Kategoria…'); o0.value = ''; kat.appendChild(o0); const grupy = {}; LAB.tematy.forEach(T => (grupy[T.grupa || ''] = grupy[T.grupa || ''] || []).push(T.nazwa));
   Object.keys(grupy).forEach(gn => { const og = document.createElement('optgroup'); og.label = gn || 'Kategorie'; grupy[gn].sort((a, b) => a.localeCompare(b, 'pl')).forEach(n => { const o = krEl('option', null, n); o.value = n; og.appendChild(o); }); kat.appendChild(og); });
-  const szuf = krEl('button', 'wrBtn wrSzuf', 'Do szuflady'), ok = krEl('button', 'wrBtn', 'Odłóż na półkę'); r3.append(kat, szuf, ok); F.append(pocz, r1, tx, blad, r3);
+  const szuf = krEl('button', 'wrBtn wrSzuf', 'Do szuflady'), ok = krEl('button', 'wrBtn', 'Odłóż na półkę'), czysc = krEl('button', 'wrBtn wrSzuf', 'Wyczyść'); r3.append(kat, szuf, ok, czysc); F.append(pocz, r1, tx, blad, r3);
   const zle = m => { blad.textContent = m; };
   if (!KARTA) { tx.disabled = tyt.disabled = nick.disabled = kat.disabled = szuf.disabled = ok.disabled = true; zle('Pisać i dokańczać mogą czytelnicy z kartą — załóż ją u bibliotekarki.'); }
   const zbierz = () => { const d = { polka: '', temat: '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: '', kontakt: '', zgl: false, czas: Date.now() }; if (zrodlo) { d.zrodlo = zrodlo.id; d.poczatek = zrodlo.nick || ''; }
     if (!d.tekst.trim()) return zle('Najpierw coś napisz.'); if ([d.tytul, d.nick, d.tekst].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.'); return d; };
   const wyczysc = () => { tyt.value = ''; tx.value = ''; zrodlo = null; pocz.hidden = true; kat.value = ''; };
+  czysc.onclick = () => { wyczysc(); zle(''); tx.focus(); };
   szuf.onclick = async () => { const d = zbierz(); if (!d) return; szuf.disabled = ok.disabled = true; zle(''); d.szkic = true; const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
     wrZapisz(d, id).then(() => { zle('Schowane w szufladzie.'); wyczysc(); SZUF.lista = null; szufWczytaj().then(lista); }).catch(e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.')).then(() => { szuf.disabled = ok.disabled = false; }); };
   ok.onclick = async () => { const d = zbierz(); if (!d) return; if (!kat.value) return zle('Wybierz kategorię.'); szuf.disabled = ok.disabled = true; zle('Szukam wolnego miejsca…');
@@ -1120,7 +1145,8 @@ function czPanele() { const Pn = g('czPanele'), L = Pn.querySelector('.czLista')
   /* lewa: szuflada */
   const lista = W => { L.innerHTML = ''; if (!W.length) { L.appendChild(krEl('div', 'krPusto', 'Szuflada jest pusta.')); return; }
     W.forEach(w => { const rz = krEl('div', 'czW'), t = krEl('span', 'czWT', w.tytul || 'bez tytułu'), nk = krEl('span', 'czWN', w.nick || ''), tk = krEl('div', 'czTekst', w.tekst || ''), dk = krEl('button', 'wrBtn czDok', 'Dokończ'); rz.append(t, nk, tk, dk); L.appendChild(rz);
-      rz.onclick = e => { if (e.target === dk) return; const o = rz.classList.contains('otw'); L.querySelectorAll('.czW').forEach(x => x.classList.remove('otw')); if (!o) rz.classList.add('otw'); };
+      rz.onclick = e => { if (e.target === dk || e.target === tk || tk.contains(e.target)) return; const sel = window.getSelection(); if (sel && String(sel).trim()) return;   /* zaznaczasz tekst albo klikasz w sam wiersz — nie zwijamy, da sie skopiowac */
+        const o = rz.classList.contains('otw'); L.querySelectorAll('.czW').forEach(x => x.classList.remove('otw')); if (!o) rz.classList.add('otw'); };
       dk.onclick = () => { if (!KARTA) return; zrodlo = w; tyt.value = w.tytul || ''; tx.value = (w.tekst || '').replace(/\s+$/, '') + '\n'; pocz.textContent = 'Początek: ' + (w.nick || 'ktoś') + ' — dopisz dalszy ciąg.'; pocz.hidden = false; czTafla('P', true); tx.focus(); tx.selectionStart = tx.selectionEnd = tx.value.length; }; }); };
   L.innerHTML = '<div class="krPusto">Szukam…</div>'; (SZUF.lista ? Promise.resolve(SZUF.lista) : szufWczytaj()).then(lista); }
 g('czPanele').querySelector('.czWstan').onclick = czWstan;
@@ -1228,7 +1254,7 @@ function widoczne(x, z) { const cx = NAK(x), cy = NAK(z), W = new Set([4]);
   const dH = Math.max(-HX - cx, cx - (HX - 1), 0) + Math.max(-HY - cy, cy - (HY - 1), 0);   // ile kratek od holu
   if (dH <= 3) return new Set([0, 1, 2, 3, 4]);   // z holu i blisko niego widać przez hol na drugą stronę
   const sx = cx < 0 ? 0 : 1, sy = cy < 0 ? 0 : 2;
-  if (jestAleja(cx, cy)) { if (pion(cx, cy)) { W.add(sy); W.add(1 + sy); } else { W.add(sx); W.add(sx + 2); } return W; }
+  if (jestAleja(cx, cy)) return new Set([0, 1, 2, 3, 4]);   /* w głównym korytarzu patrzysz przez cały hol na drugą stronę — trzymamy wszystkie strefy, inaczej znikają tam ściany */
   W.add(sx + sy); const blX = Math.abs(cx + 0.5) <= 3.5, blY = Math.abs(cy + 0.5) <= 3.5;
   if (blX) W.add((1 - sx) + sy); if (blY) W.add(sx + (2 - sy)); if (blX && blY) W.add((1 - sx) + (2 - sy)); return W; }
 let SZYBY = false; const SZKLO = new THREE.MeshStandardMaterial({ color: 0xbfd8ee, roughness: .1, metalness: .2, transparent: true, opacity: .18, depthWrite: false });
@@ -1672,6 +1698,7 @@ document.addEventListener('keydown', e => {
   if (stan === 'mapa') { if (e.code === 'Escape' || e.code === 'KeyF') { e.preventDefault(); if (e.code === 'KeyF') wejdz(); lotWDol(); } return; }   // z mapy z powrotem tam, gdzie się było
   if (e.code === 'KeyF' && (stan === 'gra' || stan === 'pauza')) { e.preventDefault(); if (!WJ.wCzyt) lotWGore(); return; }   // mapa — nie z pokoju pisarzy
   if (e.code === 'KeyK' && (stan === 'gra' || stan === 'pauza')) { e.preventDefault(); krPanel(); return; }   // moja karta
+  if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && stan === 'gra' && !WJ.wCzyt && !e.repeat) { e.preventDefault(); pokazKierunek(); return; }   // którędy do głównego korytarza
   if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
   if (e.code === 'Tab') { e.preventDefault(); if (WJ.wCzyt) return; camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; }
   if (e.code === 'KeyE' && WJ.wCzyt) { usiadz(); return; }   // w pokoju E siada do biurka z każdego miejsca   // na wieży: E przy krześle — usiądź
@@ -1698,6 +1725,7 @@ function update(dt) {
   gracz.G.position.set(cX, cY + PODL, cZ); gracz.G.rotation.set(0, cAng, 0); animCh(dt); kamera(4.6); }
 const clock = new THREE.Clock(); let teraz = 0, mgla = 1;
 function petla() { requestAnimationFrame(petla); const dt = Math.min(clock.getDelta(), 0.05); teraz += dt;
+  strzalkaTik(dt);
   if (stan === 'lot') lotTik(dt);
   else if (stan === 'winda') windaJazda(dt);
   else if (stan !== 'mapa' && stan !== 'droga' && stan !== 'pokaz') {

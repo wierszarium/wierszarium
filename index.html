@@ -19,6 +19,24 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 @keyframes bsMig { 50% { opacity: .55; } }
 #bDroga { position: fixed; left: 50%; bottom: 46px; z-index: 12; transform: translateX(-50%); display: flex; gap: 18px; } #bDroga[hidden] { display: none; }
 #bDroga button { padding: 12px 34px; border-radius: 12px; font: italic 700 20px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; box-shadow: 0 4px 14px rgba(0,0,0,.5); } #bDroga button:hover { transform: scale(1.04); }
+/* winda: ciemnienie ekranu w czasie jazdy */
+#bCiemno { position: fixed; inset: 0; z-index: 60; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; }
+/* CZYTELNIA: dwie szklane tafle nad biurkiem; klik w nagłówek powiększa jedną, ← wraca */
+#czPanele { position: fixed; inset: 0; z-index: 30; pointer-events: none; perspective: 1400px; } #czPanele[hidden] { display: none; }
+#czPanele .czTafla { position: absolute; top: 60px; bottom: 150px; width: min(30vw, 480px); display: flex; flex-direction: column; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; pointer-events: auto; font-family: Georgia, serif; animation: pzWej .28s ease-out both;
+  background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); }
+#czPanele h3 { margin: 0 0 10px; text-align: center; font: italic 700 22px Georgia, serif; color: #f1d48a; }
+#czPanele .czLewa { left: 40px; } #czPanele .czPrawa { right: 40px; } #czPanele .czTafla[hidden] { display: none; }   /* tafle po bokach ekranu, środek wolny — widok na okno */
+#czPanele .czWstan, #czPanele .czWroc { position: absolute; top: 14px; z-index: 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; font: 22px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.65); border: 1px solid rgba(216,180,106,.7); cursor: pointer; pointer-events: auto; } #czPanele .czWstan { right: 18px; } #czPanele .czWroc { left: 18px; } #czPanele .czWroc[hidden] { display: none; } #czPanele .czWstan:hover, #czPanele .czWroc:hover { background: rgba(80,50,20,.8); }
+#czPanele .czLista { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; } #czPanele .czW { padding: 10px 14px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); cursor: pointer; } #czPanele .czW:hover { background: rgba(216,180,106,.16); } #czPanele .czW.otw { background: rgba(216,180,106,.12); }
+#czPanele .czWT { color: #f5ecd8; font: 700 15px Georgia, serif; } #czPanele .czWN { color: rgba(241,212,138,.8); font: italic 14px Georgia, serif; margin-left: 8px; } #czPanele .czTekst { display: none; margin-top: 10px; white-space: pre-wrap; color: #f5ecd8; font: 15px/1.5 Georgia, serif; } #czPanele .czW.otw .czTekst { display: block; }
+#czPanele .czDok { display: none; margin-top: 10px; } #czPanele .czW.otw .czDok { display: inline-block; }
+#czPanele .czForm { flex: 1; min-height: 0; display: flex; flex-direction: column; } #czPanele .wrRz { display: flex; gap: 12px; margin-bottom: 10px; } #czPanele .wrDol { display: flex; gap: 10px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+#czPanele .wrP { flex: 1; min-width: 0; height: 38px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 16px Georgia, serif; outline: none; } #czPanele .wrNick { flex: .6; } #czPanele .wrP::placeholder, #czPanele .wrTx::placeholder { color: rgba(245,236,216,.5); font-style: italic; }
+#czPanele .wrTx { flex: 1; min-height: 80px; resize: none; box-sizing: border-box; border-radius: 6px; background: rgba(20,12,6,.35); border: 1px solid rgba(216,180,106,.45); padding: 12px 14px; color: #f5ecd8; font: 15px/1.55 Georgia, serif; outline: none; } #czPanele .wrP { height: 34px; font-size: 14px; } #czPanele .wrBtn { padding: 6px 12px; font-size: 14px; }
+#czPanele .wrBtn { padding: 8px 18px; border-radius: 4px; font: italic 700 16px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; white-space: nowrap; } #czPanele .wrBtn:disabled { opacity: .6; cursor: default; } #czPanele .wrSzuf { background: rgba(36,20,10,.55); color: #f1d48a; border-color: rgba(216,180,106,.7); }
+#czPanele .wrKat { cursor: pointer; } #czPanele .wrKat option, #czPanele .wrKat optgroup { background: #2a170c; color: #f5ecd8; } #czPanele .wrBlad { min-height: 20px; margin-top: 6px; color: #ffb38a; font: italic 15px Georgia, serif; text-align: center; } #czPanele .czPocz { color: rgba(241,212,138,.85); font: italic 14px Georgia, serif; margin: -4px 0 8px; }
+#czPanele .krPusto { padding: 10px 14px; color: rgba(245,236,216,.7); font: italic 16px Georgia, serif; }
 #bPodp { position: fixed; left: 50%; bottom: 46px; z-index: 12; transform: translateX(-50%); padding: 8px 18px; border-radius: 999px; background: rgba(20,12,6,.78); border: 1px solid rgba(216,180,106,.6); color: #f3ead6; font: 15px Georgia, serif; white-space: nowrap; pointer-events: none; }
 /* szklana tafla (ta sama co przy ogłoszeniach i kartce wiersza) */
 .szOkno { position: relative; box-sizing: border-box; border-radius: 18px; background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -61,7 +79,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #bLeg { position: fixed; top: 10px; left: 12px; z-index: 40; font: 14px Georgia, serif; color: #d6b26a; pointer-events: none; }
 #bLeg .lgT, #bCzyt { height: 32px; box-sizing: border-box; padding: 0 12px; display: inline-flex; align-items: center; background: rgba(36,20,10,.6); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; }
 #bLeg .lgL { margin-top: 6px; padding: 10px 14px; background: rgba(36,20,10,.78); border: 1px solid rgba(214,178,106,.55); border-radius: 8px; line-height: 1.75; color: #f3ead6; }
-#bLeg .lgL b { color: #f1d48a; display: inline-block; min-width: 38px; } #bLeg .lgL[hidden] { display: none; }
+#bLeg .lgL b { color: #f1d48a; display: inline-block; min-width: 38px; } #bLeg .lgL[hidden] { display: none; } #bLeg .lgP div:not(:has(b)) { padding-left: 38px; }
 #bCzyt { position: fixed; top: 10px; right: 52px; z-index: 40; font: 14px Georgia, serif; color: #d6b26a; } #bCzyt[hidden] { display: none; } #bCzyt b { color: #f1d48a; margin-left: 6px; }
 
 @keyframes pzWej { from { opacity: 0; transform: scale(.94) translateY(10px); } }
@@ -123,6 +141,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #wrSzyba .krEd { flex: none; padding: 4px 12px; border-radius: 4px; font: italic 700 13px Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; } #wrSzyba .krEd:hover { background: rgba(80,50,20,.75); }
 #wrSzyba .bibSuma { text-align: center; color: #f5ecd8; font: 17px Georgia, serif; margin: -4px 0 6px; white-space: pre; } #wrSzyba .bibL { flex: none; width: 70px; text-align: right; color: #f1d48a; font: 700 16px Georgia, serif; } #wrSzyba .bibW { color: rgba(245,236,216,.6); font-weight: 400; } #wrSzyba .bibPelna { opacity: .5; cursor: default; }
 #wrSzyba .bibKon { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 19px; } #wrSzyba .bibKon p { margin: 0 0 22px; } #wrSzyba .bibKon a { color: #ffd77a; text-decoration: underline; text-underline-offset: 4px; } #wrSzyba .bibKon p:nth-child(2) a { font: 700 30px Georgia, serif; } #wrSzyba .bibOp { font-size: 15px; font-style: italic; opacity: .8; margin-top: 18px; }
+#wrSzyba .wrSzuf { background: rgba(36,20,10,.55); color: #f1d48a; border-color: rgba(216,180,106,.7); box-shadow: none; } #wrSzyba .szufW { width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#wrSzyba .szufOpis { font: 20px/1.6 Georgia, serif; padding: 6px 14px 0; } #wrSzyba .szufOpis p { margin: 0 0 18px; }
 #wrSzyba .krPusto { padding: 10px 14px; color: rgba(245,236,216,.7); font: italic 16px Georgia, serif; }
 #wrSzyba .krDwa { justify-content: center; gap: 18px; margin-top: 16px; } #wrSzyba .krDwa .wrBtn { padding: 10px 26px; font-size: 17px; }
 #wrSzyba .krNumer { align-items: center; justify-content: center; } #wrSzyba .krLit { flex: none; width: 190px; text-align: center; letter-spacing: 4px; font: 700 20px monospace; text-transform: uppercase; } #wrSzyba .krCyf { flex: none; width: 130px; text-align: center; letter-spacing: 4px; font: 700 20px monospace; }
@@ -159,10 +179,14 @@ body.tel { overflow: auto; background: #2a170c; } body.tel #b3d { display: none;
 <body>
 <div id="b3d"></div>
 <div id="bStart"><div class="bsK"><h2>Biblioteka</h2><p id="bStartT">Otwieram bibliotekę…</p><small>W A S D · mysz · Shift — bieg · Spacja — skok · Q — legenda</small></div></div>
-<div id="bLeg"><div class="lgT">Q — Legenda</div><div class="lgL" hidden><div><b>TAB</b> — tryb jednej osoby</div><div><b>E</b> — funkcyjny</div><div><b>F</b> — mapa biblioteki</div><div><b>K</b> — moja karta</div><div><b>Esc</b> — pauza / zamknij</div></div></div>
+<div id="bLeg"><div class="lgT">Q — Legenda</div><div class="lgL" hidden><div><b>TAB</b> — tryb jednej osoby</div><div><b>E</b> — funkcyjny</div><div><b>F</b> — mapa biblioteki</div><div><b>K</b> — moja karta</div><div><b>Esc</b> — pauza / zamknij</div></div><div class="lgL lgP" hidden><div><b>E</b> — usiądź / wstań</div><div><b>F</b> — kursor (siedząc)</div><div>klik w laptop — tafla</div><div><b>K</b> — moja karta</div><div>winda — stań na platformie</div></div></div>
 <div id="bCzyt" hidden></div>
 <button id="pelny" title="Pełny ekran" hidden><svg class="a" viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="bPodp" hidden></div>
+<div id="bCiemno"></div>
+<div id="czPanele" hidden><button class="czWstan" hidden>↓</button><button class="czWroc" hidden>←</button>
+  <div class="czTafla czLewa" hidden><h3>Szuflada</h3><div class="czLista krLista"></div></div>
+  <div class="czTafla czPrawa" hidden><h3>Twój wiersz</h3><div class="czForm"></div></div></div>
 <div id="bDroga" hidden><button class="drPrzen">Przenieś</button><button class="drSam">Trafię sam</button></div>
 <div id="bSzafa" hidden><div class="szOkno"><h3>Szafa grająca</h3><div id="sfLista"></div><button id="sfStop">Stop</button></div></div>
 <script>/* telefon (ekran dotykowy): biblioteki 3D nie ma — tylko lista wierszy do czytania; three.js nie ładuje się wcale */
@@ -461,7 +485,7 @@ const zewn = (x, y) => pion(x, y) ? [x === -1 ? -1 : 1, 0] : [0, y === -1 ? -1 :
 const strefaKratki = (x, y) => rdzen(x, y) ? 4 : (x < 0 ? 0 : 1) + (y < 0 ? 0 : 2);
 /* ZAKĄTEK w prawym górnym rogu holu: wejścia z holu do Dom, Dzieciństwo, Morze i Czas zamknięte pełną ścianą (do tych tematów wchodzi się z korytarza i z sąsiednich tematów);
    przy Czas szafa grająca, przy Dom ogłoszenia, w Dzieciństwo + Morze wnęka z bibliotekarką */
-const ZAKAT = new Set(['1,-3', '2,-3', '3,-3', '4,-2']), WNEKA = new Set(['2,-3', '3,-3']);
+const ZAKAT = new Set(['1,-3', '2,-3', '3,-3', '4,-2', '3,2']), WNEKA = new Set(['2,-3', '3,-3']);   // '3,2' — Miasto zabudowane od holu: pod tą ścianą stoi winda
 const WN = { x0: K0(HX) - 10, x1: K0(HX), z: K0(-HY), gl: 1.4, wy: 2.4, h: 3.9 };   // wnęka: od x0 do x1, tylna ściana 1,4 m za ścianą holu, przód wysunięty 2,4 m w hol, wysokość 3,9 m
 function polaczone(a, b) {
   const A = KR.get(klucz(a[0], a[1])), B = KR.get(klucz(b[0], b[1]));
@@ -846,7 +870,7 @@ function para(dt) {   /* PARA: miękkie białe kłęby unoszą się, rosną i zn
     czajnik.para = gotuje ? Math.min(1, T / 5) * 14 : Math.max(0, 14 - (T - 8) * 6);
     czajnik.lampka.material.color.setHex(gotuje ? 0xff3322 : 0x331111); czajnik.pok.position.y = 0.27 + (gotuje && T > 5 ? Math.abs(Math.sin(T * 40)) * 0.006 : 0); }
   PARA.forEach(E => { E.acc = (E.acc || 0) + E.ile() * dt; while (E.acc >= 1) { E.acc--; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: paraT, transparent: true, opacity: 0, depthWrite: false }));
-      m.position.copy(E.src); m.position.x += (Math.random() - .5) * 0.03; m.position.z += (Math.random() - .5) * 0.03; m.scale.setScalar(E.sz * 0.5); STREFY[4].add(m);
+      m.position.copy(E.src); m.position.x += (Math.random() - .5) * 0.03; m.position.z += (Math.random() - .5) * 0.03; m.scale.setScalar(E.sz * 0.5); (E.gr || STREFY[4]).add(m);
       klebv.push({ m, w: 0, z: E.wys / (1.6 + Math.random()), sz: E.sz, dx: (Math.random() - .5) * 0.12, dz: (Math.random() - .5) * 0.12, zyc: 1.6 + Math.random() }); } });
   for (let i = klebv.length - 1; i >= 0; i--) { const k = klebv[i]; k.w += dt; const f = k.w / k.zyc; if (f >= 1) { k.m.parent.remove(k.m); k.m.material.dispose(); klebv.splice(i, 1); continue; }
     k.m.position.y += k.z * dt; k.m.position.x += k.dx * dt; k.m.position.z += k.dz * dt; k.m.scale.setScalar(k.sz * (0.5 + f * 2.2)); k.m.material.opacity = Math.sin(f * Math.PI) * 0.42; } }
@@ -955,6 +979,149 @@ function kotTick(C, dt) {
   C.bl -= dt; const bk = C.bl < .12; if (C.bl < 0) C.bl = 2.5 + Math.random() * 4; P.eyes.forEach(e => { e.scale.y = bk ? .15 : 1; });
   C.g.position.set(p[0], 0, p[1]); C.g.rotation.y = C.yaw; }
 const KOT = kotNowy();
+/* ===== WINDA I CZYTELNIA. Winda jak w tajnej bibliotece: otwarta szklana tuba bez drzwi w prawym tylnym rogu holu, w środku świecąca platforma; stań na niej — po chwili rusza (ekran ciemnieje).
+   Na górze CZYTELNIA: mały przeszklony pokoik (3 ściany i dach ze szkła) na tarasie 80 m nad biblioteką, dookoła zimowa noc 360° (kopuła nieba, księżyc, góry z szumu Tabby, śnieg).
+   Siedzisz przy biurku z lampką, kamera zza głowy; przed Tobą dwie szklane tafle: lewa — Szuflada (szkice, klik rozwija, „Dokończ” przenosi do prawej), prawa — Twój wiersz (kategoria, Do szuflady / Odłóż na półkę).
+   Klik w nagłówek tafli powiększa ją, ← wraca. ↓ albo Esc — wstajesz, winda zjeżdża. Biblioteka na górze jest wyłączona (nic z niej się nie rysuje), czytelnia na dole też. ===== */
+const WND = { x: KS(3), z: K0(HY) - WT / 2 - 1.55, r: 1.45 },   // pod zabudowaną ścianą Miasta (prawy tylny kąt holu), otwarta do holu (−z)
+ WJ = { t: 0, gora: false, zeszla: true, czeka: 0, wCzyt: false }, CZ_Y = KH + 14, KOL_CZ = []; let PODL = 0;   // PODL: wysokość podłogi, po której chodzisz (0 — biblioteka, CZ_Y + 0,2 — pokój na wieży)   // czytelnia na szklanej wieży 14 m nad dachem biblioteki, nad windą — z okien widać labirynt z góry let czYaw = 0, czPitch = 0.3;
+const CZ0 = { x: WND.x, z: WND.z - 6 }; const CZYT = new THREE.Group(); CZYT.position.set(CZ0.x, CZ_Y, CZ0.z); CZYT.visible = false; scene.add(CZYT);   // środek pokoju 6 m przed windą
+let windaStrz = null, czSnieg = null, EKRAN_P = null; const LAPTOPY = [];
+/* ekran laptopa: napis na środku (Szuflada / Pisz wiersz), pod nim nick zalogowanego pisarza (prawy laptop) */
+function ekranTex(t, podpis) { return plotno(512, 320, (x, W, H) => { const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9fd8ee'); gr.addColorStop(1, '#3d6f8a'); x.fillStyle = gr; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(216,180,106,.8)'; x.lineWidth = 10; x.strokeRect(16, 16, W - 32, H - 32);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#12303f'; x.font = 'italic bold 64px Georgia'; x.fillText(t, W / 2, podpis ? H * 0.42 : H / 2); if (podpis) { x.font = 'italic 40px Georgia'; x.fillStyle = '#f1d48a'; x.fillText(podpis, W / 2, H * 0.68); } }); }
+function ekranPisarza() { if (!EKRAN_P) return; const m = EKRAN_P.material; if (m.map) m.map.dispose(); m.map = ekranTex('Pisz wiersz', KARTA ? KARTA.nick : ''); m.needsUpdate = true; }   // bryły laptopów — klik w nie otwiera/zamyka taflę
+function windaModel() { const G = new THREE.Group(); G.position.set(WND.x, 0, WND.z); STREFY[4].add(G);
+  const szk = new THREE.Mesh(new THREE.CylinderGeometry(WND.r, WND.r, KH - 0.4, 40, 1, true, -Math.PI * 0.75, Math.PI * 1.5), new THREE.MeshStandardMaterial({ color: 0x9fd8ee, transparent: true, opacity: .18, roughness: .1, metalness: .2, side: THREE.DoubleSide, depthWrite: false })); szk.position.y = (KH - 0.4) / 2; G.add(szk);   // tuba otwarta w stronę holu (−x)
+  [0.02, KH - 0.42].forEach(y => { const o = new THREE.Mesh(new THREE.TorusGeometry(WND.r, 0.05, 8, 48), M.zloto); o.rotation.x = Math.PI / 2; o.position.y = y; G.add(o); });
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(WND.r - 0.2, WND.r - 0.2, 0.1, 40), new THREE.MeshBasicMaterial({ color: 0x9ff0c8 })); pad.position.y = 0.05; G.add(pad);
+  const T = plotno(128, 128, (x) => { x.fillStyle = '#9ff0c8'; x.font = 'bold 110px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('↑', 64, 70); });
+  windaStrz = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), new THREE.MeshBasicMaterial({ map: T, transparent: true, depthWrite: false, side: THREE.DoubleSide })); windaStrz.position.set(0, 1.6, 0); windaStrz.rotation.y = Math.PI; G.add(windaStrz);   // strzałka przodem do holu
+  const L = new THREE.PointLight(0x9ff0c8, 0.6, 7, 1.6); L.position.set(0, 1.2, 0); G.add(L);
+  const zs = K0(HY) - WT / 2 - 0.03, t1 = tabliczka('Winda do pokoju pisarzy', 3.4, 0.5), t2 = tabliczka('szuflada · pisanie', 2.6, 0.4); t1.position.set(WND.x, 5.0, zs); t2.position.set(WND.x, 4.4, zs); t1.rotation.y = t2.rotation.y = Math.PI; STREFY[4].add(t1, t2);
+  [[-1, 0.1], [1, 0.1], [-0.75, 0.65], [0.75, 0.65]].forEach(([dx, dz]) => KOL.push({ x: WND.x + dx * WND.r, z: WND.z + dz * WND.r, hw: 0.3, hd: 0.3, y0: 0, y1: 3 })); }   // tabliczki na ścianie nad windą; słupki kolizji po bokach i z tyłu
+windaModel();
+/* czytelnia: taras, pokoik, biurko, zima dookoła */
+(function () { const noF = { fog: false };
+  const niebo = new THREE.Mesh(new THREE.SphereGeometry(380, 32, 16), new THREE.MeshBasicMaterial({ map: NIEBO_T, side: THREE.BackSide, ...noF })); niebo.position.y = -CZ_Y - 20; CZYT.add(niebo);
+  const kT = plotno(256, 256, (x) => { const gr = x.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(255,250,225,.55)'); gr.addColorStop(.35, 'rgba(200,215,255,.18)'); gr.addColorStop(1, 'rgba(160,180,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#fbf6e2'; x.beginPath(); x.arc(128, 128, 34, 0, 7); x.fill(); x.fillStyle = 'rgba(190,185,160,.45)'; [[116, 118, 7], [140, 134, 5], [124, 144, 4], [138, 112, 3]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); });
+  const ks = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshBasicMaterial({ map: kT, transparent: true, depthWrite: false, ...noF })); ks.position.set(60, 52, -330); ks.lookAt(0, 20, 0); CZYT.add(ks);   // księżyc jeszcze niżej, nad samym grzbietem   // księżyc nisko, tuż nad grzbietem gór
+  const N = tbTerrNoise(77), seg = 110, R = 900, geo = new THREE.PlaneGeometry(R, R, seg, seg); geo.rotateX(-Math.PI / 2);   // góry dookoła: płasko przy tarasie, coraz wyżej dalej
+  const pos = geo.attributes.position, kol = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), d = Math.hypot(x, z); let a = 1, f = 1 / 80, sN = 0, n = 0; for (let o = 0; o < 4; o++) { sN += N(x * f, z * f) * a; n += a; a *= .5; f *= 2; }
+    const dal = Math.max(0, Math.min(1, (d - 130) / 280)), h = d < 125 ? -0.3 : Math.max(0, sN / n * 0.5 + 0.5) * (2 + 70 * Math.pow(dal, 1.3)) - 0.3; pos.setY(i, h); }   // równina pod biblioteką, góry dopiero za nią
+  geo.computeVertexNormals(); const nr = geo.attributes.normal, ksD = new V3(0.35, 0.55, -0.75).normalize();
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), sw = Math.max(0, nr.getX(i) * -ksD.x + nr.getY(i) * ksD.y + nr.getZ(i) * -ksD.z), snieg = y > 22 + Math.sin(pos.getX(i) * .05) * 6 || nr.getY(i) > .9;
+    const b = snieg ? [0.42, 0.47, 0.6] : [0.07, 0.09, 0.14], m = 0.3 + 0.8 * sw; kol[i * 3] = b[0] * m; kol[i * 3 + 1] = b[1] * m; kol[i * 3 + 2] = b[2] * m * 1.05; }
+  geo.setAttribute('color', new THREE.BufferAttribute(kol, 3)); const gory = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true })); gory.position.y = -CZ_Y - 0.4; CZYT.add(gory);   // ziemia pod biblioteką
+  /* pokój 8 × 12 (głębszy do tyłu): podłoga parkiet, 4 szklane ściany i szklany dach w drewnianych ramach; winda w środku pokoju przy tylnej ścianie, nad tubą w holu */
+  const PW = 8, PD = 12, ZC = 2, H2 = 3.2, podl = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.2, PD), new THREE.MeshStandardMaterial({ map: parkiet, roughness: .7 })); podl.position.set(0, 0.1, ZC); CZYT.add(podl);   // z od −4 do 8
+  const szklo = new THREE.MeshStandardMaterial({ color: 0xbfe0f4, transparent: true, opacity: .07, roughness: .05, metalness: .1, side: THREE.DoubleSide, depthWrite: false });
+  const sciana = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), szklo); m.position.set(x, y, z); m.rotation.y = ry; CZYT.add(m); };
+  sciana(PW, H2, 0, 0.2 + H2 / 2, ZC - PD / 2, 0); sciana(PW, H2, 0, 0.2 + H2 / 2, ZC + PD / 2, 0); sciana(PD, H2, -PW / 2, 0.2 + H2 / 2, ZC, Math.PI / 2); sciana(PD, H2, PW / 2, 0.2 + H2 / 2, ZC, -Math.PI / 2);
+  const dach = new THREE.Mesh(new THREE.PlaneGeometry(PW, PD), szklo); dach.rotation.x = -Math.PI / 2; dach.position.set(0, 0.2 + H2, ZC); CZYT.add(dach);
+  const ram = (sx, sy, sz, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), M.drewno2); m.position.set(x, y, z); CZYT.add(m); };
+  const z0 = ZC - PD / 2, z1 = ZC + PD / 2;
+  [[-PW / 2, z0], [PW / 2, z0], [-PW / 2, z1], [PW / 2, z1]].forEach(([x, z]) => ram(0.16, H2, 0.16, x, 0.2 + H2 / 2, z));   // narożniki
+  ram(PW + 0.16, 0.14, 0.16, 0, 0.2 + H2, z0); ram(PW + 0.16, 0.14, 0.16, 0, 0.2 + H2, z1); ram(0.16, 0.14, PD + 0.16, -PW / 2, 0.2 + H2, ZC); ram(0.16, 0.14, PD + 0.16, PW / 2, 0.2 + H2, ZC);
+  ram(0.16, 0.14, PD, 0, 0.2 + H2, ZC); [ZC - PD / 4, ZC, ZC + PD / 4].forEach(z => ram(PW, 0.14, 0.16, 0, 0.2 + H2, z));   // belki dachu
+  [-PW / 4, PW / 4].forEach(x => { ram(0.1, H2, 0.1, x, 0.2 + H2 / 2, z0); ram(0.1, H2, 0.1, x, 0.2 + H2 / 2, z1); }); [ZC - PD / 4, ZC, ZC + PD / 4].forEach(z => { ram(0.1, H2, 0.1, -PW / 2, 0.2 + H2 / 2, z); ram(0.1, H2, 0.1, PW / 2, 0.2 + H2 / 2, z); });   // szprosy
+  const WZ = 6;   // winda: środek tuby w pokoju (lokalne z = 6 → nad tubą w holu)
+  const wieza = new THREE.Mesh(new THREE.CylinderGeometry(WND.r + 0.3, WND.r + 0.3, CZ_Y - KH, 40, 1, true), szklo); wieza.position.set(0, -(CZ_Y - KH) / 2, WZ); CZYT.add(wieza);   // szklany szyb z dachu biblioteki do pokoju
+  [0.2, 0.45, 0.7, 0.95].forEach(a => { const o = new THREE.Mesh(new THREE.TorusGeometry(WND.r + 0.3, 0.05, 8, 48), M.zloto); o.rotation.x = Math.PI / 2; o.position.set(0, -(CZ_Y - KH) * a, WZ); CZYT.add(o); });
+  const stopa = new THREE.Mesh(new THREE.BoxGeometry(PW + 1, 0.5, PD + 1), M.kamien); stopa.position.set(0, -0.25, ZC); CZYT.add(stopa); [[-1, z0 + 0.3], [1, z0 + 0.3], [-1, z1 - 0.3], [1, z1 - 0.3]].forEach(([x, z]) => { const sl = new THREE.Mesh(new THREE.BoxGeometry(0.4, CZ_Y - KH, 0.4), M.drewno2); sl.position.set(x * (PW / 2 - 0.3), -(CZ_Y - KH) / 2, z); CZYT.add(sl); });   // płyta i cztery słupy
+  /* winda na górze: tuba w pokoju, otwarta w stronę biurka (−z); platforma i strzałka w dół */
+  const tb = new THREE.Mesh(new THREE.CylinderGeometry(WND.r, WND.r, H2, 40, 1, true, -Math.PI * 0.75, Math.PI * 1.5), szklo); tb.position.set(0, 0.2 + H2 / 2, WZ); CZYT.add(tb);
+  [0.22, 0.2 + H2 - 0.02].forEach(y => { const o = new THREE.Mesh(new THREE.TorusGeometry(WND.r, 0.05, 8, 48, Math.PI * 1.5), M.zloto); o.rotation.x = Math.PI / 2; o.rotation.z = -Math.PI * 0.75 - Math.PI / 2; o.position.set(0, y, WZ); CZYT.add(o); });
+  const pad2 = new THREE.Mesh(new THREE.CylinderGeometry(WND.r - 0.2, WND.r - 0.2, 0.08, 40), new THREE.MeshBasicMaterial({ color: 0x9ff0c8 })); pad2.position.set(0, 0.24, WZ); CZYT.add(pad2);
+  const kz = (dx, dz, hw, hd) => KOL_CZ.push({ x: CZ0.x + dx, z: CZ0.z + dz, hw, hd, y0: CZ_Y, y1: CZ_Y + 3.4 });   // kolizje: 4 ściany pokoju (z pokoju nie da się wyjść), biurko, krzesło
+  kz(0, z0, PW / 2 + 0.2, 0.12); kz(0, z1, PW / 2 + 0.2, 0.12); kz(-PW / 2, ZC, 0.12, PD / 2 + 0.2); kz(PW / 2, ZC, 0.12, PD / 2 + 0.2);
+  kz(0, -2.3, 1.32, 0.48); kz(0, -1.3, 0.32, 0.3);
+
+  /* dywan, biurko, krzesło, lampka */
+  const dyw = new THREE.Mesh(new THREE.BoxGeometry(5, 0.02, 4), M.dywan); dyw.position.set(0, 0.21, -1.2); CZYT.add(dyw);
+  const bl = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); CZYT.add(o); return o; };
+  bl(2.6, 0.08, 0.9, M.drewno, 0, 1.0, -2.3); bl(2.4, 0.5, 0.8, M.boazeria, 0, 0.71, -2.3); bl(2.64, 0.04, 0.04, M.zloto, 0, 0.98, -1.84);
+  bl(0.6, 0.08, 0.55, M.drewno2, 0, 0.5, -1.3); bl(0.6, 0.9, 0.08, M.drewno2, 0, 0.95, -1.0); [-1, 1].forEach(sx => [-1, 1].forEach(sz => bl(0.05, 0.5, 0.05, M.drewno2, sx * 0.27, 0.25, -1.3 + sz * 0.24)));
+  bl(0.3, 0.04, 0.2, M.zloto, 0.1, 1.06, -2.5); const rz = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.03), M.zloto); rz.position.set(0.1, 1.24, -2.5); CZYT.add(rz);   // lampka na środku biurka, z tyłu
+  const kl = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.22, 0.16, 16, 1, true), mat(0x1f6a3a, { side: THREE.DoubleSide, emissive: 0x0a2a14 })); kl.position.set(0.1, 1.46, -2.46); CZYT.add(kl);
+  const sw = new THREE.PointLight(0xffd59a, 1.1, 9, 1.6); sw.position.set(0.1, 1.6, -2.35); CZYT.add(sw); const am = new THREE.PointLight(0xa0b8ff, 0.35, 30, 1.2); am.position.set(0, 6, -6); CZYT.add(am);   // lampka i poświata księżyca
+  [0, 1, 2].forEach(k => bl(0.28 - k * 0.03, 0.05, 0.2, mat(KOLORY_K[k * 3 + 1]), -0.45, 1.07 + k * 0.05, -2.55));   // mały stosik obok lampki
+  /* kawa: filiżanka ze spodkiem po prawej od lampki, z niej para (ten sam mechanizm co herbata bibliotekarki) */
+  { const fil = new THREE.Group(); fil.position.set(0.6, 1.04, -2.1); CZYT.add(fil); const por = mat(0xf4efe3, { roughness: .35 });
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.015, 20), por); sp.position.y = 0.008; fil.add(sp);
+    const fk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.045, 0.08, 16, 1, true), mat(0xf4efe3, { roughness: .35, side: THREE.DoubleSide })); fk.position.y = 0.056; fil.add(fk);
+    const kw = new THREE.Mesh(new THREE.CircleGeometry(0.057, 16), mat(0x2a1608, { roughness: .2 })); kw.rotation.x = -Math.PI / 2; kw.position.y = 0.085; fil.add(kw);
+    const ucho = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.007, 6, 12), por); ucho.position.set(0.068, 0.058, 0); fil.add(ucho);
+    PARA.push({ src: new V3(0.6, 1.14, -2.1), ile: () => CZYT.visible ? 2.2 : 0, sz: 0.09, wys: 0.55, gr: CZYT }); }   // położenie w układzie pokoju (kłęby są dziećmi CZYT)
+  /* dwa laptopy na końcach biurka, otwarte, obrócone do Ciebie; ekrany świecą chłodno — to one są taflami, które widzisz po E */
+
+  [-1, 1].forEach(sx => { const Lp = new THREE.Group(); Lp.position.set(sx * 1.0, 1.04, -2.25); Lp.rotation.y = -sx * 0.5; CZYT.add(Lp);   // obrót w stronę środka
+    const pod = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.025, 0.38), mat(0x2b2b30, { metalness: .5, roughness: .4 })); pod.position.y = 0.012; Lp.add(pod);
+    const kla = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.006, 0.22), mat(0x1a1a1e)); kla.position.set(0, 0.028, 0.03); Lp.add(kla);
+    const ek = new THREE.Group(); ek.position.set(0, 0.025, -0.19); ek.rotation.x = -0.35; Lp.add(ek);   // ekran odchylony do tyłu
+    const ram = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.02), mat(0x2b2b30, { metalness: .5, roughness: .4 })); ram.position.y = 0.18; ek.add(ram);
+    const sz = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ map: ekranTex(sx < 0 ? 'Szuflada' : 'Pisz wiersz', '') })); sz.position.set(0, 0.18, 0.011); ek.add(sz); if (sx > 0) EKRAN_P = sz; Lp.userData.laptop = sx < 0 ? 'L' : 'P'; LAPTOPY.push(sz, ram, pod);
+    const sw2 = new THREE.PointLight(0x9fd8ee, 0.35, 2.5, 2); sw2.position.set(0, 0.3, 0.3); Lp.add(sw2); });
+  /* śnieg wokół pokoiku */
+  const n = 2600, sp = new Float32Array(n * 3); for (let i = 0; i < n; i++) { sp[i * 3] = (Math.random() - .5) * 70; sp[i * 3 + 1] = Math.random() * 30; sp[i * 3 + 2] = (Math.random() - .5) * 70; }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const pT = plotno(32, 32, (x) => { const gr = x.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); });
+  czSnieg = new THREE.Points(sg, new THREE.PointsMaterial({ map: pT, size: 0.22, transparent: true, depthWrite: false, opacity: .9, ...noF })); czSnieg.userData.dryf = new Float32Array(n).map(() => Math.random() * 6.28); CZYT.add(czSnieg); })();
+function czSniegTik(dt) { if (!czSnieg || !CZYT.visible) return; const p = czSnieg.geometry.attributes.position, a = p.array, d = czSnieg.userData.dryf;
+  for (let i = 0; i < d.length; i++) { a[i * 3 + 1] -= dt * (1.1 + (i % 7) * 0.12); a[i * 3] += Math.sin(teraz * 0.7 + d[i]) * dt * 0.35; if (a[i * 3 + 1] < -0.5) a[i * 3 + 1] += 30; } p.needsUpdate = true; }
+/* jazda windą: 0–0,6 s ciemnieje, przełączenie, 0,6–1,3 s jaśnieje */
+function windaTik(dt) { if (windaStrz) windaStrz.position.y = 1.6 + Math.sin(teraz * 2) * 0.12;
+  const pz = WND.z, na = Math.hypot(cX - WND.x, cZ - pz) < 1.0 && cY < 0.2; if (!na) { WJ.zeszla = true; WJ.czeka = 0; return; } if (!WJ.zeszla) return;
+  WJ.czeka += dt; if (WJ.czeka > 0.8) { WJ.czeka = 0; WJ.zeszla = false; WJ.t = 0; WJ.gora = !WJ.wCzyt; stan = 'winda'; g('bPodp').hidden = true; } }   // mysz zostaje zablokowana przez całą jazdę
+function windaJazda(dt) { WJ.t += dt; const c = g('bCiemno');
+  if (WJ.t < 0.6) { c.style.opacity = Math.min(1, WJ.t / 0.5); return; }
+  if (!WJ.przel) { WJ.przel = true; if (WJ.gora) czytelniaWejdz(); else czytelniaWyjdz(); }
+  c.style.opacity = Math.max(0, 1 - (WJ.t - 0.6) / 0.6);
+  if (WJ.t > 1.3) { WJ.przel = false; c.style.opacity = 0; if (document.pointerLockElement) { stan = 'gra'; g('bStart').hidden = true; } else pauza(); } }   // z zablokowaną myszą od razu siedzisz / idziesz; bez niej — „Kliknij, aby wrócić”
+const CZ_F = { kolor: 0x120a05, near: 14, far: 44 };
+function czytelniaWejdz() { ekranPisarza(); g('bLeg').querySelectorAll('.lgL').forEach(x => x.hidden = true); WJ.wCzyt = true; PODL = CZ_Y + 0.2; pokazStrefy(null); ZIMY.forEach(z => z.G.visible = false); SUFITY.forEach(x => x.visible = false); NAP_MAPA.visible = false; CZYT.visible = true;   // dach biblioteki znika — z wieży patrzysz do środka labiryntu; kulisy zimy za oknami chowam
+  scene.background.setHex(0x060b1e); scene.fog.color.setHex(0x060b1e); scene.fog.near = 1500; scene.fog.far = 3000;
+  WJ.styl = camStyle; camStyle = 'fps'; gracz.G.visible = false;   // na wieży tylko widok z oczu
+  cX = WND.x; cZ = WND.z; cY = 0; vY = 0; camYaw = 0; cAng = 0; camPitch = 0; bliskie(); gracz.G.position.set(cX, PODL, cZ); gracz.G.rotation.set(0, cAng, 0); kamera(4.6); lampaG.position.set(cX, PODL + 3.4, cZ); WJ.zeszla = false; }   // stoisz w windzie, twarzą do pokoju
+function kameraCz() { if (WJ.pisze) { const ey = PODL + 1.85, pt = 0.2, x = CZ0.x, z = CZ0.z + 0.5; cam.position.set(x, ey, z); cam.lookAt(x, ey - Math.sin(pt) * 10, z - Math.cos(pt) * 10); return; }   // dokładnie widok z oczu stojącego przed biurkiem (jak TAB), lekko w dół   // F siedząc: widok z oczu znad biurka, kursor do klikania w laptopy
+  const c = new V3(CZ0.x, CZ_Y + 1.5, CZ0.z - 1.6), d = 3.0; cam.position.set(c.x + Math.sin(czYaw) * Math.cos(czPitch) * d, c.y + Math.sin(czPitch) * d, c.z + Math.cos(czYaw) * Math.cos(czPitch) * d); cam.lookAt(c); }
+function usiadz() { stan = 'siedzi'; WJ.pisze = false; czYaw = 0; czPitch = 0.3; gracz.G.visible = true; gracz.G.position.set(CZ0.x, CZ_Y + 0.2 - 0.17, CZ0.z - 1.3); gracz.G.rotation.set(0, 0, 0); ['legL', 'legR'].forEach(k => bp[k].rotation.x = 1.5); bp.armL.rotation.x = bp.armR.rotation.x = 1.15; bp.cien.visible = false; g('bPodp').hidden = true; }
+function wstan() { stan = 'gra'; WJ.pisze = false; renderer.domElement.style.cursor = ''; { const Pn = g('czPanele'); Pn.hidden = true; Pn.querySelectorAll('.czTafla').forEach(t => t.hidden = true); } ['legL', 'legR', 'armL', 'armR'].forEach(k => bp[k].rotation.x = 0); bp.cien.visible = true; gracz.G.visible = false; cX = CZ0.x; cZ = CZ0.z - 0.5; cY = 0; vY = 0; camYaw = Math.PI; cAng = camYaw; camPitch = 0; bliskie(); gracz.G.position.set(cX, PODL, cZ); gracz.G.rotation.set(0, cAng, 0); kamera(4.6); }   // wstajesz za krzesłem
+function czytelniaWyjdz() { g('bLeg').querySelectorAll('.lgL').forEach(x => x.hidden = true); WJ.wCzyt = false; PODL = 0; camStyle = WJ.styl || 'tps'; camPitch = 0.3; CZYT.visible = false; ZIMY.forEach(z => z.G.visible = true); SUFITY.forEach(x => x.visible = true); scene.background.setHex(CZ_F.kolor); scene.fog.color.setHex(CZ_F.kolor); scene.fog.near = CZ_F.near; scene.fog.far = CZ_F.far; g('czPanele').hidden = true; g('czPanele').classList.remove('duzyL', 'duzyP'); g('czPanele').querySelector('.czWroc').hidden = true;
+  cX = WND.x; cZ = WND.z; cY = 0; vY = 0; camYaw = 0; cAng = camYaw; bliskie(); gracz.G.visible = camStyle !== 'fps'; gracz.G.position.set(cX, cY, cZ); gracz.G.rotation.set(0, cAng, 0); kamera(4.6); WJ.zeszla = false; }   // na dole: stoisz na platformie, trzeba z niej zejść
+function czTafla(kt, pokaz) { const Pn = g('czPanele'); if (!Pn.dataset.jest) { Pn.dataset.jest = 1; czPanele(); } const T = Pn.querySelector(kt === 'L' ? '.czLewa' : '.czPrawa'); T.hidden = pokaz == null ? !T.hidden : !pokaz; Pn.hidden = false; }   // klik w laptop: pokaż / schowaj taflę
+const czRay = new THREE.Raycaster(), czMysz = new THREE.Vector2();
+function czKlikLaptop(e) { czMysz.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); czRay.setFromCamera(czMysz, cam); const h = czRay.intersectObjects(LAPTOPY)[0]; if (!h) return false; let o = h.object; while (o && !o.userData.laptop) o = o.parent; const kt = o ? o.userData.laptop : (h.object.parent && h.object.parent.parent && h.object.parent.parent.position.x < 0 ? 'L' : 'P'); czTafla(kt); return true; }
+function czWstan() { if (stan === 'siedzi') wstan(); g('czPanele').hidden = true; }
+/* tafle: lewa — szuflada, prawa — pisanie */
+function czPanele() { const Pn = g('czPanele'), L = Pn.querySelector('.czLista'), F = Pn.querySelector('.czForm'), wroc = Pn.querySelector('.czWroc');
+  /* prawa: formularz */
+  F.innerHTML = ''; let zrodlo = null; const pocz = krEl('div', 'czPocz'); pocz.hidden = true;
+  const r1 = krEl('div', 'wrRz'), tyt = krEl('input', 'wrP wrTyt'), nick = krEl('input', 'wrP wrNick'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; if (KARTA) nick.value = KARTA.nick; r1.append(tyt, nick);
+  const tx = krEl('textarea', 'wrTx'); tx.placeholder = 'Pisz…'; tx.maxLength = 3000; const blad = krEl('div', 'wrBlad'), r3 = krEl('div', 'wrDol');
+  const kat = krEl('select', 'wrP wrKat'); const o0 = krEl('option', null, 'Kategoria…'); o0.value = ''; kat.appendChild(o0); const grupy = {}; LAB.tematy.forEach(T => (grupy[T.grupa || ''] = grupy[T.grupa || ''] || []).push(T.nazwa));
+  Object.keys(grupy).forEach(gn => { const og = document.createElement('optgroup'); og.label = gn || 'Kategorie'; grupy[gn].sort((a, b) => a.localeCompare(b, 'pl')).forEach(n => { const o = krEl('option', null, n); o.value = n; og.appendChild(o); }); kat.appendChild(og); });
+  const szuf = krEl('button', 'wrBtn wrSzuf', 'Do szuflady'), ok = krEl('button', 'wrBtn', 'Odłóż na półkę'); r3.append(kat, szuf, ok); F.append(pocz, r1, tx, blad, r3);
+  const zle = m => { blad.textContent = m; };
+  if (!KARTA) { tx.disabled = tyt.disabled = nick.disabled = kat.disabled = szuf.disabled = ok.disabled = true; zle('Pisać i dokańczać mogą czytelnicy z kartą — załóż ją u bibliotekarki.'); }
+  const zbierz = () => { const d = { polka: '', temat: '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: '', kontakt: '', zgl: false, czas: Date.now() }; if (zrodlo) { d.zrodlo = zrodlo.id; d.poczatek = zrodlo.nick || ''; }
+    if (!d.tekst.trim()) return zle('Najpierw coś napisz.'); if ([d.tytul, d.nick, d.tekst].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.'); return d; };
+  const wyczysc = () => { tyt.value = ''; tx.value = ''; zrodlo = null; pocz.hidden = true; kat.value = ''; };
+  szuf.onclick = async () => { const d = zbierz(); if (!d) return; szuf.disabled = ok.disabled = true; zle(''); d.szkic = true; const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
+    wrZapisz(d, id).then(() => { zle('Schowane w szufladzie.'); wyczysc(); SZUF.lista = null; szufWczytaj().then(lista); }).catch(e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.')).then(() => { szuf.disabled = ok.disabled = false; }); };
+  ok.onclick = async () => { const d = zbierz(); if (!d) return; if (!kat.value) return zle('Wybierz kategorię.'); szuf.disabled = ok.disabled = true; zle('Szukam wolnego miejsca…');
+    const kand = REGALY.filter(q => q.temat === kat.value).sort(() => Math.random() - 0.5); let R = null; for (const q of kand.slice(0, 25)) { if (q.lista === null) await wrWczytaj(q); if ((q.lista || []).filter(x => !x.zgl && !x.usun).length < 4) { R = q; break; } }
+    if (!R) { szuf.disabled = ok.disabled = false; return zle('W tej kategorii nie ma teraz wolnego miejsca — wybierz inną.'); } d.polka = R.id; d.temat = R.temat; const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
+    wrZapisz(d, id).then(() => { d.id = id; (R.lista = R.lista || []).push(d); if (R.G) wrUloz(R); zle('Odłożone na półkę w kategorii ' + kat.value + '.'); wyczysc(); }).catch(e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.')).then(() => { szuf.disabled = ok.disabled = false; }); };
+  /* lewa: szuflada */
+  const lista = W => { L.innerHTML = ''; if (!W.length) { L.appendChild(krEl('div', 'krPusto', 'Szuflada jest pusta.')); return; }
+    W.forEach(w => { const rz = krEl('div', 'czW'), t = krEl('span', 'czWT', w.tytul || 'bez tytułu'), nk = krEl('span', 'czWN', w.nick || ''), tk = krEl('div', 'czTekst', w.tekst || ''), dk = krEl('button', 'wrBtn czDok', 'Dokończ'); rz.append(t, nk, tk, dk); L.appendChild(rz);
+      rz.onclick = e => { if (e.target === dk) return; const o = rz.classList.contains('otw'); L.querySelectorAll('.czW').forEach(x => x.classList.remove('otw')); if (!o) rz.classList.add('otw'); };
+      dk.onclick = () => { if (!KARTA) return; zrodlo = w; tyt.value = w.tytul || ''; tx.value = (w.tekst || '').replace(/\s+$/, '') + '\n'; pocz.textContent = 'Początek: ' + (w.nick || 'ktoś') + ' — dopisz dalszy ciąg.'; pocz.hidden = false; czTafla('P', true); tx.focus(); tx.selectionStart = tx.selectionEnd = tx.value.length; }; }); };
+  L.innerHTML = '<div class="krPusto">Szukam…</div>'; (SZUF.lista ? Promise.resolve(SZUF.lista) : szufWczytaj()).then(lista); }
+g('czPanele').querySelector('.czWstan').onclick = czWstan;
 /* ===== OGŁOSZENIA (z tajnej biblioteki) ===== */
 /* ===== OGŁOSZENIA: pulpit w zakątku holu, pod ścianą Dom. E — ta sama szyba co po kliknięciu tabliczki „Ogłoszenia” na półce Wierszarium;
    treść z folderu ogloszenia (ogloszenia.json). ===== */
@@ -994,6 +1161,46 @@ function otworzOgloszenia() { stan = 'ogl'; zwolnijMysz(); g('bPodp').hidden = t
   if (oglD) return pokaz();
   fetch(OGL_BAZA + 'ogloszenia.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => { if (!o || !Array.isArray(o.strony)) { pauza(); return; } oglD = o; while (oglD.strony.length < 2) oglD.strony.push({ d: [] }); if (stan === 'ogl') pokaz(); }); }
 oglModel();
+/* ===== SZUFLADA BIBLIOTEKARKI: komoda na prawej ścianie holu obok wnęki (ściana Czasu). Nad nią napis-zachęta, tabliczka „Szuflada” i żywa liczba szkiców.
+   E — lista szkiców (wiersze oddane do szuflady: szkic = true, bez półki); klik czyta, z kartą „Dokończ” — kartka pisania z tekstem szkicu, wybór kategorii, na półkę z dopiskiem „początek: nick”.
+   Szkic zostaje w szufladzie dla następnych; usuwa go tylko autor (z karty). ===== */
+const SZUF = { x: K0(HX) - WT / 2 - 0.38, z: K0(-HY) + 3.6, lista: null, licz: null };
+const SZUF_P = { x: SZUF.x - 1.5, z: SZUF.z };   /* tu się staje (E) */
+function szufModel() { const G = new THREE.Group(); G.position.set(SZUF.x, 0, SZUF.z); G.rotation.y = -Math.PI / 2; STREFY[4].add(G);   // lokalne +z = w głąb holu (−x świata)
+  const orzech = mat(0x5a2e16, { roughness: .5 }), ciemny = mat(0x3a1c0c, { roughness: .6 });
+  bryla(2.3, 1.05, 0.72, orzech, 0, 0.62, 0, G); bryla(2.4, 0.06, 0.8, ciemny, 0, 1.17, 0, G);   // korpus, blat
+  [-1, 1].forEach(s => { bryla(0.1, 0.12, 0.1, ciemny, s * 1.05, 0.06, 0.28, G); bryla(0.1, 0.12, 0.1, ciemny, s * 1.05, 0.06, -0.28, G); });   // nóżki
+  bryla(2.1, 0.78, 0.04, ciemny, 0, 0.64, 0.37, G); bryla(1.98, 0.66, 0.02, orzech, 0, 0.64, 0.39, G);   // front szuflady z ramką
+  bryla(0.5, 0.05, 0.05, M.zloto, 0, 0.64, 0.42, G); [-1, 1].forEach(s => bryla(0.05, 0.05, 0.06, M.zloto, s * 0.22, 0.64, 0.41, G));   // uchwyt
+  const t1 = tabliczka('Szuflada', 2.2, 0.5); t1.position.set(0, 2.05, 0.03); G.add(t1);
+  SZUF.licz = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.34), new THREE.MeshStandardMaterial({ roughness: .5, emissive: 0x221508 })); SZUF.licz.position.set(0, 1.62, 0.03); G.add(SZUF.licz); szufNapisLiczby(null);
+  const t2 = tabliczka('Zacząłeś pisać i nie wiesz, jak skończyć?', 4.6, 0.46); t2.position.set(0, 3.45, 0.03); G.add(t2);
+  const t3 = tabliczka('Nie wyrzucaj — wrzuć do szuflady', 4.6, 0.46); t3.position.set(0, 2.9, 0.03); G.add(t3);
+  const L = new THREE.PointLight(0xffd59a, 0.55, 5, 1.6); L.position.set(SZUF.x - 1.2, 2.8, SZUF.z); STREFY[4].add(L);
+  kolDod(SZUF.x, SZUF.z, 0.42, 1.2); }
+function szufNapisLiczby(n) { const t = n == null ? '…' : n === 0 ? 'pusto' : n === 1 ? '1 wiersz' : n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' wiersze' : ' wierszy');
+  const T = tabTex([{ t, r: 100, k: 'italic bold #px Georgia', y: .55 }], 1024, 174, 'mosiadz'); if (SZUF.licz.material.map) SZUF.licz.material.map.dispose(); SZUF.licz.material.map = T; SZUF.licz.material.emissiveMap = T; SZUF.licz.material.needsUpdate = true; }
+function szufWczytaj() { return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'szkic' }, op: 'EQUAL', value: { booleanValue: true } } } } }) })
+  .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { SZUF.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.zgl && !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0)); szufNapisLiczby(SZUF.lista.length); return SZUF.lista; }); }
+function szufLicz() { szufWczytaj(); }
+function szufPanel() { const P = krOkno(); WR.akt = null; P.appendChild(krEl('h3', null, 'Szuflada'));
+  P.appendChild(krEl('div', 'krOpis', 'Wiersze zaczęte i niedokończone. Przeczytaj — może Ty dopiszesz dalszy ciąg.'));
+  if (!KARTA) { P.appendChild(krEl('div', 'krOpis krDuzy', 'Do szuflady wrzucają zalogowani — załóż kartę u bibliotekarki.')); const zal = krEl('button', 'krInna', 'Mam już kartę — zaloguj się'); zal.onclick = () => krZaloz(); P.appendChild(zal); return; }
+  /* pole do pisania albo wklejenia; na dole „Wrzuć do szuflady” */
+  const r1 = krEl('div', 'wrRz'), tyt = krEl('input', 'wrP wrTyt'), nick = krEl('input', 'wrP wrNick'); tyt.placeholder = 'Tytuł (jeśli chcesz)'; tyt.maxLength = 80; nick.placeholder = 'Nick (jeśli chcesz)'; nick.maxLength = 40; nick.value = KARTA.nick; r1.append(tyt, nick);   // nieobowiązkowe
+  const tx = krEl('textarea', 'wrTx'); tx.placeholder = 'Wpisz albo wklej to, co masz…'; tx.maxLength = 3000;
+  const blad = krEl('div', 'wrBlad'), r3 = krEl('div', 'wrDol'), ok = krEl('button', 'wrBtn', 'Wrzuć do szuflady'); r3.append(krEl('div', 'krOdstep'), ok); P.append(r1, tx, blad, r3); setTimeout(() => tx.focus(), 50);
+  /* odwrót kartki (↻): po co jest szuflada */
+  const O = WR.karta, T = O.querySelector('.wrTyl'); O.querySelector('.wrObr').hidden = false; T.innerHTML = ''; const R = krEl('div', 'wrReg szufOpis'); T.append(krEl('h3', null, 'Po co jest szuflada'), R);
+  ['Wrzucasz tu wiersz z myślą, że ktoś właśnie tego potrzebuje — iskry, natchnienia, pierwszego wersu.',
+   'W naszym Wierszarium jest na to wyznaczone miejsce, w ciszy i spokoju. Można się rozgościć, spocząć, otworzyć szufladę i szukać inspiracji — albo po prostu zacząć pisać samemu.',
+   'Przy pięknej aurze, w księżycową noc, gdy pada śnieg. Czego więcej trzeba, żeby poezja tworzyła się niemalże sama?',
+   'Twój szkic zostaje w szufladzie dla następnych. Kto go dokończy, odłoży wiersz na półkę z dopiskiem, czyj był początek. Szkic możesz w każdej chwili poprawić albo usunąć ze swojej karty.'].forEach(t => { const q = document.createElement('p'); q.textContent = t; R.appendChild(q); });
+  ok.onclick = async () => { const d = { polka: '', temat: '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: '', kontakt: '', zgl: false, szkic: true, czas: Date.now() }, zle = m => { blad.textContent = m; };
+    if (!d.tekst.trim()) return zle('Najpierw coś wpisz.'); if ([d.tytul, d.nick, d.tekst].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
+    ok.disabled = true; zle(''); const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
+    wrZapisz(d, id).then(() => { SZUF.lista = null; szufLicz(); zle('Schowane w szufladzie.'); setTimeout(wrZamknij, 1400); }).catch(e => { ok.disabled = false; zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); }); }; }
 
 function animCh(dt) { if (isMov) { wT += dt * (isRun ? 12 : 8); const sw = Math.sin(wT), am = isRun ? 0.7 : 0.45;
     bp.legL.rotation.x = sw * am; bp.legR.rotation.x = -sw * am; bp.armL.rotation.x = -sw * am * 0.8; bp.armR.rotation.x = sw * am * 0.8;
@@ -1001,17 +1208,17 @@ function animCh(dt) { if (isMov) { wT += dt * (isRun ? 12 : 8); const sw = Math.
   else { wT = 0; ['legL', 'legR', 'armL', 'armR'].forEach(k => { bp[k].rotation.x *= 0.85; bp[k].rotation.z *= 0.85; }); bp.torso.position.y += (1.1 - bp.torso.position.y) * 0.1; bp.head.position.y += (1.65 - bp.head.position.y) * 0.1; } }
 /* kolizje (jak w Tabby: prostokąty, postać jako koło) — sprawdzane tylko ściany w pobliżu */
 let BLISKIE = [], bliskieT = 0;
-function bliskie() { BLISKIE = KOL.filter(w => Math.abs(w.x - cX) < w.hw + 8 && Math.abs(w.z - cZ) < w.hd + 8); }
+function bliskie() { BLISKIE = (WJ.wCzyt ? KOL_CZ : KOL).filter(w => Math.abs(w.x - cX) < w.hw + 8 && Math.abs(w.z - cZ) < w.hd + 8); }
 function collide(nx, nz, r) { r = r || CR; for (let i = 0; i < BLISKIE.length; i++) { const w = BLISKIE[i], dx = nx - w.x, dz = nz - w.z, ox = w.hw + r - Math.abs(dx), oz = w.hd + r - Math.abs(dz);
-    if (ox > 0 && oz > 0 && w.y0 < 1.5) { if (ox < oz) nx += dx > 0 ? ox : -ox; else nz += dz > 0 ? oz : -oz; } } return [nx, nz]; }
+    if (ox > 0 && oz > 0 && w.y0 < PODL + 1.5) { if (ox < oz) nx += dx > 0 ? ox : -ox; else nz += dz > 0 ? oz : -oz; } } return [nx, nz]; }
 const wMurze = (x, y, z) => { for (let i = 0; i < BLISKIE.length; i++) { const w = BLISKIE[i]; if (Math.abs(x - w.x) < w.hw && Math.abs(z - w.z) < w.hd && y > w.y0 && y < w.y1) return true; } return false; };
 /* kamera zza pleców (jak w Tabby), nie wchodzi w ściany; Tab — widok z oczu */
-function kamera(dist) { const py = cY + 1.5;
-  if (camStyle === 'fps') { const ey = cY + OKO; cam.position.set(cX, ey, cZ); cam.lookAt(cX - Math.sin(camYaw) * Math.cos(camPitch) * 10, ey - Math.sin(camPitch) * 10, cZ - Math.cos(camYaw) * Math.cos(camPitch) * 10); return; }
+function kamera(dist) { const py = cY + PODL + 1.5;
+  if (camStyle === 'fps') { const ey = cY + PODL + OKO; cam.position.set(cX, ey, cZ); cam.lookAt(cX - Math.sin(camYaw) * Math.cos(camPitch) * 10, ey - Math.sin(camPitch) * 10, cZ - Math.cos(camYaw) * Math.cos(camPitch) * 10); return; }
   const kx = Math.sin(camYaw) * Math.cos(camPitch), ky = Math.sin(camPitch), kz = Math.cos(camYaw) * Math.cos(camPitch);
   let d = 0.3; while (d < dist && !wMurze(cX + kx * d, py + ky * d, cZ + kz * d)) d += 0.15; d = Math.max(0.7, d - 0.3);
-  if (ky < 0) d = Math.max(0.35, Math.min(d, (py - 0.3) / -ky));
-  cam.position.set(cX + kx * d, py + ky * d, cZ + kz * d); if (cam.position.y > KH - 0.35) cam.position.y = KH - 0.35; cam.lookAt(cX, py, cZ); }
+  if (ky < 0) d = Math.max(0.35, Math.min(d, (py - PODL - 0.3) / -ky));
+  cam.position.set(cX + kx * d, py + ky * d, cZ + kz * d); if (cam.position.y > PODL + KH - 0.35) cam.position.y = PODL + KH - 0.35; cam.lookAt(cX, py, cZ); }   // nie wyżej niż sufit — liczone od podłogi, na której stoisz (na wieży wyżej)
 
 /* ---------- strefy: co widać ---------- */
 function widoczne(x, z) { const cx = NAK(x), cy = NAK(z), W = new Set([4]);
@@ -1107,7 +1314,7 @@ const wrPole = f => f ? (f.stringValue != null ? f.stringValue : f.booleanValue 
 function wrWczytaj(R) { R.lista = []; if (R.gor != null) return polWczytaj(R); return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'polka' }, op: 'EQUAL', value: { stringValue: R.id } } } } }) })
   .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { R.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() };
-      ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka'].forEach(k => o[k] = wrPole(f[k])); return o; }).sort((a, b) => (a.czas || 0) - (b.czas || 0)); if (R.G) wrUloz(R); wrSercaPobierz(R); }); }
+      ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).sort((a, b) => (a.czas || 0) - (b.czas || 0)); if (R.G) wrUloz(R); wrSercaPobierz(R); }); }
 function wrSercaPobierz(R) { (R.lista || []).forEach(w => { const id = 'wiersz-' + w.id;
   fetch('https://firestore.googleapis.com/v1/projects/' + WR.P + '/databases/(default)/documents/liczniki/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; const n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); if (n !== (WR.serca[id] || 0)) { WR.serca[id] = n; if (R.G) wrUloz(R); } }).catch(() => {}); }); }
 /* półki z wierszami budują się tylko blisko (do 14 m), daleko się sprzątają — inaczej setki okładek zjadłyby pamięć */
@@ -1158,11 +1365,11 @@ function wrKarta() { if (WR.karta) return WR.karta; const O = document.createEle
   O.querySelector('.wrObr').onclick = () => { const W = O.firstChild; if (W.dataset.wroc) { krPanel(true); return; } if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');   // bez animacji wejścia — inaczej po obrocie kartka „wczytuje się” od nowa
     setTimeout(() => { W.classList.toggle('tyl'); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); if (W.dataset.bibl && !W.classList.contains('tyl')) O.querySelector('.wrObr').hidden = true; if (W.dataset.karta && !W.classList.contains('tyl')) { O.querySelector('.wrObr').hidden = true; O.querySelector('.wrUlub').hidden = false; } setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); };
   document.body.appendChild(O); WR.karta = O; return O; }
-function wrOtworz(w, uBibl, edycja) { stan = 'karta'; zwolnijMysz(); g('bPodp').hidden = true; wrNad = null; const O = wrKarta(), W = O.firstChild, P = O.querySelector('.wrPrzod'); W.classList.remove('tyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; delete W.dataset.bibl; W.style.animation = ''; void W.offsetWidth; P.innerHTML = ''; wrTylRegulamin(O); { const ob = O.querySelector('.wrObr'); ob.textContent = '↻'; ob.title = 'Obróć kartkę'; } O.querySelector('.wrObr').hidden = !!w && !edycja;   // regulamin tylko przy pisaniu
+function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('bPodp').hidden = true; wrNad = null; const O = wrKarta(), W = O.firstChild, P = O.querySelector('.wrPrzod'); W.classList.remove('tyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; delete W.dataset.bibl; W.style.animation = ''; void W.offsetWidth; P.innerHTML = ''; wrTylRegulamin(O); { const ob = O.querySelector('.wrObr'); ob.textContent = '↻'; ob.title = 'Obróć kartkę'; } O.querySelector('.wrObr').hidden = !!w && !edycja;   // regulamin tylko przy pisaniu
   const el = (t, k, txt) => { const e = document.createElement(t); if (k) e.className = k; if (txt != null) e.textContent = txt; return e; };
   if (!w || edycja) {   // pisanie albo poprawka własnego wiersza (z karty)
     const RE = edycja ? REGALY.find(q => q.id === w.polka) : null;
-    P.appendChild(el('h3', null, edycja ? 'Poprawiasz wiersz' + (RE ? ' — ' + RE.temat : '') : uBibl ? 'Twój wiersz' : 'Twój wiersz — ' + WR.akt.temat));
+    P.appendChild(el('h3', null, edycja ? 'Poprawiasz wiersz' + (RE ? ' — ' + RE.temat : '') : zrodlo ? 'Dokańczasz wiersz z szuflady' : uBibl ? 'Twój wiersz' : 'Twój wiersz — ' + WR.akt.temat));
     let kat = null; if (uBibl) {   // u bibliotekarki: wybierasz kategorię, wiersz trafia na losową wolną półkę w tej kategorii
       kat = el('select', 'wrP wrKat'); const o0 = el('option', null, 'Wybierz kategorię…'); o0.value = ''; kat.appendChild(o0);
       const grupy = {}; LAB.tematy.forEach(T => (grupy[T.grupa || ''] = grupy[T.grupa || ''] || []).push(T.nazwa));
@@ -1173,30 +1380,34 @@ function wrOtworz(w, uBibl, edycja) { stan = 'karta'; zwolnijMysz(); g('bPodp').
     const tx = el('textarea', 'wrTx'); tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; tx.maxLength = 3000;
     const r3 = el('div', 'wrDol'), lab = el('span', 'wrLab', 'Kontakt'), kon = el('input', 'wrP'), ok = el('button', 'wrBtn', edycja ? 'Zapisz' : 'Odłóż na półkę'); kon.placeholder = 'link do YouTube, Instagrama albo e-mail (jeśli chcesz)'; r3.append(lab, kon, ok);
     const blad = el('div', 'wrBlad'); P.append(r1, r2, tx, blad, r3);
+    let doSzuf = null; if (!edycja && KARTA) { doSzuf = el('button', 'wrBtn wrSzuf', 'Do szuflady'); doSzuf.title = 'Nie wiesz, jak skończyć? Schowaj — dokończysz później albo zrobi to ktoś inny'; r3.insertBefore(doSzuf, ok); }   // szkic do szuflady bibliotekarki
+    if (zrodlo) { tyt.value = zrodlo.tytul || ''; tx.value = zrodlo.tekst || ''; const pz = el('div', 'krOpis', 'Początek: ' + (zrodlo.nick || 'ktoś') + ' — dopisz dalszy ciąg, a potem odłóż na półkę w wybranej kategorii.'); P.insertBefore(pz, r1); }
     if (edycja) { tyt.value = w.tytul || ''; nick.value = w.nick || ''; yt.value = w.yt || ''; tx.value = w.tekst || ''; kon.value = w.kontakt || '';
       const us = el('button', 'wrBtn krUsun', 'Usuń'); r3.appendChild(us);   // usunięcie = poprawka z usun: true; półki i karta pomijają taki wiersz
       us.onclick = () => { if (!us.dataset.pew) { us.dataset.pew = 1; us.textContent = 'Na pewno usunąć?'; return; } us.disabled = ok.disabled = true; blad.textContent = '';
         wrPopraw(w, { usun: true }).then(() => { const R = REGALY.find(q => q.id === w.polka); if (R && R.G) wrUloz(R); wrZamknij(); }).catch(e => { us.disabled = ok.disabled = false; us.textContent = 'Usuń'; delete us.dataset.pew; blad.textContent = e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.'; }); }; }
-    ok.onclick = async () => { let R = WR.akt; const d = { polka: R ? R.id : '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim(), zgl: false, czas: Date.now() };
-      const zle = m => { blad.textContent = m; };
-      if (!d.tekst.trim()) return zle('Najpierw wpisz wiersz.');
-      if ([d.tytul, d.nick, d.tekst, d.kontakt].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
-      if (d.yt && !wrYt(d.yt)) return zle('To nie jest adres filmu z YouTube.');
-      if (d.kontakt && !wrLink(d.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.');
+    const zle = m => { blad.textContent = m; };
+    const zbierz = () => { const d = { polka: WR.akt ? WR.akt.id : '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim(), zgl: false, czas: Date.now() };
+      if (!d.tekst.trim()) return zle('Najpierw wpisz wiersz.'); if ([d.tytul, d.nick, d.tekst, d.kontakt].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
+      if (d.yt && !wrYt(d.yt)) return zle('To nie jest adres filmu z YouTube.'); if (d.kontakt && !wrLink(d.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.'); return d; };
+    if (doSzuf) doSzuf.onclick = async () => { const d = zbierz(); if (!d) return; doSzuf.disabled = ok.disabled = true; zle('');   // DO SZUFLADY: bez półki i kategorii; widać w szufladzie i na karcie
+      d.polka = ''; d.temat = ''; d.szkic = true; if (zrodlo) { d.zrodlo = zrodlo.id; d.poczatek = zrodlo.nick || ''; } const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
+      wrZapisz(d, id).then(() => { SZUF.lista = null; szufLicz(); zle('Schowane w szufladzie bibliotekarki.'); setTimeout(wrZamknij, 1500); }).catch(e => { doSzuf.disabled = ok.disabled = false; zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); }); };
+    ok.onclick = async () => { let R = WR.akt; const d = zbierz(); if (!d) return;
       if (kat && !kat.value) return zle('Wybierz kategorię.');
-      ok.disabled = true; zle('');
+      ok.disabled = true; if (doSzuf) doSzuf.disabled = true; zle('');
       if (edycja) { const zm = { tytul: d.tytul, nick: d.nick, tekst: d.tekst, yt: d.yt, kontakt: d.kontakt };
         return wrPopraw(w, zm).then(() => { const R = REGALY.find(q => q.id === w.polka); if (R && R.G) wrUloz(R); wrZamknij(); }).catch(e => { ok.disabled = false; zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się zapisać — spróbuj jeszcze raz.'); }); }
       if (kat) { zle('Szukam wolnego miejsca…'); const kand = REGALY.filter(q => q.temat === kat.value).sort(() => Math.random() - 0.5); R = null;   // losowy regał tej kategorii z wolnym miejscem
         for (const q of kand.slice(0, 25)) { if (q.lista === null) await wrWczytaj(q); if ((q.lista || []).filter(x => !x.zgl && !x.usun).length < 4) { R = q; break; } }
-        if (!R) { ok.disabled = false; return zle('W tej kategorii nie ma teraz wolnego miejsca — wybierz inną.'); } d.polka = R.id; }
-      d.temat = R.temat; const id = wrNowyId(); if (KARTA) { d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1; }   // z kartą: wiersz da się potem poprawić i usunąć z karty
+        if (!R) { ok.disabled = false; if (doSzuf) doSzuf.disabled = false; return zle('W tej kategorii nie ma teraz wolnego miejsca — wybierz inną.'); } d.polka = R.id; }
+      d.temat = R.temat; if (zrodlo) { d.zrodlo = zrodlo.id; d.poczatek = zrodlo.nick || ''; } const id = wrNowyId(); if (KARTA) { d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1; }   // z kartą: wiersz da się potem poprawić i usunąć z karty
       wrZapisz(d, id).then(o => { d.id = id; (R.lista = R.lista || []).push(d); if (R.G) wrUloz(R);
           if (kat) { zle('Odłożone na półkę w kategorii ' + kat.value + '.'); setTimeout(wrZamknij, 1800); } else wrZamknij(); })
-        .catch(e => { ok.disabled = false; zle(e === 403 ? 'Firebase nie pozwala zapisać — trzeba dopisać regułę dla labirynt_wiersze.' : 'Nie udało się zapisać — spróbuj jeszcze raz.'); }); };
+        .catch(e => { ok.disabled = false; if (doSzuf) doSzuf.disabled = false; zle(e === 403 ? 'Firebase nie pozwala zapisać — trzeba dopisać regułę dla labirynt_wiersze.' : 'Nie udało się zapisać — spróbuj jeszcze raz.'); }); };
     setTimeout(() => tyt.focus(), 50);
   } else {   // czytanie
-    P.appendChild(el('h3', null, w.tytul || 'Bez tytułu')); if (w.nick) P.appendChild(el('div', 'wrNickC', w.nick));
+    P.appendChild(el('h3', null, w.tytul || 'Bez tytułu')); if (w.nick) P.appendChild(el('div', 'wrNickC', w.nick + (w.poczatek ? ' · początek: ' + w.poczatek : '')));
     const id = wrYt(w.yt); if (id) {   // film jak w książce Wierszarium: miniaturka z czerwonym ▶, klik — film gra w miejscu miniaturki (ze strony z dysku przez wierszarium.pl/film.html)
       const d = el('div', 'wrFilm'), im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; d.appendChild(im);
       const pr = el('span', 'ytG'); pr.innerHTML = YT_PRZYCISK; pr.title = 'Obejrzyj film'; d.appendChild(pr);
@@ -1205,6 +1416,7 @@ function wrOtworz(w, uBibl, edycja) { stan = 'karta'; zwolnijMysz(); g('bPodp').
       P.appendChild(d); }
     P.appendChild(el('div', 'wrCzyt', w.tekst || ''));
     const r3 = el('div', 'wrDol'); if (w.kontakt && wrLink(w.kontakt)) { const a = el('a', 'wrKon', w.kontakt.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(w.kontakt) && !/^https:/i.test(w.kontakt) ? 'mailto:' + w.kontakt : w.kontakt; a.target = '_blank'; a.rel = 'noopener nofollow'; r3.append(el('span', 'wrLab', 'Kontakt'), a); }
+    if (w.szkic && KARTA) { const dk = el('button', 'wrBtn', 'Dokończ'); dk.onclick = () => { WR.akt = null; WR.zKarty = false; wrOtworz(null, true, false, w); }; r3.appendChild(dk); }   // z szuflady: dokończ i odłóż na półkę w wybranej kategorii
     const zg = el('button', 'wrZgl', 'Zgłoś'); zg.onclick = () => { if (!zg.dataset.pew) { zg.dataset.pew = 1; zg.textContent = 'Na pewno zgłosić?'; return; } zg.disabled = true;
       wrZglos(w).then(() => { w.zgl = true; if (WR.akt) wrUloz(WR.akt); wrZamknij(); }).catch(() => { zg.disabled = false; zg.textContent = 'Nie udało się — jeszcze raz'; delete zg.dataset.pew; }); };
     r3.append(zg); P.append(r3); }
@@ -1317,6 +1529,8 @@ function bibKoniec(przenies, pole) { if (!DROGA) return; const D = DROGA; DROGA 
   NAP_MAPA.visible = false; const zP = cam.position.clone(), zQ = cam.quaternion.clone(); kamera(4.6); const doP = cam.position.clone(), doQ = cam.quaternion.clone(); cam.position.copy(zP); cam.quaternion.copy(zQ);
   lotStart(doP, doQ, 1.4, () => { bibWidokZGory(false); pauza(); }); }
 /* klik w zieloną linię (tylko przy wyborze miejsca w głównym korytarzu); nad linią łapka */
+renderer.domElement.addEventListener('click', e => { if (stan === 'siedzi' && !document.pointerLockElement) czKlikLaptop(e); });   // siedząc z kursorem: klik w laptop
+renderer.domElement.addEventListener('mousemove', e => { if (stan !== 'siedzi' || document.pointerLockElement) return; czMysz.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); czRay.setFromCamera(czMysz, cam); renderer.domElement.style.cursor = czRay.intersectObjects(LAPTOPY).length ? 'pointer' : ''; });
 renderer.domElement.addEventListener('click', e => { if (stan !== 'droga' || !DROGA || !DROGA.kor) return; const p = naZiemi(e.clientX, e.clientY); if (!p) return; const cx = NAK(p.x), cy = NAK(p.z); if (!jestAleja(cx, cy)) return; bibKoniec(true, [cx, cy]); });
 renderer.domElement.addEventListener('mousemove', e => { if (stan !== 'droga' || !DROGA || !DROGA.kor) return; const p = naZiemi(e.clientX, e.clientY); renderer.domElement.style.cursor = p && jestAleja(NAK(p.x), NAK(p.z)) ? 'pointer' : ''; });
 g('bDroga').querySelector('.drPrzen').onclick = () => bibKoniec(true); g('bDroga').querySelector('.drSam').onclick = () => bibKoniec(false);
@@ -1337,15 +1551,15 @@ function krPanel(tyl) { const P = krOkno();
   krKto().then(kto => fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) })
     .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { if (WR.karta.hidden || lista.parentNode !== P) return;
-      const W = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0));
+      const W = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0));
       lista.innerHTML = ''; ile.textContent = odmiana(W.length); if (!W.length) { lista.appendChild(krEl('div', 'krPusto', 'Jeszcze nic nie odłożyłeś na półkę.')); sumuj(W); return; }
       W.forEach(w => { const R = REGALY.find(q => q.id === w.polka), rz = krEl('div', 'krW'), t = krEl('span', 'krWT', w.tytul || 'Bez tytułu'), k = krEl('span', 'krWK', R ? R.temat : ''), s = krEl('span', 'krWS'), ed = krEl('button', 'krEd', 'Edytuj'), idz = krEl('button', 'krIdz', '›');
         s.innerHTML = '<span>♥</span><b></b>'; const licz = () => { const n = WR.serca['wiersz-' + w.id] || 0; s.lastChild.textContent = n; s.classList.toggle('zero', !n); }; licz();
-        if (w.zgl) k.textContent = (k.textContent ? k.textContent + ' · ' : '') + 'zgłoszony';
+        if (w.szkic) k.textContent = 'w szufladzie'; if (w.zgl) k.textContent = (k.textContent ? k.textContent + ' · ' : '') + 'zgłoszony';
         rz.append(t, k, s, ed, idz); lista.appendChild(rz);
         ed.onclick = e => { e.stopPropagation(); WR.akt = null; WR.zKarty = true; wrOtworz(w, false, true); };   // Edytuj — ta sama kartka co pisanie, z wypełnionymi polami, Zapisz i Usuń
         rz.onclick = () => { WR.akt = null; WR.zKarty = true; wrOtworz(w); };   // klik — czytaj; po zamknięciu wraca na kartę
-        idz.title = R ? 'Idź do półki' : 'Nie znajduję tej półki'; idz.disabled = !R;
+        idz.title = WJ.wCzyt ? 'Najpierw zjedź windą' : R ? 'Idź do półki' : 'Nie znajduję tej półki'; idz.disabled = !R || WJ.wCzyt;   // z pokoju pisarzy nie da się przeskoczyć na półkę
         idz.onclick = e => { e.stopPropagation(); if (!R) return; cX = R.x + R.n[0] * 2.4; cZ = R.z + R.n[1] * 2.4; cY = 0; vY = 0; camYaw = Math.atan2(R.n[0], R.n[1]); camPitch = 0.3; bliskie(); wrZamknij(); };   // › — stajesz przed regałem, przodem do niego
         fetch('https://firestore.googleapis.com/v1/projects/' + WR.P + '/databases/(default)/documents/liczniki/wiersz-' + w.id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; WR.serca['wiersz-' + w.id] = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); licz(); sumuj(W); }).catch(() => {}); });
       sumuj(W); }));
@@ -1360,7 +1574,7 @@ function krPanel(tyl) { const P = krOkno();
   (WR.ulub ? Promise.resolve(WR.ulub) : ulWczytaj()).then(ids => { if (listaU.parentNode !== T) return; listaU.innerHTML = ''; const L = ids.slice().reverse();
     if (!L.length) { listaU.appendChild(krEl('div', 'krPusto', 'Jeszcze nic tu nie ma. Przy czytaniu wiersza kliknij „Ulubione”.')); ileU.textContent = ''; return; }
     let n = 0; L.forEach(id => { const rz = krEl('div', 'krW'); rz.hidden = true; listaU.appendChild(rz);
-      fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka'].forEach(k => w[k] = wrPole(f[k])); if (w.usun || w.zgl) return;
+      fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => w[k] = wrPole(f[k])); if (w.usun || w.zgl) return;
         const R = REGALY.find(q => q.id === w.polka), t = krEl('span', 'krWT', (w.tytul || 'Bez tytułu') + (w.nick ? ' — ' + w.nick : '')), k = krEl('span', 'krWK', R ? R.temat : ''), sr = krEl('span', 'krWS'), x = krEl('button', 'krIdz', '✕');
         sr.innerHTML = '<span>♥</span><b></b>'; const licz = () => { const m = WR.serca['wiersz-' + id] || 0; sr.lastChild.textContent = m; sr.classList.toggle('zero', !m); }; licz();
         fetch('https://firestore.googleapis.com/v1/projects/' + WR.P + '/databases/(default)/documents/liczniki/wiersz-' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; WR.serca['wiersz-' + id] = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); licz(); }).catch(() => {});
@@ -1400,13 +1614,13 @@ async function polKopia() { if (!KARTA || !WR.redakcja || (await krKto()) !== WR
   wrBliskoT = 0; }
 let POL = { ids: null, czas: 0 };
 function polWczytaj(R) { const teraz = Date.now(); const p = POL.ids && teraz - POL.czas < 15000 ? Promise.resolve(POL.ids) : fetch(polDok(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { let L = []; try { L = JSON.parse(o && o.fields && o.fields.lista ? o.fields.lista.stringValue : '[]'); } catch (e) {} POL = { ids: Array.isArray(L) ? L : [], czas: Date.now() }; return POL.ids; }).catch(() => POL.ids || []);
-  return p.then(ids => Promise.all(ids.map(id => fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return null; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka'].forEach(k => w[k] = wrPole(f[k])); return w.usun || w.zgl ? null : w; }).catch(() => null))))
+  return p.then(ids => Promise.all(ids.map(id => fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return null; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => w[k] = wrPole(f[k])); return w.usun || w.zgl ? null : w; }).catch(() => null))))
     .then(W => { REGALY.filter(q => q.gor != null).forEach(q => { q.lista = W.filter(Boolean); if (q.G) wrUloz(q); wrSercaPobierz(q); }); }); }
 function ulPrzycisk(U, w) { let leci = false; const rysuj = () => { const j = !!(WR.ulub && WR.ulub.includes(w.id)); U.classList.toggle('wl', j); U.firstChild.textContent = j ? '★' : '☆'; U.title = j ? 'Zdejmij z ulubionych' : 'Dodaj do ulubionych'; };
   rysuj(); if (!WR.ulub) ulWczytaj().then(rysuj);
   U.onclick = () => { if (leci) return; leci = true; (WR.ulub ? Promise.resolve() : ulWczytaj()).then(() => ulPrzelacz(w.id)).then(rysuj).catch(() => {}).then(() => { leci = false; }); }; }
 if (KARTA) ulWczytaj();
-function wrZamknij() { WR.uBibl = false; if (!WR.karta || WR.karta.hidden) return; const f = WR.karta.querySelector('iframe'); if (f) f.remove(); WR.karta.hidden = true; if (WR.zKarty) { const t = WR.zKarty; WR.zKarty = false; krPanel(t === 'tyl'); return; } if (stan === 'karta') { if (WR.akt) stan = 'polka'; else pauza(); } }   /* od bibliotekarki — z powrotem do chodzenia */
+function wrZamknij() { WR.uBibl = false; if (!WR.karta || WR.karta.hidden) return; const f = WR.karta.querySelector('iframe'); if (f) f.remove(); WR.karta.hidden = true; if (WR.zKarty) { const t = WR.zKarty; WR.zKarty = false; if (t === 'szuf') szufPanel(); else krPanel(t === 'tyl'); return; } if (stan === 'karta') { if (WR.akt) stan = 'polka'; else pauza(); } }   /* od bibliotekarki — z powrotem do chodzenia */
 
 /* ---------- interfejs: szafa grająca (panel z tajnej biblioteki), start i pauza ---------- */
 function zwolnijMysz() { if (document.pointerLockElement) document.exitPointerLock(); }
@@ -1427,7 +1641,8 @@ g('bSzafa').onpointerdown = e => { if (e.target === g('bSzafa')) zamknijUI(); };
   const zm = () => { const j = !!jest(); b.classList.toggle('wl', j); b.title = j ? 'Zamknij pełny ekran' : 'Pełny ekran'; };
   document.addEventListener('fullscreenchange', zm); document.addEventListener('webkitfullscreenchange', zm); })();
 /* LICZBA CZYTELNIKÓW: licznik w Firebase (ten sam projekt i ta sama kolekcja „liczniki” co serduszka w Wierszarium) — każde wejście do biblioteki dolicza 1 (raz na otwartą kartę) */
-(() => { const P = 'ksiega-ramzi', K = 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', dok = 'projects/' + P + '/databases/(default)/documents/liczniki/labirynt-czytelnicy';
+(() => { if (window.TEL) return;   /* telefon nie liczy wejść i nic nie pokazuje */
+  const P = 'ksiega-ramzi', K = 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', dok = 'projects/' + P + '/databases/(default)/documents/liczniki/labirynt-czytelnicy';
   const pokaz = () => fetch('https://firestore.googleapis.com/v1/' + dok + '?key=' + K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; if (!v) return;
     const n = Math.max(0, +(v.integerValue || v.doubleValue) || 0), B = g('bCzyt'); B.textContent = 'Liczba czytelników'; const s = document.createElement('b'); s.textContent = n.toLocaleString('pl-PL'); B.appendChild(s); B.hidden = false; }).catch(() => {});
   let byl = false; try { byl = sessionStorage.getItem('labirynt-wszedl') === '1'; sessionStorage.setItem('labirynt-wszedl', '1'); } catch (e) {}
@@ -1437,8 +1652,9 @@ g('bSzafa').onpointerdown = e => { if (e.target === g('bSzafa')) zamknijUI(); };
 function wejdz() { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 g('bStart').onclick = () => { if (stan === 'start' || stan === 'pauza') wejdz(); };
 document.addEventListener('pointerlockchange', () => { const L = !!document.pointerLockElement;
-  if (L && (stan === 'start' || stan === 'pauza')) { stan = 'gra'; g('bStart').hidden = true; } else if (!L && stan === 'gra') pauza(); });
-document.addEventListener('mousemove', e => { if (stan !== 'gra' || !document.pointerLockElement) return; camYaw -= e.movementX * 0.003; camPitch += e.movementY * 0.003;
+  if (L && (stan === 'start' || stan === 'pauza')) { stan = 'gra'; g('bStart').hidden = true; } else if (!L && stan === 'gra') pauza(); });   // w czytelni Esc tylko zwalnia mysz — obraz zostaje (zrzuty ekranu), klik w obraz znów blokuje mysz
+document.addEventListener('mousemove', e => { if (stan === 'siedzi' && document.pointerLockElement) { czYaw -= e.movementX * 0.003; czPitch = ogr(czPitch + e.movementY * 0.003, 0.02, 1.1); return; }
+  if (stan !== 'gra' || !document.pointerLockElement) return; camYaw -= e.movementX * 0.003; camPitch += e.movementY * 0.003;
   camPitch = camStyle === 'fps' ? ogr(camPitch, -1, 1) : ogr(camPitch, -0.26, 1.2); });
 const KL = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ShiftLeft: 'sh', ShiftRight: 'sh', Space: 'sp' };
 document.addEventListener('keydown', e => {
@@ -1446,20 +1662,25 @@ document.addEventListener('keydown', e => {
   if (stan === 'karta') { if (e.code === 'Escape') { e.preventDefault(); wrZamknij(); } return; }   // przy pisaniu klawisze idą do pól
   if (stan === 'polka') { if (e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); renderer.domElement.style.cursor = ''; wrNad = null; gracz.G.visible = camStyle !== 'fps'; pauza(); wejdz(); } return; }   // od razu z powrotem do chodzenia (Spacja); pauza() pokazuje „Kliknij, aby wrócić” na wypadek, gdyby przeglądarka odmówiła zablokowania myszy
   if (stan === 'ogl') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); if (oglO) oglO.hidden = true; } return; }
-  if (e.code === 'KeyQ' && stan !== 'lot') { const L = g('bLeg').querySelector('.lgL'); L.hidden = !L.hidden; }   // legenda
-  if (stan === 'lot') return;
+  if (e.code === 'KeyQ' && stan !== 'lot' && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { const Ls = g('bLeg').querySelectorAll('.lgL'), L = Ls[WJ.wCzyt ? 1 : 0], o = L.hidden; Ls.forEach(x => x.hidden = true); L.hidden = !o; }   // legenda: w bibliotece swoja, w pokoju pisarzy swoja
+  if (stan === 'lot' || stan === 'winda') return;
+  if (stan === 'siedzi') { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;   // piszesz w tafli — klawisze idą do pola
+    if (e.code === 'KeyF') { e.preventDefault(); if (document.pointerLockElement) { WJ.pisze = true; gracz.G.visible = false; zwolnijMysz(); } else { WJ.pisze = false; gracz.G.visible = true; wejdz(); } } else if ((e.code === 'KeyE' || e.code === 'ArrowUp') && document.pointerLockElement) { e.preventDefault(); wstan(); } return; }   // siedzisz: F — kursor / mysz; E — wstań tylko gdy mysz zablokowana (z kursorem najpierw F)   // siedzisz: E — tafle, ↓ — winda
   if (stan === 'droga') { if (e.code === 'Escape') { e.preventDefault(); bibKoniec(false); } return; }
   if (stan === 'mapa') { if (e.code === 'Escape' || e.code === 'KeyF') { e.preventDefault(); if (e.code === 'KeyF') wejdz(); lotWDol(); } return; }   // z mapy z powrotem tam, gdzie się było
-  if (e.code === 'KeyF' && (stan === 'gra' || stan === 'pauza')) { e.preventDefault(); lotWGore(); return; }
+  if (e.code === 'KeyF' && (stan === 'gra' || stan === 'pauza')) { e.preventDefault(); if (!WJ.wCzyt) lotWGore(); return; }   // mapa — nie z pokoju pisarzy
   if (e.code === 'KeyK' && (stan === 'gra' || stan === 'pauza')) { e.preventDefault(); krPanel(); return; }   // moja karta
   if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
-  if (e.code === 'Tab') { e.preventDefault(); camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; }
-  if (e.code === 'KeyE') { if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'ogl') otworzOgloszenia(); else if (blisko === 'polka' && WR.przed) wrPolka(WR.przed); else if (blisko === 'bibl') { WR.akt = null; if (KARTA) bibPanel(); else { WR.uBibl = true; krZaloz(); } } } });
+  if (e.code === 'Tab') { e.preventDefault(); if (WJ.wCzyt) return; camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; }
+  if (e.code === 'KeyE' && WJ.wCzyt) { usiadz(); return; }   // w pokoju E siada do biurka z każdego miejsca   // na wieży: E przy krześle — usiądź
+  if (e.code === 'KeyE') { if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'ogl') otworzOgloszenia(); else if (blisko === 'szuflada') szufPanel(); else if (blisko === 'polka' && WR.przed) wrPolka(WR.przed); else if (blisko === 'bibl') { WR.akt = null; if (KARTA) bibPanel(); else { WR.uBibl = true; krZaloz(); } } } });
 document.addEventListener('keyup', e => { if (KL[e.code]) keys[KL[e.code]] = 0; });
 addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
 let blisko = null;
-function rozejrzyj() { blisko = null; let t = ''; if (Math.hypot(cX - (SZ.x + SZ.fx * 1.7), cZ - (SZ.z + SZ.fz * 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
+function rozejrzyj() { blisko = null; let t = ''; if (Math.hypot(cX - WND.x, cZ - WND.z) < 3.0) { t = 'Stań na platformie — winda do pokoju pisarzy'; }   // przed windą: podpowiedź
+  else if (Math.hypot(cX - (SZ.x + SZ.fx * 1.7), cZ - (SZ.z + SZ.fz * 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
   else if (Math.hypot(cX - OGL_P.x, cZ - OGL_P.z) < 1.8) { blisko = 'ogl'; t = 'E — Ogłoszenia'; }
+  else if (Math.hypot(cX - SZUF_P.x, cZ - SZUF_P.z) < 1.8) { blisko = 'szuflada'; t = 'E — szuflada'; }
   else if (Math.abs(cX - (WN.x0 + WN.x1) / 2) < 2.6 && cZ > WN.z + 1.3 && cZ < WN.z + 4.5) { blisko = 'bibl'; t = KARTA ? 'E — bibliotekarka' : 'E — załóż kartę czytelnika'; }
   else if ((WR.przed = wrPrzed())) { blisko = 'polka'; t = 'E — półka'; }
   const P = g('bPodp'); P.textContent = t; P.hidden = !t || stan !== 'gra'; }
@@ -1472,18 +1693,21 @@ function update(dt) {
   if (isMov) { mx /= len; mz /= len; tgtAng = Math.atan2(-mx, -mz); const r = collide(cX + mx * sp * dt, cZ + mz * sp * dt); cX = r[0]; cZ = r[1]; }
   const tgt = camStyle === 'fps' ? camYaw : tgtAng; cAng += kat(tgt, cAng) * (camStyle === 'fps' ? 0.3 : TSM);
   if (keys.sp && onGr) { vY = JF; onGr = false; } vY -= GRAW * dt; cY += vY * dt; if (cY <= 0) { cY = 0; vY = 0; onGr = true; }
-  gracz.G.position.set(cX, cY, cZ); gracz.G.rotation.set(0, cAng, 0); animCh(dt); kamera(4.6); }
+  gracz.G.position.set(cX, cY + PODL, cZ); gracz.G.rotation.set(0, cAng, 0); animCh(dt); kamera(4.6); }
 const clock = new THREE.Clock(); let teraz = 0, mgla = 1;
 function petla() { requestAnimationFrame(petla); const dt = Math.min(clock.getDelta(), 0.05); teraz += dt;
   if (stan === 'lot') lotTik(dt);
+  else if (stan === 'winda') windaJazda(dt);
   else if (stan !== 'mapa' && stan !== 'droga' && stan !== 'pokaz') {
     bliskieT -= dt; if (bliskieT <= 0) { bliskieT = 0.25; bliskie(); }
-    if (stan === 'gra') update(dt); else if (stan !== 'polka' && stan !== 'karta') kamera(4.6);   // przy półce kamera stoi przed regałem
+    if (stan === 'gra') { update(dt); windaTik(dt); } else if (stan === 'siedzi') kameraCz(); else if (stan !== 'polka' && stan !== 'karta') kamera(4.6);
+    if (WJ.wCzyt) { czSniegTik(dt); lampaG.position.set(cX, PODL + 3.4, cZ); if (stan === 'gra') { const P = g('bPodp'); P.textContent = Math.hypot(cX - WND.x, cZ - WND.z) < 3.0 ? 'Stań na platformie — winda w dół' : 'E — usiądź'; P.hidden = false; } else if (stan === 'siedzi') { const P = g('bPodp'); P.textContent = document.pointerLockElement ? 'F — kursor · E — wstań' : 'klik w laptop · F — rozejrzyj się'; P.hidden = false; } }   // na wieży
+    if (!WJ.wCzyt) {   // przy półce kamera stoi przed regałem
     lampaG.position.set(cX, 3.4, cZ);
     const cx = NAK(cX), cy = NAK(cZ), wHolu = jestHol(cx, cy) ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;
     pokazStrefy(widoczne(cX, cZ));
     LAMPY.forEach(L => { const cel = Math.hypot(cX - L.x, cZ - L.z) < 17 ? 1 : 0; if (L.v === cel) return; L.v += Math.sign(cel - L.v) * Math.min(Math.abs(cel - L.v), dt * 2.5); L.m.material.color.copy(zgaszona).lerp(ciepla, L.v); });
-    if (stan === 'gra') rozejrzyj(); else if (stan === 'polka') { const P = g('bPodp'); P.textContent = 'Spacja — wyjdź'; P.hidden = false; } else g('bPodp').hidden = true;
+    if (stan === 'gra') rozejrzyj(); else if (stan === 'polka') { const P = g('bPodp'); P.textContent = 'Spacja — wyjdź'; P.hidden = false; } else g('bPodp').hidden = true; }
   }
   sniegTik(dt); szafaTik(dt); zegarTik(); para(dt); wmBlisko(); kotTick(KOT, dt); wrBliskie(dt); wrCeluj();
   if (bibl) { const bw = bibl.G.getWorldPosition(new V3()), dx = cX - bw.x, dz = cZ - bw.z, d = Math.hypot(dx, dz), H = bibl.P.head; const cel = d < 9 ? ogr(kat(Math.atan2(-dx, -dz), bibl.kat), -0.9, 0.9) : Math.sin(teraz * 0.4) * 0.25;
@@ -1496,6 +1720,7 @@ window.BIB = { get stan() { return stan; }, set stan(v) { stan = v; }, ustaw(x, 
     const kr = [klucz(x, y), k].sort().join('|'), A = KR.get(klucz(x, y)), B = KR.get(k);
     if (polaczone([x, y], [nx, ny]) || DRZWI.has(kr) || (A && jestAleja(nx, ny) && drzwiAl([x, y], [nx, ny])) || (B && jestAleja(x, y) && drzwiAl([x, y], [nx, ny]))) { odw.add(k); q.push([nx, ny]); } }); }
     return [LAB.kratki.filter(k => odw.has(klucz(k.x, k.y))).length, LAB.kratki.length]; }, get nieba() { return NIEBA.map(n => [n.position.x, n.position.z, n.rotation.y]); }, mapaWlacz, lotWGore, get wr() { return WR; }, wrOtworz, szyby, krZaloz, kto() { return KARTA ? krKto().then(k => { console.log(k); return k; }) : Promise.resolve(null); }, styl(s) { camStyle = s; gracz.G.visible = s !== 'fps'; } };   // do testów
+szufModel(); szufWczytaj();   /* komoda i liczba szkiców (tu, bo potrzebuje WR i wrPole) */
 /* ===== TELEFON: tylko czytanie. „Wierszarium / Biblioteka”, pod spodem krótka kreska — dotknięcie rozwija zaproszenie i okienko, w którym kamera sama leci przez prawdziwą bibliotekę
    (hol, bibliotekarka, główny korytarz do okna ze śniegiem — w pętli; rysuje się tylko, gdy rozwinięte). Niżej kategorie A–Z (z liczbą), dotknięcie rozwija wiersze A–Z; wiersz otwiera się
    jako kremowy zwój na cały ekran z serduszkiem. Kategoria = pole „temat” zapisane przy odkładaniu; bez niego — „Bez kategorii”. ===== */
@@ -1513,22 +1738,23 @@ if (window.TEL) { document.body.classList.add('tel'); ['bStart', 'bLeg', 'pelny'
   const rozmiar = () => { const w = Math.max(200, film.clientWidth || (innerWidth - 28)), h = Math.round(w * 0.62); renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   kreska.onclick = () => { const o = info.hidden; info.hidden = !o; POKAZ.on = o; kreska.classList.toggle('otw', o); if (o) { rozmiar(); scene.fog.near = 14; scene.fog.far = 44; } };
   addEventListener('resize', () => { if (POKAZ.on) rozmiar(); });
-  /* trasa kamery: hol od wejścia → przed bibliotekarką → główny korytarz (północny) → okno ze śniegiem → z powrotem (pętla zamknięta, łagodne łuki) */
-  const srodekWn = (WN.x0 + WN.x1) / 2, zWn = WN.z + WN.wy, zOkno = K0(Math.min(...LAB.aleja.filter(a => a[0] === 0).map(a => a[1])));   // koniec północnego korytarza
-  const P = new THREE.CatmullRomCurve3([new V3(-18, 2.4, 6), new V3(-4, 2.4, 3), new V3(10, 2.3, 0), new V3(srodekWn - 2, 2.1, zWn + 6), new V3(4, 2.4, -2), new V3(0, 2.4, -14), new V3(0, 2.6, (zOkno - 14) / 2), new V3(0, 2.8, zOkno + 9), new V3(0, 2.6, zOkno + 30), new V3(0, 2.4, -16), new V3(-10, 2.4, 2)], true, 'catmullrom', 0.5);
-  const C = new THREE.CatmullRomCurve3([new V3(srodekWn, 2, zWn), new V3(srodekWn, 2, zWn), new V3(srodekWn, 1.8, WN.z), new V3(srodekWn, 1.8, WN.z), new V3(0, 2.2, -40), new V3(0, 2.5, zOkno - 20), new V3(0, 3.6, zOkno - 30), new V3(0, 3.6, zOkno - 20), new V3(0, 2.4, 0), new V3(10, 2.2, 0), new V3(srodekWn, 2, zWn)], true, 'catmullrom', 0.5);
-  const OKR = 75;   // sekund na całą pętlę
-  pokazTik = dt => { POKAZ.t = (POKAZ.t + dt / OKR) % 1; const p = P.getPointAt(POKAZ.t), c = C.getPointAt(POKAZ.t); cam.position.copy(p); cam.lookAt(c);
-    cX = p.x; cZ = p.z; lampaG.position.set(cX, 3.4, cZ);   // światło i lampy idą za kamerą
+  /* trasa kamery: od połowy północnego głównego korytarza w stronę okna z księżycem; przed oknem się zatrzymuje i tak zostaje (śnieg pada dalej) */
+  const zOkno = K0(Math.min(...LAB.aleja.filter(a => a[0] === 0).map(a => a[1])));   // ściana z oknem na końcu korytarza
+  const zStart = (K0(-HY) + zOkno) / 2, zKoniec = zOkno + 7.5, OKR = 22;   // 22 s jazdy, potem stop
+  const gl = t => 1 - Math.pow(1 - t, 3);   // łagodne hamowanie
+  pokazTik = dt => { POKAZ.t = Math.min(1, POKAZ.t + dt / OKR); const e = gl(POKAZ.t), z = zStart + (zKoniec - zStart) * e;
+    cam.position.set(0, 2.3 + 0.5 * e, z); cam.lookAt(0, 3.0 + 0.8 * e, zOkno - 25);
+    cX = 0; cZ = z; lampaG.position.set(cX, 3.4, cZ);   // światło i lampy idą za kamerą
     LAMPY.forEach(Lm => { const cel = Math.hypot(cX - Lm.x, cZ - Lm.z) < 17 ? 1 : 0; if (Lm.v === cel) return; Lm.v += Math.sign(cel - Lm.v) * Math.min(Math.abs(cel - Lm.v), dt * 2.5); Lm.m.material.color.copy(zgaszona).lerp(ciepla, Lm.v); }); };
+  kreska.addEventListener('click', () => { if (POKAZ.on) POKAZ.t = 0; });   // każde rozwinięcie zaczyna jazdę od nowa
   /* lista kategorii i wierszy */
   const BEZ = 'Bez kategorii', nazwy = LAB.tematy.map(t => t.nazwa).concat([BEZ]).sort((a, b) => a === BEZ ? 1 : b === BEZ ? -1 : a.localeCompare(b, 'pl'));
   const Z = el('div', 'tlZwoj'); Z.hidden = true; T.appendChild(Z);
   const SERCA = WR.serca, licznik = id => fetch('https://firestore.googleapis.com/v1/projects/' + WR.P + '/databases/(default)/documents/liczniki/wiersz-' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.status === 404 ? { fields: {} } : r.ok ? r.json() : null).then(o => { if (!o) return null; const v = o.fields && o.fields.count; SERCA['wiersz-' + id] = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); return SERCA['wiersz-' + id]; }).catch(() => null);
   const lad = el('div', 'tlInfo', 'Otwieram bibliotekę…'); L.appendChild(lad);
-  fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], select: { fields: [{ fieldPath: 'tytul' }, { fieldPath: 'nick' }, { fieldPath: 'temat' }, { fieldPath: 'zgl' }, { fieldPath: 'usun' }] } } }) })
+  fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], select: { fields: [{ fieldPath: 'tytul' }, { fieldPath: 'nick' }, { fieldPath: 'temat' }, { fieldPath: 'zgl' }, { fieldPath: 'usun' }, { fieldPath: 'szkic' }] } } }) })
     .then(r => r.ok ? r.json() : []).catch(() => []).then(D => { lad.remove();
-      const W = (Array.isArray(D) ? D : []).filter(q => q.document).map(q => { const f = q.document.fields || {}; return { id: q.document.name.split('/').pop(), tytul: wrPole(f.tytul) || 'Bez tytułu', nick: wrPole(f.nick) || '', temat: wrPole(f.temat) || BEZ, zgl: wrPole(f.zgl), usun: wrPole(f.usun) }; }).filter(w => !w.zgl && !w.usun);
+      const W = (Array.isArray(D) ? D : []).filter(q => q.document).map(q => { const f = q.document.fields || {}; return { id: q.document.name.split('/').pop(), tytul: wrPole(f.tytul) || 'Bez tytułu', nick: wrPole(f.nick) || '', temat: wrPole(f.temat) || BEZ, zgl: wrPole(f.zgl), usun: wrPole(f.usun), szkic: wrPole(f.szkic) }; }).filter(w => !w.zgl && !w.usun && !w.szkic);
       const wK = {}; W.forEach(w => { const k = nazwy.includes(w.temat) ? w.temat : BEZ; (wK[k] = wK[k] || []).push(w); }); Object.values(wK).forEach(a => a.sort((x, y) => x.tytul.localeCompare(y.tytul, 'pl')));
       nazwy.forEach(n => { const lista = wK[n] || [], K1 = el('div', 'tlKat'), g1 = el('div', 'tlKatG'), w1 = el('div', 'tlKatW'); w1.hidden = true;
         g1.append(el('span', 'tlN', n), el('span', 'tlIle', String(lista.length)), el('span', 'tlStrz', '⌄')); K1.append(g1, w1); L.appendChild(K1);

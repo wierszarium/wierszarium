@@ -2986,7 +2986,7 @@ body:not(.glowna) .wygP { display: none; }
   const ustaw = w => { H.classList.toggle('dzien', w === 'dzien'); H.classList.toggle('noc', w === 'noc'); try { localStorage.setItem('wierszarium-wyglad', w); } catch (e) {}
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = w === 'dzien' ? '#e3c08a' : '#1e1109'; };
   T.querySelector('.d').onclick = e => { e.stopPropagation(); ustaw('dzien'); }; T.querySelector('.n').onclick = e => { e.stopPropagation(); ustaw('noc'); };
-  ustaw(H.classList.contains('noc') ? 'noc' : 'dzien');
+  ustaw(H.classList.contains('noc') || document.body.classList.contains('tel') ? (document.body.classList.contains('tel') ? 'dzien' : 'noc') : 'dzien');   /* telefon: zawsze dzień — bez przełącznika */
   /* Tabliczka NIE stoi na półce. Leży w osobnym pudełku tuż za regałem (znika razem z półką, gdy otwarta jest książka).
      Komputer: w prawym górnym rogu, po lewej stronie znaczka pełnego ekranu (i przycisku „Wierszarium”, jeśli tam jest) — miejsce liczę z pomiaru.
      Telefon: pudełko jest krótką deską pod regałem, a tabliczka wisi na jej środku. */
@@ -3013,7 +3013,7 @@ body:not(.glowna) .wygP { display: none; }
 #kaSzyba .kaX:hover { background: rgba(80,50,20,.75); }
 #kaSzyba .kaRz { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 10px; }
 #kaSzyba input[type=text] { height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 17px Georgia, serif; outline: none; text-align: center; }
-#kaSzyba .kaLit { width: 9ch; letter-spacing: 2px; } #kaSzyba .kaCyf { width: 6ch; letter-spacing: 2px; }
+#kaSzyba .kaLit { width: calc(6ch + 12px + 26px); letter-spacing: 2px; } #kaSzyba .kaCyf { width: calc(4ch + 8px + 26px); letter-spacing: 2px; }   /* miejsce na wszystkie litery i cyfry + odstępy + boczne marginesy pola (wcześniej czwarta cyfra się chowała) */
 #kaSzyba .kaKreska { color: #f1d48a; font: 20px Georgia, serif; }
 #kaSzyba .kaBtn { padding: 9px 18px; border-radius: 5px; font: italic 700 17px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; }
 #kaSzyba .kaBtn:disabled { opacity: .6; cursor: default; }
@@ -3059,6 +3059,7 @@ body:not(.glowna) .wygP { display: none; }
 #kaSzyba .kaCzTekst { max-height: 52vh; overflow: auto; padding: 4px 8px; white-space: pre-wrap; color: #f5ecd8; font: 18px/1.65 Georgia, serif; user-select: text; text-align: center; }
 #kaSzyba .kaCzLinki { display: flex; gap: 18px; justify-content: center; margin-top: 10px; } #kaSzyba .kaCzLinki a { color: #f1d48a; font: italic 16px Georgia, serif; }
 #kaSzyba .kaSerce { color: #f1d48a; } #kaSzyba .kaSerce.wl { color: #ffb0a0; }
+body.tel .wygP, body.tel .wygW, body.tel .ytP.yt2 { display: none !important; }   /* telefon: znika też krótka deska pod regałem, na której wisiał przełącznik */   /* telefon: bez przełącznika dzień/noc i bez znaczka YouTube na desce */
 body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /* „Szukaj wierszy”: bez wyszukiwarki i bez „Mapy poezji” na dolnej desce */
 #kaSzyba .kaPusto { text-align: center; color: rgba(245,236,216,.6); font: italic 16px Georgia, serif; padding: 16px 0; }
 </style>

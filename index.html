@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1e1109">
 <title>Wierszarium</title>
 <script>/* WYGLĄD: dzień (jasne drewno, domyślnie) albo noc (ciemna biblioteka) — wybór z tabliczki na dolnej desce, zapamiętany w przeglądarce */
-(function () { var w = 'dzien'; try { if (localStorage.getItem('wierszarium-wyglad') === 'noc') w = 'noc'; } catch (e) {} document.documentElement.classList.add(w); })();</script>
+(function () { document.documentElement.classList.add('dzien'); })();   /* zawsze dzień — przełącznik dzień/noc usunięty */</script>
 <style>
   :root { --drewno1: #4a2a17; --drewno2: #2e190d; --kosc: #f3ead6; --zloto: #d8b46a; --atrament: #2a1a0e; }
   * { box-sizing: border-box; }
@@ -826,9 +826,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Biblioteka Wierszarium'; R.appendChild(t);
     P.insertBefore(R, P.firstChild);
     const u = P.querySelector('.ulP'); if (u) R.appendChild(u);   /* Ulubione przenosimy na górną deskę */
-    const yt = document.createElement('a'); yt.className = 'ytP yt2'; yt.href = 'https://www.youtube.com/@wierszarium'; yt.target = '_blank'; yt.rel = 'noopener'; yt.title = 'Kanał Wierszarium na YouTube';
-    yt.innerHTML = '<svg viewBox="0 0 24 17"><rect width="24" height="17" rx="4.5" fill="#e0443a"/><path d="M9.5 4.5v8l7-4z" fill="#fff"/></svg>YouTube';
-    const dol = [...P.querySelectorAll('.rzad')].filter(x => x.querySelector('.tom') && !x.dataset.karty).pop(); (dol || R).appendChild(yt); }
+    P.querySelectorAll('.rzad:not([data-karty]) > .tabl').forEach(t => t.remove()); }   /* bez znaczka YouTube i bez tabliczki „Przykładowe książki” na dolnej desce */
   ulNaGore(P); }
 /* półka do czytania: plik książki przeciągnięty z pulpitu na półkę staje na „Książkach z zewnątrz” */
 if (CZ) { $('polka').addEventListener('dragover', e => { if ([...(e.dataTransfer && e.dataTransfer.items || [])].some(q => q.kind === 'file')) e.preventDefault(); });
@@ -1005,11 +1003,17 @@ function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, 
 function pzObroc(tyl) { const W = $('pzSzyba').firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
   setTimeout(() => { W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
 function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb', 'pzTyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; W.querySelectorAll(':scope > .pzKlon, :scope > .pzFun, :scope > .pzZyc').forEach(e => e.remove());   /* tylko profil — kontakt na tylnej stronie zostaje */ W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
-function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><button class="pzKont" hidden>Kontakt</button><h3>Poznajmy się</h3><div id="pzTresc"></div><div id="pzKontakt"></div></div>'; O.querySelector('.pzKont').onclick = () => pzObroc(true); O.querySelector('.pzX').onclick = () => { if (O.firstChild.classList.contains('pzTyl')) return pzObroc(false); const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) O.hidden = true; };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
-    O.onpointerdown = e => { if (e.target === O) O.hidden = true; }; addEventListener('keydown', e => { if (e.key === 'Escape' && !O.hidden) O.hidden = true; }); }
+function szybaZamknij(O, e) { if (!O || O.hidden || O._zamyka) return; const W = O.firstChild; let nast = null;
+  if (e) { O.style.pointerEvents = 'none'; const pod = document.elementFromPoint(e.clientX, e.clientY); O.style.pointerEvents = ''; nast = pod && pod.closest('#regal .tom'); }   /* co leży pod szybą w miejscu kliknięcia */
+  O._zamyka = true; const a = W.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94) translateY(10px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+  a.onfinish = () => { O.hidden = true; O._zamyka = false; a.cancel(); if (nast) setTimeout(() => nast.click(), 60); }; }
+window.szybaZamknij = szybaZamknij;
+function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><button class="pzKont" hidden>Kontakt</button><h3>Poznajmy się</h3><div id="pzTresc"></div><div id="pzKontakt"></div></div>'; O.querySelector('.pzKont').onclick = () => pzObroc(true); O.querySelector('.pzX').onclick = () => { if (O.firstChild.classList.contains('pzTyl')) return pzObroc(false); const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) szybaZamknij(O); };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
+    O.onpointerdown = e => { if (e.target === O) szybaZamknij(O, e); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !O.hidden) szybaZamknij(O); }); }
   O.hidden = false; pzReset(); pzZdjecia(B); const W = O.firstChild; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; }
 function otworz(B) { if (B && B._lekka) { if (B._czeka) return; B._czeka = true; dociagnijTresc(B).then(() => otworz(B), () => ulInfo('Nie udało się pobrać tej książki')).finally(() => { B._czeka = false; }); return; }   /* książka z sieci: najpierw jej treść */
-  if (B && B.id === 'red-poznajmy') { szybaPoznajmy(B); return; } ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
+  if (B && B.id === 'red-poznajmy') { szybaPoznajmy(B); return; }
+  if (B && B.id === 'red-wiersze-miesiaca' && window.SZYBA_SERCA) { window.SZYBA_SERCA(); return; }   /* Najwięcej serduszek — szyba jak „Poznajmy się” */ ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
   $('kTytul').value = B.tytul; $('kAutor').value = B.autor; $('kFormat').value = B.format; rysujKolory();
   window.polkaY = scrollY; $('polka').hidden = true; $('widok').hidden = false; wymiary(); ulozWszystko(); skala(); rysuj();
   const P = $('ksiazkaPole'); P.classList.add('wchodzi'); requestAnimationFrame(() => requestAnimationFrame(() => P.classList.remove('wchodzi')));
@@ -2059,7 +2063,7 @@ if (CZ) { $('kSerce').onclick = e => { e.currentTarget.blur(); if (UL.kod) ulPrz
 /* ===== KSIĄŻKI REDAKCJI (tylko półka główna): środek książki leży w osobnym pliku obok index.html — folder/ksiazka.json, zwykły plik z „Zapisz książkę” w edytorze.
    Co leży w pliku, to stoi na półce — z okładką, jaką ma w pliku (tytuł z podziałem na linijki, podpis, kolor, napis na pasku); stały jest tylko numer książki. Do ulubionych się ich nie dodaje. Gdy pliku nie ma albo jest zepsuty, tej książki po prostu nie ma na półce.
    Strona otwarta z dysku czyta te pliki z wierszarium.pl. ===== */
-const RED = [{ id: 'red-poznajmy', folder: 'poznajmy-sie', plik: 'poznajmy.json' }, { id: 'red-wiersze-miesiaca', folder: 'wiersze-miesiaca' }];   /* Poznajmy się: okładka i treść szyby z poznajmy-sie/poznajmy.json, zdjęcia z tego folderu */
+const RED = [{ id: 'red-poznajmy', folder: 'poznajmy-sie', plik: 'poznajmy.json' }, { id: 'red-wiersze-miesiaca', serca: true }];   /* druga książka redakcji: „Najwięcej serduszek” — liczona z bazy, bez folderu */   /* Poznajmy się: okładka i treść szyby z poznajmy-sie/poznajmy.json, zdjęcia z tego folderu */
 const RED_BAZA = /^https?:$/.test(location.protocol) ? adresPolki(location.origin + location.pathname) : 'https://www.wierszarium.pl/';
 /* HISTORIA WIERSZARIUM (dolna półka, obok edytora): zwykła książka z historia/ksiazka.json — pobiera się dopiero po kliknięciu, raz. Poprawiasz ją w edytorze („Zapisz książkę”) i podmieniasz plik. */
 let histObiet = null;
@@ -2067,6 +2071,7 @@ function otworzHistorie() { if (!histObiet) histObiet = fetch(RED_BAZA + 'histor
     if (!B || !Array.isArray(B.strony) || !B.strony.length) throw new Error('historia'); delete B.zew; delete B.demo; B.id = 'red-historia'; return norma(B); });
   histObiet.then(B => otworz(B), () => { histObiet = null; ulInfo('Nie udało się pobrać tej książki'); }); }
 function redWczytaj() { return Promise.all(RED.map(r => { const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+  if (r.serca) { clearTimeout(t); return Promise.resolve(norma({ id: r.id, tytul: 'Najwięcej serduszek', napis: 'Wyróżnienia', autor: 'Redakcja Wierszarium', kolor: '#1f4f4d', format: 'pion', strony: [{ typ: 'tekst', t: '', f: 13, sr: true, ob: [], d: [{ r: [] }] }] })); }
   return fetch(RED_BAZA + r.folder + '/' + (r.plik || 'ksiazka.json'), { cache: 'no-cache', signal: c.signal }).then(x => x.ok ? x.json() : null).then(o => { if (r.plik === 'poznajmy.json') return pzKsiazka(r, o); const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
     if (!B || typeof B !== 'object' || !Array.isArray(B.strony) || !B.strony.length) return null; delete B.zew; delete B.demo; B.id = r.id; return norma(B); }).catch(() => null).finally(() => clearTimeout(t)); })); }
 function pzKsiazka(r, o) { if (!o || typeof o !== 'object' || !Array.isArray(o.redakcja)) return null;
@@ -2986,7 +2991,7 @@ body:not(.glowna) .wygP { display: none; }
   const ustaw = w => { H.classList.toggle('dzien', w === 'dzien'); H.classList.toggle('noc', w === 'noc'); try { localStorage.setItem('wierszarium-wyglad', w); } catch (e) {}
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = w === 'dzien' ? '#e3c08a' : '#1e1109'; };
   T.querySelector('.d').onclick = e => { e.stopPropagation(); ustaw('dzien'); }; T.querySelector('.n').onclick = e => { e.stopPropagation(); ustaw('noc'); };
-  ustaw(H.classList.contains('noc') || document.body.classList.contains('tel') ? (document.body.classList.contains('tel') ? 'dzien' : 'noc') : 'dzien');   /* telefon: zawsze dzień — bez przełącznika */
+  ustaw('dzien');   /* telefon: zawsze dzień — bez przełącznika */
   /* Tabliczka NIE stoi na półce. Leży w osobnym pudełku tuż za regałem (znika razem z półką, gdy otwarta jest książka).
      Komputer: w prawym górnym rogu, po lewej stronie znaczka pełnego ekranu (i przycisku „Wierszarium”, jeśli tam jest) — miejsce liczę z pomiaru.
      Telefon: pudełko jest krótką deską pod regałem, a tabliczka wisi na jej środku. */
@@ -3002,39 +3007,39 @@ body:not(.glowna) .wygP { display: none; }
 
 <style>
 /* ===== KARTA CZYTELNIKA: ten sam system co w bibliotece-labiryncie — bez konta, własność przez hasz; okno w stylu szyby „Poznajmy się” ===== */
-#kaSzyba { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.4); }
-#kaSzyba[hidden] { display: none; }
-#kaSzyba .kaOkno { position: relative; width: min(560px, 92vw); max-height: 86vh; overflow: auto; padding: 30px 34px 26px; box-sizing: border-box; border-radius: 18px;
+:is(#kaSzyba, #kaPisz, #psSzyba) { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.4); }
+:is(#kaSzyba, #kaPisz, #psSzyba)[hidden] { display: none; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno { position: relative; width: min(560px, 92vw); max-height: 86vh; overflow: auto; padding: 30px 34px 26px; box-sizing: border-box; border-radius: 18px;
   background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); }
-#kaSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 24px Georgia, serif; color: #f1d48a; }
-#kaSzyba .kaX { position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 20px/1 Georgia, serif; color: #f1d48a; cursor: pointer;
+:is(#kaSzyba, #kaPisz, #psSzyba) h3 { margin: 0 0 14px; text-align: center; font: italic 700 24px Georgia, serif; color: #f1d48a; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaX { position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 20px/1 Georgia, serif; color: #f1d48a; cursor: pointer;
   background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); }
-#kaSzyba .kaX:hover { background: rgba(80,50,20,.75); }
-#kaSzyba .kaRz { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 10px; }
-#kaSzyba input[type=text] { height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 17px Georgia, serif; outline: none; text-align: center; }
-#kaSzyba .kaLit { width: calc(6ch + 12px + 26px); letter-spacing: 2px; } #kaSzyba .kaCyf { width: calc(4ch + 8px + 26px); letter-spacing: 2px; }   /* miejsce na wszystkie litery i cyfry + odstępy + boczne marginesy pola (wcześniej czwarta cyfra się chowała) */
-#kaSzyba .kaKreska { color: #f1d48a; font: 20px Georgia, serif; }
-#kaSzyba .kaBtn { padding: 9px 18px; border-radius: 5px; font: italic 700 17px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; }
-#kaSzyba .kaBtn:disabled { opacity: .6; cursor: default; }
-#kaSzyba .kaBtn.ciemny { background: rgba(36,20,10,.55); color: #f1d48a; border-color: rgba(216,180,106,.7); }
-#kaSzyba .kaOpis { margin: 4px 0 14px; text-align: center; color: rgba(245,236,216,.75); font: italic 15px/1.6 Georgia, serif; }
-#kaSzyba .kaBlad { min-height: 22px; text-align: center; color: #ffb38a; font: italic 16px Georgia, serif; }
-#kaSzyba .kaPam { color: rgba(245,236,216,.8); font: 15px Georgia, serif; display: flex; gap: 7px; align-items: center; justify-content: center; }
-#kaSzyba .kaDane { text-align: center; color: #f5ecd8; font: 17px Georgia, serif; } #kaSzyba .kaDane b { color: #f1d48a; letter-spacing: 1px; }
-#kaSzyba .kaLista { max-height: 44vh; overflow: auto; margin: 14px 0 6px; }
-#kaSzyba .kaW { display: flex; gap: 10px; align-items: baseline; padding: 9px 12px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); color: #f5ecd8; font: 16px Georgia, serif; }
-#kaSzyba .kaW i { color: rgba(241,212,138,.8); font: italic 14px Georgia, serif; margin-left: auto; white-space: nowrap; }
-#kaSzyba .kaOkno.szer { width: min(680px, 94vw); }
-#kaSzyba .kaPol { display: flex; gap: 10px; margin-bottom: 10px; }
-#kaSzyba .kaPol input, #kaSzyba .kaPol select { flex: 1; min-width: 0; text-align: left; }
-#kaSzyba select { height: 40px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 16px Georgia, serif; outline: none; cursor: pointer; }
-#kaSzyba select option, #kaSzyba select optgroup { background: #2a170c; color: #f5ecd8; }
-#kaSzyba textarea { width: 100%; height: 34vh; box-sizing: border-box; padding: 12px 14px; border-radius: 6px; resize: none; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 17px/1.55 Georgia, serif; outline: none; }
-#kaSzyba input::placeholder, #kaSzyba textarea::placeholder { color: rgba(245,236,216,.5); font-style: italic; }
-#kaSzyba .kaDol { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-#kaSzyba .kaDol .kaLab { color: rgba(241,212,138,.85); font: italic 16px Georgia, serif; }
-#kaSzyba .kaDol input { flex: 1; min-width: 160px; text-align: left; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaX:hover { background: rgba(80,50,20,.75); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaRz { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 10px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) input[type=text] { height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 17px Georgia, serif; outline: none; text-align: center; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaLit { width: calc(6ch + 12px + 26px); letter-spacing: 2px; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaCyf { width: calc(4ch + 8px + 26px); letter-spacing: 2px; }   /* miejsce na wszystkie litery i cyfry + odstępy + boczne marginesy pola (wcześniej czwarta cyfra się chowała) */
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaKreska { color: #f1d48a; font: 20px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaBtn { padding: 9px 18px; border-radius: 5px; font: italic 700 17px Georgia, serif; color: #3a2410; cursor: pointer; background: linear-gradient(180deg, #f3d98f, #c9a14f); border: 1px solid #8a6a2a; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaBtn:disabled { opacity: .6; cursor: default; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaBtn.ciemny { background: rgba(36,20,10,.55); color: #f1d48a; border-color: rgba(216,180,106,.7); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaOpis { margin: 4px 0 14px; text-align: center; color: rgba(245,236,216,.75); font: italic 15px/1.6 Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaBlad { min-height: 22px; text-align: center; color: #ffb38a; font: italic 16px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPam { color: rgba(245,236,216,.8); font: 15px Georgia, serif; display: flex; gap: 7px; align-items: center; justify-content: center; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaDane { text-align: center; color: #f5ecd8; font: 17px Georgia, serif; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaDane b { color: #f1d48a; letter-spacing: 1px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaLista { max-height: 44vh; overflow: auto; margin: 14px 0 6px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW { display: flex; gap: 10px; align-items: baseline; padding: 9px 12px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); color: #f5ecd8; font: 16px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW i { color: rgba(241,212,138,.8); font: italic 14px Georgia, serif; margin-left: auto; white-space: nowrap; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.szer { width: min(680px, 94vw); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPol { display: flex; gap: 10px; margin-bottom: 10px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPol input, :is(#kaSzyba, #kaPisz, #psSzyba) .kaPol select { flex: 1; min-width: 0; text-align: left; }
+:is(#kaSzyba, #kaPisz, #psSzyba) select { height: 40px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 16px Georgia, serif; outline: none; cursor: pointer; }
+:is(#kaSzyba, #kaPisz, #psSzyba) select option, :is(#kaSzyba, #kaPisz, #psSzyba) select optgroup { background: #2a170c; color: #f5ecd8; }
+:is(#kaSzyba, #kaPisz, #psSzyba) textarea { width: 100%; height: 34vh; box-sizing: border-box; padding: 12px 14px; border-radius: 6px; resize: none; background: rgba(20,12,6,.45); border: 1px solid rgba(216,180,106,.55); color: #f5ecd8; font: 17px/1.55 Georgia, serif; outline: none; }
+:is(#kaSzyba, #kaPisz, #psSzyba) input::placeholder, :is(#kaSzyba, #kaPisz, #psSzyba) textarea::placeholder { color: rgba(245,236,216,.5); font-style: italic; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaDol { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaDol .kaLab { color: rgba(241,212,138,.85); font: italic 16px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaDol input { flex: 1; min-width: 160px; text-align: left; }
 .paniP { position: absolute; top: 100.3px; width: 173px; height: 141px; z-index: 1; pointer-events: none; animation: tPokaz .5s ease-out both; }   /* pani przy stoliku pod tabliczką karty — stopy stolika na desce (238 px), jak skrzat i zegar */
 .paniP[hidden] { display: none; } .paniP svg { display: block; overflow: visible; }
 .paniP .paReka { animation: paPisz 2.4s ease-in-out infinite; }
@@ -3044,24 +3049,82 @@ body:not(.glowna) .wygP { display: none; }
 .paniP .paPara { animation: paPara 3.2s ease-in-out infinite; } .paniP .paPara.p2 { animation-delay: 1.6s; }
 @keyframes paPara { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) { .paniP .paReka, .paniP .paOko, .paniP .paPara { animation: none; } }
-#kaSzyba .kaRog { position: absolute; left: 12px; top: 10px; height: 36px; padding: 0 14px; border-radius: 18px; font: italic 700 15px Georgia, serif; color: #f1d48a; cursor: pointer; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); }
-#kaSzyba .kaRog:hover { background: rgba(80,50,20,.75); } #kaSzyba .kaRog.okr { width: 36px; padding: 0; font: 20px/1 Georgia, serif; }
-#kaSzyba .kaOkno.obr1 { animation: kaObr1 .22s ease-in forwards; } #kaSzyba .kaOkno.obr2 { animation: kaObr2 .22s ease-out; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaRog { position: absolute; left: 12px; top: 10px; height: 36px; padding: 0 14px; border-radius: 18px; font: italic 700 15px Georgia, serif; color: #f1d48a; cursor: pointer; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaRog:hover { background: rgba(80,50,20,.75); } :is(#kaSzyba, #kaPisz, #psSzyba) .kaRog.okr { width: 36px; padding: 0; font: 20px/1 Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.obr1 { animation: kaObr1 .22s ease-in forwards; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.obr2 { animation: kaObr2 .22s ease-out; }
 @keyframes kaObr1 { to { transform: scaleX(0); } } @keyframes kaObr2 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-#kaSzyba .kaNag { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 0; color: #f1d48a; font: italic 700 18px Georgia, serif; } #kaSzyba .kaNag i { font: italic 15px Georgia, serif; color: rgba(241,212,138,.75); }
-#kaSzyba .kaW.klik { cursor: pointer; flex-wrap: wrap; } #kaSzyba .kaW.klik:hover { background: rgba(216,180,106,.16); }
-#kaSzyba .kaW .kaS { color: #e0443a; font: 14px Georgia, serif; white-space: nowrap; } #kaSzyba .kaW .kaS.zero { opacity: .45; }
-#kaSzyba .kaW .kaZdejmij { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; font: 15px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
-#kaSzyba .kaW .kaTekst { display: none; flex-basis: 100%; margin-top: 8px; white-space: pre-wrap; font: 16px/1.55 Georgia, serif; color: #f5ecd8; user-select: text; cursor: text; } #kaSzyba .kaW.otw .kaTekst { display: block; }
-#kaSzyba .kaBtn.usun { background: rgba(120,30,25,.55); color: #ffd2c2; border-color: rgba(230,140,120,.6); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaNag { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 0; color: #f1d48a; font: italic 700 18px Georgia, serif; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaNag i { font: italic 15px Georgia, serif; color: rgba(241,212,138,.75); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik { cursor: pointer; flex-wrap: wrap; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik:hover { background: rgba(216,180,106,.16); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaS { color: #e0443a; font: 14px Georgia, serif; white-space: nowrap; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaS.zero { opacity: .55; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaRz .kaS { font-size: 16px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaZdejmij { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; font: 15px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaTekst { display: none; flex-basis: 100%; margin-top: 8px; white-space: pre-wrap; font: 16px/1.55 Georgia, serif; color: #f5ecd8; user-select: text; cursor: text; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.otw .kaTekst { display: block; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaBtn.usun { background: rgba(120,30,25,.55); color: #ffd2c2; border-color: rgba(230,140,120,.6); }
 .kaBrak { align-self: center; margin: 0 auto; padding: 40px 0; color: rgba(90,58,30,.7); font: italic 18px Georgia, serif; white-space: nowrap; } html:not(.dzien) .kaBrak { color: rgba(241,212,138,.7); }
-#kaSzyba .kaCzNick { text-align: center; margin: -6px 0 12px; color: rgba(241,212,138,.85); font: italic 17px Georgia, serif; }
-#kaSzyba .kaCzTekst { max-height: 52vh; overflow: auto; padding: 4px 8px; white-space: pre-wrap; color: #f5ecd8; font: 18px/1.65 Georgia, serif; user-select: text; text-align: center; }
-#kaSzyba .kaCzLinki { display: flex; gap: 18px; justify-content: center; margin-top: 10px; } #kaSzyba .kaCzLinki a { color: #f1d48a; font: italic 16px Georgia, serif; }
-#kaSzyba .kaSerce { color: #f1d48a; } #kaSzyba .kaSerce.wl { color: #ffb0a0; }
-body.tel .wygP, body.tel .wygW, body.tel .ytP.yt2 { display: none !important; }   /* telefon: znika też krótka deska pod regałem, na której wisiał przełącznik */   /* telefon: bez przełącznika dzień/noc i bez znaczka YouTube na desce */
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaCzNick { text-align: center; margin: -6px 0 12px; color: rgba(241,212,138,.85); font: italic 17px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaCzTekst { max-height: 52vh; overflow: auto; padding: 4px 8px; white-space: pre-wrap; color: #f5ecd8; font: 18px/1.65 Georgia, serif; user-select: text; text-align: center; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaCzLinki { display: flex; gap: 18px; justify-content: center; margin-top: 10px; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaCzLinki a { color: #f1d48a; font: italic 16px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce { color: #f1d48a; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce.wl { color: #ffb0a0; }
+.wygP, .wygW, .ytP.yt2 { display: none !important; }   /* bez przełącznika dzień/noc i bez YouTube — wszędzie */   /* telefon: znika też krótka deska pod regałem, na której wisiał przełącznik */   /* telefon: bez przełącznika dzień/noc i bez znaczka YouTube na desce */
 body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /* „Szukaj wierszy”: bez wyszukiwarki i bez „Mapy poezji” na dolnej desce */
-#kaSzyba .kaPusto { text-align: center; color: rgba(245,236,216,.6); font: italic 16px Georgia, serif; padding: 16px 0; }
+:is(#kaSzyba, #kaPisz, #psSzyba) { gap: 18px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaStr { flex: none; width: 56px; height: 56px; padding: 0 0 4px; border-radius: 50%; cursor: pointer; background: rgba(36,20,10,.78); border: 2px solid #d8b46a; color: #f1d48a; font: 700 34px/1 Georgia, serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaStr:hover:not(:disabled) { background: rgba(80,50,20,.9); } :is(#kaSzyba, #kaPisz, #psSzyba) .kaStr:disabled { opacity: .25; cursor: default; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.nawig { width: min(680px, calc(100vw - 170px)); }
+@media (max-width: 640px) { :is(#kaSzyba, #kaPisz, #psSzyba) { gap: 6px; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaStr { width: 34px; height: 34px; font-size: 24px; border-width: 1.5px; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.nawig { width: calc(100vw - 92px); padding-left: 18px; padding-right: 18px; } }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaLicz { display: block; width: max-content; margin: -8px auto 4px; padding: 2px 12px; border-radius: 12px; cursor: pointer; color: rgba(241,212,138,.85); font: italic 15px Georgia, serif; background: none; border: 1px solid transparent; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaLicz:hover, :is(#kaSzyba, #kaPisz, #psSzyba) .kaLicz.otw { border-color: rgba(216,180,106,.6); background: rgba(36,20,10,.4); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaSkok { position: absolute; left: 50%; top: 104px; z-index: 3; transform: translateX(-50%); width: min(440px, 86%); max-height: 44vh; overflow: auto; padding: 6px; box-sizing: border-box; border-radius: 10px; background: rgba(36,20,10,.96); border: 1px solid rgba(216,180,106,.7); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaSkok div { padding: 8px 12px; border-radius: 6px; cursor: pointer; color: #f5ecd8; font: 16px Georgia, serif; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaSkok div:hover { background: rgba(216,180,106,.18); } :is(#kaSzyba, #kaPisz, #psSzyba) .kaSkok div.ten { color: #f1d48a; font-style: italic; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW.blysk { animation: kaBlysk 1.4s ease-out; } @keyframes kaBlysk { 0%, 30% { background: rgba(216,180,106,.35); } }
+/* KARTA W PÓŁCE: „Moje wiersze” otwiera kartę w lewej przegródce górnej deski (tam gdzie Ogłoszenia i skrzat), nie na środku ekranu */
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce { position: absolute; display: block; background: none; z-index: 6; gap: 0; transition: left .4s cubic-bezier(.25,.8,.3,1), width .4s cubic-bezier(.25,.8,.3,1), height .4s cubic-bezier(.25,.8,.3,1); }   /* powiększanie jak rozciąganie za róg */
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaOkno { position: relative; width: 100% !important; height: 100%; max-height: none; padding: 12px 16px 10px; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden;
+  animation: none; background: linear-gradient(160deg, rgba(92,122,140,.86), rgba(58,82,100,.9)); }   /* ten sam szaroniebieski kolor szyby co w oknie na środku (tam przyciemnia ją tło strony; na jasnej półce przyciemnienie jest w samej szybie, żeby było czytelnie) */
+@keyframes wPolceWej { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaOkno.obr1 { animation: kaObr1 .22s ease-in forwards; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaOkno.obr2 { animation: kaObr2 .22s ease-out; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaTresc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce h3 { font-size: 18px; margin: 2px 0 6px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaX { width: 28px; height: 28px; font-size: 15px; right: 8px; top: 8px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaRog { height: 28px; padding: 0 10px; font-size: 13px; left: 8px; top: 8px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaRog.okr { width: 28px; padding: 0; font-size: 16px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaDane { font-size: 14px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaNag { font-size: 15px; margin-top: 0; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaNag i { font-size: 13px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaLista { flex: 1; min-height: 0; max-height: none; margin: 6px 0 4px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaW { padding: 6px 10px; margin-bottom: 4px; font-size: 14px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaW i, :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaW .kaS { font-size: 12px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaRz { margin-bottom: 0; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaBtn { padding: 5px 12px; font-size: 14px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaPusto { font-size: 14px; padding: 10px 0; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaOpis { font-size: 13px; margin: 0 0 6px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce input[type=text] { height: 32px; font-size: 15px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaBlad { min-height: 18px; font-size: 13px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaCzNick { font-size: 13px; margin: -4px 0 6px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaCzTekst { flex: 1; min-height: 0; max-height: none; font-size: 15px; line-height: 1.5; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaLicz { font-size: 12px; margin: -6px auto 2px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaSkok { top: 62px; max-height: 70%; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce textarea { flex: 1; min-height: 0; height: auto; font-size: 14px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaPol { margin-bottom: 6px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaDol { margin-top: 6px; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaDol input { min-width: 0 !important; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaDol .kaBtn { flex: none; white-space: nowrap; }   /* pole kontaktu zwęża się, przycisk „Zapisz do biblioteki” mieści się w tej samej linii */
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaStr { position: absolute; top: 50%; width: 30px; height: 30px; margin-top: -15px; font-size: 20px; padding: 0 0 2px; z-index: 2; border-width: 1.5px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaStr:first-child { left: -15px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaStr:last-child { right: -15px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaWyl { position: absolute; right: 14px; bottom: 9px; padding: 2px 4px; background: none; border: none; cursor: pointer; color: rgba(241,212,138,.8); font: italic 13px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaWyl:hover { color: #f1d48a; text-decoration: underline; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaWyl { font-size: 12px; right: 10px; bottom: 6px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaX svg { width: 16px; height: 16px; display: block; margin: auto; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaX svg { width: 13px; height: 13px; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaTresc.zPodg .kaLista { flex: none; max-height: 68px; }   /* przy otwartym wierszu u góry zostają dwa tytuły (reszta się przewija) */ :is(#kaSzyba, #kaPisz, #psSzyba) .kaTresc.zPodg .kaWyl { display: none; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW.wyb { background: rgba(216,180,106,.3) !important; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 8px; padding: 10px 14px 8px; border-radius: 8px; background: rgba(20,12,6,.28); border: 1px solid rgba(216,180,106,.45); animation: kaPodgWej .35s ease-out; }
+@keyframes kaPodgWej { from { opacity: 0; transform: translateY(-6px); } }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPzT { margin: 0 28px 2px; text-align: center; color: #f1d48a; font: italic 700 17px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPzX { position: absolute; right: 8px; top: 6px; width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer; font: 12px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaCzTekst { flex: 1; min-height: 0; overflow: auto; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }   /* w podglądzie przyciski drobne, nie wybijają się nad wiersz */ :is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaRz { margin: 6px 0 0; }
+#kaPisz .kaX { right: auto !important; left: 8px; }
+#kaPisz .kaBtn, :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaDol .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }   /* „Odłóż na półkę” i „Zapisz/Usuń” w karcie — ten sam drobny rozmiar co „Popraw” */   /* karta „Pisz” to lustro lewej: ikonka w lewym górnym rogu */
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPusto { text-align: center; color: rgba(245,236,216,.6); font: italic 16px Georgia, serif; padding: 16px 0; }
+
+/* NAJWIĘCEJ SERDUSZEK — ta sama szyba co „Poznajmy się” */
+#psSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); gap: 0; } #psSzyba[hidden] { display: none; }
+#psSzyba .pzOkno { position: relative; display: flex; flex-direction: column; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+  background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
+#psSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
+#psSzyba .pzX:hover { background: rgba(80,50,20,.75); } #psSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
+#psSzyba .psT { flex: 1; min-height: 0; display: flex; flex-direction: column; } #psSzyba .psL { flex: 1; min-height: 0; overflow: auto; } #psSzyba .psT.zPodg .psL { flex: none; max-height: 132px; }
+#psSzyba .psW { display: flex; gap: 12px; align-items: baseline; padding: 9px 14px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); color: #f5ecd8; font: 17px Georgia, serif; cursor: pointer; }
+#psSzyba .psW:hover { background: rgba(216,180,106,.16); } #psSzyba .psW.wyb { background: rgba(216,180,106,.3); } #psSzyba .psW b { color: #f1d48a; font: italic 700 16px Georgia, serif; min-width: 1.6em; }
+#psSzyba .psW i { margin-left: auto; color: #ff8a7a; font: 15px Georgia, serif; white-space: nowrap; } #psSzyba .psPusto { text-align: center; padding: 30px 0; color: rgba(245,236,216,.7); font: italic 17px Georgia, serif; }
+#psSzyba .psP { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; padding: 12px 18px 10px; border-radius: 10px; background: rgba(20,12,6,.28); border: 1px solid rgba(216,180,106,.45); animation: kaPodgWej .35s ease-out; }
+#psSzyba .psP .kaCzTekst { flex: 1; min-height: 0; overflow: auto; max-height: none; } #psSzyba .psP .kaRz { margin: 8px 0 0; } #psSzyba .psP .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }
+body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; border-radius: 14px; } body.tel #psSzyba h3 { margin: 0 0 8px; font-size: 25px; }
 </style>
 <script>
 /* Karta czytelnika — wspólna z biblioteką-labiryntem (ta sama przeglądarka, ten sam zapis „labirynt-karta”).
@@ -3081,12 +3144,44 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
   let wyloguj = function () { KARTA = null; ULUB = null; try { localStorage.removeItem('labirynt-karta'); sessionStorage.removeItem('labirynt-karta'); } catch (e) {} };
   /* okno */
   let O = null;
-  function okno(tytul) {
+  function okno(tytul, wysoka) {   /* wysoka: karta w półce od razu rozsunięta w dół (pisanie, poprawki) */
     if (!O) { O = el('div'); O.id = 'kaSzyba'; O.innerHTML = '<div class="kaOkno"><button class="kaX" aria-label="Zamknij">✕</button><button class="kaRog" hidden></button><div class="kaTresc"></div></div>'; document.body.appendChild(O);
-      O.addEventListener('click', e => { if (e.target === O || e.target.classList.contains('kaX')) zamknij(); });
-      addEventListener('keydown', e => { if (e.key === 'Escape' && O && !O.hidden) zamknij(); }); }
-    O.hidden = false; O.querySelector('.kaOkno').classList.remove('szer'); const rg = O.querySelector('.kaRog'); rg.hidden = true; rg.onclick = null; rg.className = 'kaRog'; const T = O.querySelector('.kaTresc'); T.innerHTML = ''; T.appendChild(el('h3', null, tytul)); return T; }
-  function zamknij() { if (O) O.hidden = true; }
+      O.addEventListener('click', e => { const x = e.target.closest && e.target.closest('.kaX'); if (x && x.dataset.tryb === 'rozmiar') { DUZA = !DUZA; osadz(); return; } if (e.target === O || x) zamknij(); });
+      addEventListener('keydown', e => { if (!O || O.hidden) return; if (e.key === 'Escape') zamknij();
+        else if (O.nav && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); O.nav(e.key === 'ArrowLeft' ? -1 : 1); } });
+      let tx0 = null, ty0 = 0; O.addEventListener('touchstart', e => { tx0 = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) ? null : e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });   /* telefon: przesunięcie palcem w bok — poprzedni / następny */
+      O.addEventListener('touchend', e => { if (tx0 == null || !O.nav) return; const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0; tx0 = null; if (Math.abs(dx) > 60 && Math.abs(dy) < 50) O.nav(dx < 0 ? 1 : -1); }, { passive: true }); }
+    ROZW = !!wysoka; const byla = !O.hidden && O._otw; O.hidden = false; const wp = osadz(); if (wp && !byla) { O._otw = true; requestAnimationFrame(rozwin); } O.nav = null; O.querySelectorAll('.kaStr').forEach(b => b.remove()); O.querySelector('.kaOkno').classList.remove('szer', 'nawig'); const rg = O.querySelector('.kaRog'); rg.hidden = true; rg.onclick = null; rg.className = 'kaRog'; const T = O.querySelector('.kaTresc'); T.innerHTML = ''; T.appendChild(el('h3', null, tytul)); return T; }
+  function zamknij() { if (!O) return; const kon = () => { O.hidden = true; W_POLCE = false; DUZA = false; TRYB = ''; osadz(); };
+    if (O.classList.contains('wPolce') && !O.hidden) zwin(kon); else kon(); }
+  /* W_POLCE: karta („Moje wiersze”, jej tył, czytanie z listy, poprawki) siedzi w lewej przegródce górnej deski; reszta okien (pisanie, logowanie, czytanie z półki) — na środku ekranu. Telefon: zawsze na środku. */
+  let W_POLCE = false, DUZA = false, ROZW = false, TRYB = '';   /* TRYB: która książka otworzyła kartę — „moje” albo „pisz” */   /* ROZW: karta rozsunięta w dół, bo pod listą otwarty jest wiersz */   /* DUZA: karta powiększona na środek ekranu (ikonka w rogu karty) */
+  function osadz() { const G = [...document.querySelectorAll('#regal > .rzad')].find(r => r.dataset.karty), P = document.getElementById('polka'), gr = G ? G.getBoundingClientRect() : null;
+    const B = G ? G.querySelector('.tom') : null, br = B ? B.getBoundingClientRect() : null;   /* książka „Moje wiersze” — z niej wyrasta karta */
+    const X = O.querySelector('.kaX'), IK_W = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 2h4v4M14 2l-5 5M6 14H2v-4M2 14l5-5"/></svg>', IK_Z = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 7H9V3M9 7l5-5M3 9h4v4M7 9l-5 5"/></svg>';
+    const naPolce = W_POLCE && B && P && !P.hidden && !document.body.classList.contains('tel') && br.left - gr.left > 240;   /* karta mogłaby stać w półce */
+    if (naPolce) { X.dataset.tryb = 'rozmiar'; X.innerHTML = DUZA ? IK_Z : IK_W; X.title = DUZA ? 'Zmniejsz — z powrotem na półkę' : 'Powiększ kartę'; X.setAttribute('aria-label', X.title); }
+    else { X.dataset.tryb = ''; X.textContent = '✕'; X.title = 'Zamknij'; X.setAttribute('aria-label', 'Zamknij'); }
+    if (naPolce) {
+      if (O.parentNode !== G) G.appendChild(O); O.classList.add('wPolce');
+      const RG = document.getElementById('regal').getBoundingClientRect();
+      O.style.left = '10px'; O.style.top = (br.top - gr.top) + 'px';
+      if (DUZA) { O.style.width = ((gr.width - 32) / 2) + 'px';   /* pół deski minus szczelina 12 px na środku — powiększone karty się nie stykają */
+        O.style.height = (RG.bottom - br.top - 26) + 'px'; }
+      else if (ROZW) { O.style.width = (br.left - gr.left - 22) + 'px'; O.style.height = (RG.bottom - br.top - 26) + 'px'; }   /* wiersz pod listą: ta sama szerokość, w dół przez dolną deskę */   /* powiększona: rozciągnięta za róg na pół regału, przez obie deski */
+      else { O.style.width = (br.left - gr.left - 22) + 'px'; O.style.height = br.height + 'px'; }   /* od ściany regału do książki — książka zostaje na półce */
+      O._ks = B; return true; }
+    O._ks = null; O._otw = false;
+    if (O.parentNode !== document.body) document.body.appendChild(O); O.classList.remove('wPolce'); O.style.left = O.style.top = O.style.width = O.style.height = ''; return false; }
+  /* KSIĄŻKA ZAMIENIA SIĘ W KARTĘ: karta zaczyna się w kształcie książki (jej kolor, jej szerokość) i rozsuwa się w lewo; zamykanie — odwrotnie, książka wraca na półkę */
+  /* KARTA WYSUWA SIĘ Z KSIĄŻKI: rusza spod lewej krawędzi książki i wyjeżdża w lewo; zamykanie — wjeżdża z powrotem pod książkę */
+  function rozwin() { const K = O.querySelector('.kaOkno'); O.style.overflow = 'hidden';
+    const a = K.animate([{ transform: 'translateX(102%)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.25,1)' }); a.onfinish = () => { O.style.overflow = ''; }; }
+  function zwin(potem) { const K = O.querySelector('.kaOkno'); O.style.overflow = 'hidden'; O.querySelectorAll('.kaStr').forEach(b => b.remove());
+    const a = K.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(102%)' }], { duration: 380, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' });
+    a.onfinish = () => { O.style.overflow = ''; potem(); a.cancel(); }; }
+  addEventListener('resize', () => { if (O && !O.hidden) osadz(); });
+  { const R = document.getElementById('regal'); if (R) new MutationObserver(() => { if (O && !O.hidden && W_POLCE && !O.isConnected) osadz(); }).observe(R, { childList: true }); }   /* półka przerysowana — karta wraca na miejsce */
   /* zakładanie i logowanie — jeden formularz, dwa przyciski */
   function zaloz(po) { const T = okno('Karta czytelnika');   /* po — co otworzyć po zalogowaniu (domyślnie moja karta) */
     const nick = el('input'), lit = el('input', 'kaLit'), cyf = el('input', 'kaCyf'), pam = el('input'), blad = el('div', 'kaBlad');
@@ -3139,17 +3234,19 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
   const nazwaT = t => t === 'Główny korytarz' ? 'Bez kategorii' : t;
   function obroc(fn) { const W = O.querySelector('.kaOkno'); W.classList.add('obr1'); setTimeout(() => { fn(); W.classList.remove('obr1'); W.classList.add('obr2'); setTimeout(() => W.classList.remove('obr2'), 230); }, 220); }   /* karta obraca się jak kartka */
   /* TYŁ KARTY: ulubione; klik w wiersz — rozwija tekst, ✕ — zdejmuje z ulubionych; na dole „Usuń kartę” */
-  function tyl() { if (!KARTA) return zaloz(); const T = okno('Moja karta'), rg = O.querySelector('.kaRog'); rg.hidden = false; rg.classList.add('okr'); rg.textContent = '↻'; rg.title = 'Wróć na przód karty'; rg.onclick = () => obroc(moje);
+  function tyl(fokus) { if (!KARTA) return zaloz(); const T = okno('Moja karta'), rg = O.querySelector('.kaRog'); rg.hidden = false; rg.classList.add('okr'); rg.textContent = '↻'; rg.title = 'Wróć na przód karty'; rg.onclick = () => obroc(moje);
     const nag = el('div', 'kaNag'), ile = el('i'); nag.append(el('span', null, 'Ulubione'), ile); const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam…'));
-    const r = el('div', 'kaRz'), us = el('button', 'kaBtn usun', 'Usuń kartę'); us.onclick = () => obroc(usunPanel); r.append(us); T.append(nag, L, r);
+    const us = el('button', 'kaWyl', 'usuń kartę'); us.onclick = () => obroc(usunPanel); T.append(nag, L, us);   /* mały napis w prawym dolnym rogu, jak „wyloguj się” na przodzie */
     const pusto = () => { L.innerHTML = ''; L.appendChild(el('div', 'kaPusto', 'Jeszcze nic tu nie ma. Przy czytaniu wiersza w bibliotece kliknij „Ulubione”.')); ile.textContent = ''; };
     (ULUB ? Promise.resolve(ULUB) : ulWczytaj()).then(ids => { if (!L.isConnected) return; L.innerHTML = ''; const lista = ids.slice().reverse(); if (!lista.length) return pusto(); let n = 0;
       lista.forEach(id => { const rz = el('div', 'kaW klik'); rz.hidden = true; L.appendChild(rz);
         fetch(BAZA + '/labirynt_wiersze/' + id + '?key=' + KL, { cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(d => { if (!d || !d.fields) return; const f = d.fields;
           if (pole(f.usun) || pole(f.zgl)) return;
-          const t = el('span', null, (pole(f.tytul) || 'bez tytułu') + (pole(f.nick) ? ' — ' + pole(f.nick) : '')), k = el('i', null, pole(f.szkic) ? 'w szufladzie' : nazwaT(pole(f.temat))), sr = el('span', 'kaS zero', '♥ 0'), x = el('button', 'kaZdejmij', '✕'), tx = el('div', 'kaTekst', pole(f.tekst));
-          rz.append(t, k, sr, x, tx); rz.hidden = false; n++; ile.textContent = odm(n); serca(id, sr);
-          rz.onclick = e => { if (e.target === x || tx.contains(e.target)) return; const z = window.getSelection(); if (z && String(z).trim()) return; rz.classList.toggle('otw'); };
+          const t = el('span', null, (pole(f.tytul) || 'bez tytułu') + (pole(f.nick) ? ' — ' + pole(f.nick) : '')), k = el('i', null, pole(f.szkic) ? 'w szufladzie' : nazwaT(pole(f.temat))), sr = el('span', 'kaS zero', '♥ 0'), x = el('button', 'kaZdejmij', '✕');
+          rz._w = { id, tytul: pole(f.tytul), nick: pole(f.nick), tekst: pole(f.tekst), yt: pole(f.yt), kontakt: pole(f.kontakt), temat: pole(f.temat), szkic: pole(f.szkic) };
+          rz.append(t, k, sr, x); rz.hidden = false; n++; ile.textContent = odm(n); serca(id, sr); if (fokus === id) { rz.scrollIntoView({ block: 'center' }); rz.classList.add('blysk'); }
+          rz.onclick = e => { if (e.target === x) return; const R = [...L.querySelectorAll('.kaW.klik')].filter(q => !q.hidden && q._w), Lw = R.map(q => q._w);
+            if (O.classList.contains('wPolce')) podglad(Lw, R.indexOf(rz), {}, R); else czytajNa(Lw, R.indexOf(rz), { wroc: w => tyl(w.id) }); };
           x.title = 'Zdejmij z ulubionych'; x.onclick = e => { e.stopPropagation(); x.disabled = true; ulPrzelacz(id).then(() => { rz.remove(); n--; ile.textContent = n ? odm(n) : ''; if (!n) pusto(); }).catch(() => { x.disabled = false; }); }; }).catch(() => {}); }); }); }
   /* USUŃ KARTĘ: jeszcze raz nick i numer; ← wraca na tył karty */
   function usunPanel() { if (!KARTA) return zaloz(); const T = okno('Usuń moją kartę'), rg = O.querySelector('.kaRog'); rg.hidden = false; rg.classList.add('okr'); rg.textContent = '←'; rg.title = 'Wróć'; rg.onclick = () => obroc(tyl);
@@ -3165,10 +3262,10 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
         const r = await fetch(BAZA + ':commit?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ delete: nazwa('labirynt_karty', sl) }, { delete: nazwa('labirynt_numery', sn) }, { delete: nazwa('labirynt_ulubione', sl) }] }) });
         if (!r.ok) throw r.status; wyloguj(); zle('Karta usunięta.'); setTimeout(zamknij, 1500);
       } catch (e) { us.disabled = false; zle(e === 403 ? 'Firebase nie pozwala usunąć — trzeba zaktualizować reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); } }; }
-  function moje() { if (!KARTA) return zaloz();
+  function moje(fokus, otworz) { if (!KARTA) return zaloz(); W_POLCE = true; TRYB = 'moje';
     const T = okno('Moja karta'), rg = O.querySelector('.kaRog'); rg.hidden = false; rg.textContent = '☆ Ulubione'; rg.title = 'Obróć kartę — moje ulubione'; rg.onclick = () => obroc(tyl); const d = el('div', 'kaDane'); d.innerHTML = 'Nick <b>' + KARTA.nick.replace(/[<>&]/g, '') + '</b> &nbsp;·&nbsp; numer <b>' + KARTA.kod + '</b>'; T.appendChild(d);
     const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam Twoich wierszy…')); T.appendChild(L);
-    const r = el('div', 'kaRz'), wy = el('button', 'kaBtn ciemny', 'Wyloguj się'); wy.onclick = () => { wyloguj(); zamknij(); }; r.append(wy); T.appendChild(r);
+    const wy = el('button', 'kaWyl', 'wyloguj się'); wy.onclick = () => { wyloguj(); zamknij(); }; T.appendChild(wy);   /* mały napis w prawym dolnym rogu karty */
     slad('kto|' + KARTA.slad).then(kto => fetch(BAZA + ':runQuery?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) })
       .then(x => x.ok ? x.json() : null).then(o => { L.innerHTML = '';
@@ -3176,24 +3273,20 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
         const W = (o || []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = { id: q.document.name.split('/').pop() };
           ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'usun', 'n', 'czas'].forEach(k => w[k] = pole(f[k])); w.n = +w.n || 1; return w; })
           .filter(w => !w.usun && !w.szkic).sort((a, b) => (b.czas || 0) - (a.czas || 0));
-        if (!W.length) { L.appendChild(el('div', 'kaPusto', 'Nie masz jeszcze wierszy na półkach.')); return; }
+        if (!W.length) { L.appendChild(el('div', 'kaPusto', 'Nie masz jeszcze wierszy na półkach.')); return; } const RZ = [];
         W.forEach(w => { const rz = el('div', 'kaW klik'), sr = el('span', 'kaS zero', '♥ 0'); rz.append(el('span', null, w.tytul || 'bez tytułu'), el('i', null, nazwaT(w.temat)), sr); L.appendChild(rz);
-          serca(w.id, sr); rz.onclick = () => mojCzytaj(w); }); })
+          serca(w.id, sr); rz.onclick = () => { const k = W.indexOf(w); if (O.classList.contains('wPolce')) podglad(W, k, { wlasny: true, poPoprawie: v => moje(v.id, true) }, RZ); else czytajNa(W, k, { wlasny: true, wroc: v => moje(v.id) }); }; RZ.push(rz);
+          if (fokus === w.id) setTimeout(() => { if (otworz && O.classList.contains('wPolce')) podglad(W, W.indexOf(w), { wlasny: true, poPoprawie: v => moje(v.id, true) }, RZ); else { rz.scrollIntoView({ block: 'center' }); rz.classList.add('blysk'); } }, 0); }); })
       .catch(() => { L.innerHTML = ''; L.appendChild(el('div', 'kaPusto', 'Nie udało się pobrać listy.')); })); }
   /* MÓJ WIERSZ: lista się chowa, zostaje sam wiersz; ← wraca do listy; „Popraw” — formularz z Zapisz i Usuń (łańcuch kluczy, jak w labiryncie) */
   async function zmien(w, zmiany) { const has = n => slad('wiersz|' + KARTA.slad + '|' + w.id + '|' + n), d = Object.assign({}, zmiany, { dowod: await has(w.n), klucz: await slad(await has(w.n + 1)), n: w.n + 1 });
     const r = await fetch(BAZA + '/labirynt_wiersze/' + w.id + '?key=' + KL + Object.keys(d).map(k => '&updateMask.fieldPaths=' + k).join(''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: pola(d) }) });
     if (!r.ok) throw r.status; Object.assign(w, zmiany, { n: w.n + 1 }); if (window.KAT_W_ZAPOMNIJ) window.KAT_W_ZAPOMNIJ(); }
-  function mojCzytaj(w) { if (!KARTA) return zaloz(); const T = okno(w.tytul || 'bez tytułu'), rg = O.querySelector('.kaRog'); O.querySelector('.kaOkno').classList.add('szer');
-    rg.hidden = false; rg.classList.add('okr'); rg.textContent = '←'; rg.title = 'Wróć do listy'; rg.onclick = moje;
-    T.append(el('div', 'kaCzNick', nazwaT(w.temat)), el('div', 'kaCzTekst', w.tekst || ''));
-    const r = el('div', 'kaRz'), sr = el('span', 'kaS zero', '♥ 0'), pp = el('button', 'kaBtn', 'Popraw'); sr.style.marginRight = '10px'; r.append(sr, pp); T.appendChild(r);
-    serca(w.id, sr); pp.onclick = () => popraw(w); }
-  function popraw(w) { if (!KARTA) return zaloz(); const T = okno('Popraw wiersz'), rg = O.querySelector('.kaRog'); O.querySelector('.kaOkno').classList.add('szer');
-    rg.hidden = false; rg.classList.add('okr'); rg.textContent = '←'; rg.title = 'Wróć do wiersza'; rg.onclick = () => mojCzytaj(w);
+  function popraw(w, wroc) { if (!KARTA) return zaloz(); const T = okno('Popraw wiersz', true), rg = O.querySelector('.kaRog'); O.querySelector('.kaOkno').classList.add('szer');
+    rg.hidden = false; rg.classList.add('okr'); rg.textContent = '←'; rg.title = 'Wróć do wiersza'; rg.onclick = wroc;
     const tyt = el('input'), nick = el('input'), yt = el('input'), tx = el('textarea'), kon = el('input'), blad = el('div', 'kaBlad');
     [tyt, nick, yt, kon].forEach(i => i.type = 'text'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; yt.placeholder = 'Adres filmu z YouTube (jeśli masz)';
-    tx.placeholder = 'Wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link do YouTube, Instagrama albo e-mail (jeśli chcesz)';
+    tx.placeholder = 'Wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link';
     tyt.value = w.tytul || ''; nick.value = w.nick || ''; yt.value = w.yt || ''; tx.value = w.tekst || ''; kon.value = w.kontakt || '';
     const r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'), us = el('button', 'kaBtn usun', 'Usuń'), ok = el('button', 'kaBtn', 'Zapisz');
     r1.append(tyt, nick); r2.append(yt); r3.append(el('span', 'kaLab', 'Kontakt'), kon, us, ok); T.append(r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
@@ -3201,7 +3294,7 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
     ok.onclick = () => { const z = { tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim() };
       if (!z.tekst.trim()) return zle('Wiersz nie może być pusty.'); if ([z.tytul, z.nick, z.tekst, z.kontakt].some(brzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
       if (z.yt && !ytOk(z.yt)) return zle('To nie jest adres filmu z YouTube.'); if (z.kontakt && !linkOk(z.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.');
-      ok.disabled = us.disabled = true; zle(''); zmien(w, z).then(() => { zle('Zapisane.'); setTimeout(() => mojCzytaj(w), 700); }).catch(e => { ok.disabled = us.disabled = false; blk(e); }); };
+      ok.disabled = us.disabled = true; zle(''); zmien(w, z).then(() => { zle('Zapisane.'); setTimeout(wroc, 700); }).catch(e => { ok.disabled = us.disabled = false; blk(e); }); };
     let pewny = false; us.onclick = () => { if (!pewny) { pewny = true; us.textContent = 'Na pewno usunąć?'; zle('Kliknij jeszcze raz, żeby usunąć wiersz z półki.'); return; }
       ok.disabled = us.disabled = true; zle(''); zmien(w, { usun: true }).then(() => { zle('Wiersz usunięty.'); setTimeout(moje, 900); }).catch(e => { ok.disabled = us.disabled = false; blk(e); }); }; }
   /* PISZ WIERSZ — to samo co pusta książka w bibliotece-labiryncie: kategoria, tytuł, nick, YouTube, wiersz, kontakt; „Do szuflady” (z kartą) i „Odłóż na półkę”.
@@ -3220,17 +3313,20 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
   const ileNaPolce = id => fetch(BAZA + ':runQuery?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'polka' }, op: 'EQUAL', value: { stringValue: id } } }, select: { fields: [{ fieldPath: 'zgl' }, { fieldPath: 'usun' }] } } }) })
     .then(r => r.ok ? r.json() : null).then(L => (L || []).filter(q => q.document && !((q.document.fields || {}).zgl || {}).booleanValue && !((q.document.fields || {}).usun || {}).booleanValue).length);
-  function pisz() { if (!KARTA) return zaloz(pisz);   /* pisać mogą tylko czytelnicy z kartą — po zalogowaniu od razu formularz */
-    const T = okno('Twój wiersz'); O.querySelector('.kaOkno').classList.add('szer');
+  /* PISZ WIERSZ. Na komputerze: osobna karta wysuwa się z książki „Pisz wiersz” w PRAWO (karta „Moje wiersze” wysuwa się w lewo — obie mogą być otwarte naraz).
+     Telefon / brak miejsca: okno na środku jak dawniej. Pisać mogą tylko czytelnicy z kartą — po zalogowaniu od razu formularz. */
+  function pisz() { if (!KARTA) { W_POLCE = false; return zaloz(pisz); } if (piszPolka()) return;   /* karta „Pisz” po prawej NIE rusza karty „Moje wiersze” po lewej (wcześniej zerowało jej tryb i przy następnym ruchu skakała na środek) */
+    W_POLCE = false; const T = okno('Twój wiersz'); O.querySelector('.kaOkno').classList.add('szer'); formPisz(T, () => setTimeout(zamknij, 1300)); }
+  function formPisz(T, gotowe) { if (!T.querySelector('h3')) T.appendChild(el('h3', null, 'Twój wiersz'));
     const kat = el('select'), o0 = el('option', null, 'Wybierz kategorię…'); o0.value = ''; kat.appendChild(o0); const grupy = {};
     POLKI.tematy.forEach(t => (grupy[t.g] = grupy[t.g] || []).push(t.n));
     Object.keys(grupy).forEach(g => { const og = document.createElement('optgroup'); og.label = g || 'Kategorie'; grupy[g].sort((a, b) => a.localeCompare(b, 'pl')).forEach(n => { const o = el('option', null, n); o.value = n; og.appendChild(o); }); kat.appendChild(og); });
     { const og = document.createElement('optgroup'), o = el('option', null, 'Bez kategorii'); og.label = 'Główne korytarze'; o.value = 'Bez kategorii'; og.appendChild(o); kat.appendChild(og); }   /* półki głównych korytarzy */
     const tyt = el('input'), nick = el('input'), yt = el('input'), tx = el('textarea'), kon = el('input'), blad = el('div', 'kaBlad');
     [tyt, nick, yt, kon].forEach(i => i.type = 'text'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; if (KARTA) nick.value = KARTA.nick;
-    yt.placeholder = 'Adres filmu z YouTube (jeśli masz)'; tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link do YouTube, Instagrama albo e-mail (jeśli chcesz)';
+    yt.placeholder = 'Adres filmu z YouTube (jeśli masz)'; tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link';
     const r0 = el('div', 'kaPol'), r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'); r0.append(kat); r1.append(tyt, nick); r2.append(yt);
-    const ok = el('button', 'kaBtn', 'Odłóż na półkę'); let doSzuf = null;
+    const ok = el('button', 'kaBtn', 'Zapisz do biblioteki'); let doSzuf = null;
     r3.append(el('span', 'kaLab', 'Kontakt'), kon, ok);   /* bez „Do szuflady” — szuflada jest tylko w labiryncie */
     T.append(r0, r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
     const zle = m => { blad.textContent = m; }, wolne = () => { ok.disabled = false; if (doSzuf) doSzuf.disabled = false; };
@@ -3248,28 +3344,112 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
       for (const id of kand.slice(0, 25)) { try { if ((await ileNaPolce(id)) < 4) { polka = id; break; } } catch (e) {} }
       if (!polka) { wolne(); return zle('W tej kategorii nie ma teraz wolnego miejsca — wybierz inną.'); }
       d.polka = polka; d.temat = bez ? 'Główny korytarz' : kat.value;   /* w labiryncie półki głównych korytarzy mają temat „Główny korytarz” */ const id = nowyId(); await wlasnosc(d, id);
-      zapisz(d, id).then(() => { if (window.KAT_W_ZAPOMNIJ) window.KAT_W_ZAPOMNIJ(); zle('Odłożone na półkę w kategorii ' + kat.value + '.'); setTimeout(zamknij, 1800); }).catch(e => { wolne(); blk(e); }); }; }
+      zapisz(d, id).then(() => { if (window.KAT_W_ZAPOMNIJ) window.KAT_W_ZAPOMNIJ(); zle('Zapisane w bibliotece, w kategorii ' + (bez ? 'Bez kategorii' : kat.value) + '.'); gotowe(id); })   /* w półce: od razu „Moje wiersze” z nowym wierszem otwartym */.catch(e => { wolne(); blk(e); }); }; }
+  let PZ = null, PZ_DUZA = false;
+  const IK_W2 = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 2H2v4M2 2l5 5M10 14h4v-4M14 14l-5-5"/></svg>', IK_Z2 = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7h4V3M7 7L2 2M13 9H9v4M9 9l5 5"/></svg>';   /* lustrzane odbicie ikonek z karty po lewej */
+  function pzMiejsce() { const G = [...document.querySelectorAll('#regal > .rzad')].find(r => r.dataset.karty), P = document.getElementById('polka'), B = G ? G.querySelectorAll('.tom')[1] : null;   /* książka „Pisz wiersz” */
+    if (!G || !B || !P || P.hidden || document.body.classList.contains('tel')) return null; const gr = G.getBoundingClientRect(), br = B.getBoundingClientRect(), RG = document.getElementById('regal').getBoundingClientRect();
+    const l = br.right - gr.left + 12, w = gr.width - l - 10; if (w < 240) return null;
+    return PZ_DUZA ? { G, left: gr.width - 10 - (gr.width - 32) / 2, top: br.top - gr.top, width: (gr.width - 32) / 2, height: RG.bottom - br.top - 26 }   /* prawy brzeg stoi w miejscu — rośnie w lewo od ściany */ : { G, left: l, top: br.top - gr.top, width: w, height: RG.bottom - br.top - 26 }; }
+  function pzUstaw() { if (!PZ || PZ.hidden) return; const m = pzMiejsce(); if (!m) return; if (PZ.parentNode !== m.G) m.G.appendChild(PZ);
+    Object.assign(PZ.style, { left: m.left + 'px', top: m.top + 'px', width: m.width + 'px', height: m.height + 'px' });
+    const X = PZ.querySelector('.kaX'); X.innerHTML = PZ_DUZA ? IK_Z2 : IK_W2; X.title = PZ_DUZA ? 'Zmniejsz — z powrotem na swoje miejsce' : 'Powiększ kartę'; }
+  function piszPolka() { const m = pzMiejsce(); if (!m) return false;
+    if (PZ && !PZ.hidden) { pzZamknij(); return true; }   /* drugi klik w „Pisz wiersz” chowa kartę */
+    if (!PZ) { PZ = el('div', 'wPolce'); PZ.id = 'kaPisz'; PZ.innerHTML = '<div class="kaOkno szer"><button class="kaX"></button><div class="kaTresc"></div></div>';
+      PZ.querySelector('.kaX').onclick = () => { PZ_DUZA = !PZ_DUZA; pzUstaw(); }; }
+    PZ.hidden = false; PZ_DUZA = false; const T = PZ.querySelector('.kaTresc'); T.innerHTML = ''; PZ.style.transition = 'none'; pzUstaw(); PZ.offsetWidth; PZ.style.transition = '';
+    formPisz(T, id => setTimeout(() => { pzZamknij(); if (KARTA) moje(id, true); }, 1200));   /* po odłożeniu: karta wraca do książki, a „Moje wiersze” pokazują nowy wiersz */
+    const K = PZ.querySelector('.kaOkno'); PZ.style.overflow = 'hidden';   /* wysuwa się spod książki w prawo */
+    K.animate([{ transform: 'translateX(-102%)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.25,1)' }).onfinish = () => { PZ.style.overflow = ''; };
+    return true; }
+  function pzZamknij() { if (!PZ || PZ.hidden) return; const K = PZ.querySelector('.kaOkno'); PZ.style.overflow = 'hidden';
+    const a = K.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-102%)' }], { duration: 380, easing: 'cubic-bezier(.6,0,.8,.4)', fill: 'forwards' });
+    a.onfinish = () => { PZ.hidden = true; PZ.style.overflow = ''; PZ_DUZA = false; a.cancel(); }; }
+  addEventListener('resize', pzUstaw);
+  { const R = document.getElementById('regal'); if (R) new MutationObserver(() => { if (PZ && !PZ.hidden && !PZ.isConnected) pzUstaw(); }).observe(R, { childList: true }); }
   /* CZYTANIE wiersza z półki: tytuł, nick, tekst, film i kontakt; na dole serduszko (licznik jak w labiryncie, kto polubił — pamięta przeglądarka) i „Ulubione” (z kartą) */
   const mojeSerca = () => { try { const L = JSON.parse(localStorage.getItem('labirynt-polubione') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
   const zapSerca = L => { try { localStorage.setItem('labirynt-polubione', JSON.stringify(L.slice(-2000))); } catch (e) {} };
-  function czytaj(w) { const T = okno(w.tytul || 'bez tytułu'); O.querySelector('.kaOkno').classList.add('szer');
-    if (w.nick) T.appendChild(el('div', 'kaCzNick', w.nick)); T.appendChild(el('div', 'kaCzTekst', w.tekst || ''));
+  /* CZYTANIE w ramce. Pojedynczo (z półki w „Szukaj wierszy”) albo po kolei z listy karty („Moje wiersze”, „Ulubione”):
+     strzałki ‹ › po bokach ramki, klawisze ← →, na telefonie przesunięcie palcem; „3 z 12” pod tytułem — klik rozwija spis i skacze do wiersza; „← lista” wraca na listę, na czytany wiersz.
+     Swój wiersz: serduszka i „Popraw”. Cudzy: serduszko do klikania i „Ulubione”. */
+  function czytajNa(L, i, op) { op = op || {}; const w = L[i], T = okno(w.tytul || 'bez tytułu'), K = O.querySelector('.kaOkno'), rg = O.querySelector('.kaRog'); K.classList.add('szer');
+    const idz = d => { const j = i + d; if (j >= 0 && j < L.length) czytajNa(L, j, op); };
+    if (op.wroc) { rg.hidden = false; rg.textContent = '← lista'; rg.title = 'Wróć do listy'; rg.onclick = () => op.wroc(w); }
+    if (L.length > 1) { K.classList.add('nawig'); O.nav = idz;
+      const lw = el('button', 'kaStr', '‹'), pw = el('button', 'kaStr', '›'); lw.title = 'Poprzedni wiersz'; pw.title = 'Następny wiersz'; lw.disabled = i === 0; pw.disabled = i === L.length - 1;
+      lw.onclick = e => { e.stopPropagation(); idz(-1); }; pw.onclick = e => { e.stopPropagation(); idz(1); }; O.insertBefore(lw, K); O.appendChild(pw);
+      const lc = el('button', 'kaLicz', (i + 1) + ' z ' + L.length); lc.title = 'Spis — skocz do wiersza'; T.appendChild(lc); let S = null;
+      lc.onclick = e => { e.stopPropagation(); if (S) { S.remove(); S = null; lc.classList.remove('otw'); return; } S = el('div', 'kaSkok'); lc.classList.add('otw');
+        L.forEach((v, j) => { const r = el('div', j === i ? 'ten' : null, v.tytul || 'bez tytułu'); r.onclick = () => czytajNa(L, j, op); S.appendChild(r); }); K.appendChild(S);
+        const za = S.children[i]; if (za) za.scrollIntoView({ block: 'center' });
+        setTimeout(() => K.addEventListener('click', function zam(ev) { if (S && !S.contains(ev.target) && ev.target !== lc) { S.remove(); S = null; lc.classList.remove('otw'); } K.removeEventListener('click', zam); }), 0); }; }
+    const pod = [op.wlasny ? '' : w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) T.appendChild(el('div', 'kaCzNick', pod));
+    T.appendChild(el('div', 'kaCzTekst', w.tekst || ''));
     const ln = el('div', 'kaCzLinki'); if (w.yt && ytOk(w.yt)) { const a = el('a', null, 'Film na YouTube'); a.href = w.yt; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); }
     if (w.kontakt && linkOk(w.kontakt)) { const a = el('a', null, 'Kontakt z autorem'); a.href = /^https:/i.test(w.kontakt) ? w.kontakt : 'mailto:' + w.kontakt; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); }
-    if (ln.children.length) T.appendChild(ln);
-    const r = el('div', 'kaRz'), S = el('button', 'kaBtn ciemny kaSerce'), U = el('button', 'kaBtn ciemny'); r.append(S, U); T.appendChild(r);
+    if (ln.children.length && !op.wlasny) T.appendChild(ln);
+    const r = el('div', 'kaRz'); T.appendChild(r); dolWiersza(w, r, op, () => czytajNa(L, i, op)); }
+  /* dół wiersza: swój — serduszka i „Popraw”; cudzy — serduszko do klikania i „Ulubione”. wroc: dokąd wrócić po poprawce albo zalogowaniu */
+  function dolWiersza(w, r, op, wroc) {
+    if (op.wlasny) { const sr = el('span', 'kaS zero', '♥ 0'), pp = el('button', 'kaBtn', 'Popraw'); sr.style.marginRight = '10px'; r.append(sr, pp); serca(w.id, sr); pp.onclick = () => popraw(w, op.poPoprawie ? () => op.poPoprawie(w) : wroc); return; }
+    const S2 = el('button', 'kaBtn ciemny kaSerce'), U = el('button', 'kaBtn ciemny'); r.append(S2, U);
     const id = 'wiersz-' + w.id, dok = 'projects/' + PRO + '/databases/(default)/documents/liczniki/' + id; let n = null, leci = false;
-    const rys = () => { const j = mojeSerca().includes(id); S.classList.toggle('wl', j); S.textContent = (j ? '♥' : '♡') + (n > 0 ? ' ' + n.toLocaleString('pl-PL') : ''); S.title = j ? 'Cofnij polubienie' : 'Lubię to'; };
+    const rys = () => { const j = mojeSerca().includes(id); S2.classList.toggle('wl', j); S2.textContent = (j ? '♥' : '♡') + (n > 0 ? ' ' + n.toLocaleString('pl-PL') : ''); S2.title = j ? 'Cofnij polubienie' : 'Lubię to'; };
     rys(); fetch(BAZA + '/liczniki/' + id + '?key=' + KL, { cache: 'no-store' }).then(x => x.status === 404 ? { fields: {} } : x.ok ? x.json() : null).then(o => { if (!o) return; const v = o.fields && o.fields.count; n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); rys(); }).catch(() => {});
-    S.onclick = () => { if (leci) return; const L = mojeSerca(), byl = L.includes(id), d = byl ? -1 : 1; leci = true; zapSerca(byl ? L.filter(x => x !== id) : L.concat([id])); if (n != null) n = Math.max(0, n + d); rys();
+    S2.onclick = () => { if (leci) return; const M = mojeSerca(), byl = M.includes(id), d = byl ? -1 : 1; leci = true; zapSerca(byl ? M.filter(x => x !== id) : M.concat([id])); if (n != null) n = Math.max(0, n + d); rys();
       fetch(BAZA + ':commit?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ update: { name: dok }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: String(d) } }] }] }) })
-        .then(x => { if (!x.ok) throw 0; }).catch(() => { zapSerca(L); if (n != null) n = Math.max(0, n - d); rys(); }).then(() => { leci = false; }); };
+        .then(x => { if (!x.ok) throw 0; }).catch(() => { zapSerca(M); if (n != null) n = Math.max(0, n - d); rys(); }).then(() => { leci = false; }); };
     const rysU = () => { const j = !!(KARTA && ULUB && ULUB.includes(w.id)); U.textContent = j ? '★ W ulubionych' : '☆ Ulubione'; U.title = j ? 'Zdejmij z ulubionych' : 'Dodaj do ulubionych na karcie'; };
     rysU(); if (KARTA && !ULUB) ulWczytaj().then(rysU);
-    U.onclick = () => { if (!KARTA) return zaloz(() => czytaj(w)); U.disabled = true; (ULUB ? Promise.resolve() : ulWczytaj()).then(() => ulPrzelacz(w.id)).then(rysU).catch(() => {}).then(() => { U.disabled = false; }); }; }
+    U.onclick = () => { if (!KARTA) return zaloz(wroc); U.disabled = true; (ULUB ? Promise.resolve() : ulWczytaj()).then(() => ulPrzelacz(w.id)).then(rysU).catch(() => {}).then(() => { U.disabled = false; }); }; }
+  /* PODGLĄD POD LISTĄ (karta w półce): klik w wiersz — ramka karty rozsuwa się w dół, lista zostaje na górze, a wiersz pokazuje się w prostokącie pod nią.
+     Klik w inny tytuł albo ← → zmienia wiersz; ✕ w prostokącie chowa go i karta wraca do swojej wysokości. */
+  function podglad(L, i, op, R) { const T = O.querySelector('.kaTresc'), w = L[i]; T.classList.add('zPodg'); if (!ROZW) { ROZW = true; osadz(); }
+    let P = T.querySelector('.kaPodg'); if (!P) { P = el('div', 'kaPodg'); T.insertBefore(P, T.querySelector('.kaWyl')); }
+    P.innerHTML = ''; R.forEach((q, j) => q.classList.toggle('wyb', j === i)); if (R[i]) R[i].scrollIntoView({ block: 'nearest' });
+    const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = zamknijPodglad;
+    P.append(zx, el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [op.wlasny ? '' : w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) P.appendChild(el('div', 'kaCzNick', pod));
+    P.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, op, () => podglad(L, i, op, R));
+    O.nav = d => { const j = i + d; if (j >= 0 && j < L.length) podglad(L, j, op, R); }; }
+  function zamknijPodglad() { const T = O.querySelector('.kaTresc'), P = T && T.querySelector('.kaPodg'); if (P) P.remove(); if (T) T.classList.remove('zPodg');
+    O.querySelectorAll('.kaW.wyb').forEach(q => q.classList.remove('wyb')); O.nav = null; ROZW = false; osadz(); }
+  const czytaj = w => { W_POLCE = false; czytajNa([w], 0, {}); };
   window.KARTA_CZYTAJ = czytaj;
+  /* NAJWIĘCEJ SERDUSZEK: szyba jak „Poznajmy się”. Jedno pytanie do bazy: liczniki wierszy (dokumenty wiersz-… w kolekcji liczniki),
+     posortowane po serduszkach, pierwsze 10 żywych wierszy. Klik w tytuł — wiersz pod listą, ← → kolejne, ✕ w prostokącie chowa. */
+  let SERCA_PAM = null, SERCA_CZAS = 0;
+  function najSerca() { if (SERCA_PAM && Date.now() - SERCA_CZAS < 60000) return Promise.resolve(SERCA_PAM);
+    return fetch(BAZA + ':runQuery?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'liczniki' }], select: { fields: [{ fieldPath: 'count' }] },   /* tylko liczniki wierszy (nazwy wiersz-…), żadne inne — licznik wejść zakłada nowy dokument codziennie i zapchałby listę */
+        where: { compositeFilter: { op: 'AND', filters: [
+          { fieldFilter: { field: { fieldPath: '__name__' }, op: 'GREATER_THAN_OR_EQUAL', value: { referenceValue: 'projects/' + PRO + '/databases/(default)/documents/liczniki/wiersz-' } } },
+          { fieldFilter: { field: { fieldPath: '__name__' }, op: 'LESS_THAN', value: { referenceValue: 'projects/' + PRO + '/databases/(default)/documents/liczniki/wiersz.' } } }] } } } }) })
+      .then(r => r.ok ? r.json() : []).catch(() => []).then(L => {
+        const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +pole((q.document.fields || {}).count) || 0 })).filter(x => x.id.indexOf('wiersz-') === 0 && x.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);   /* najwięcej serduszek z góry */
+        return Promise.all(ids.map(x => fetch(BAZA + '/labirynt_wiersze/' + x.id.slice(7) + '?key=' + KL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
+          const w = { id: x.id.slice(7), serca: x.n }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = pole(d.fields[k]));
+          return w.usun || w.zgl || w.szkic || !String(w.tekst || '').trim() ? null : w; }).catch(() => null)))
+          .then(W => { SERCA_PAM = W.filter(Boolean).slice(0, 10); SERCA_CZAS = Date.now(); return SERCA_PAM; }); }); }
+  window.SZYBA_SERCA = function () { let S = document.getElementById('psSzyba');
+    if (!S) { S = el('div'); S.id = 'psSzyba'; S.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><h3>Najwięcej serduszek</h3><div class="psT"></div></div>'; document.body.appendChild(S);
+      S.querySelector('.pzX').onclick = () => window.szybaZamknij(S); S.onpointerdown = e => { if (e.target === S) window.szybaZamknij(S, e); };
+      addEventListener('keydown', e => { if (S.hidden) return; if (e.key === 'Escape') window.szybaZamknij(S); else if (S.nav && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); S.nav(e.key === 'ArrowLeft' ? -1 : 1); } }); }
+    S.hidden = false; const Wn = S.firstChild; Wn.style.animation = 'none'; void Wn.offsetWidth; Wn.style.animation = '';
+    const T = S.querySelector('.psT'); T.innerHTML = ''; T.classList.remove('zPodg'); S.nav = null; const L = el('div', 'psL'); L.appendChild(el('div', 'psPusto', 'Liczę serduszka…')); T.appendChild(L);
+    najSerca().then(W => { L.innerHTML = ''; if (!W.length) { L.appendChild(el('div', 'psPusto', 'Jeszcze nikt nie dał serduszka.')); return; }
+      const R = W.map((w, i) => { const r = el('div', 'psW'); r.append(el('b', null, (i + 1) + '.'), el('span', null, (w.tytul || 'bez tytułu') + (w.nick ? ' — ' + w.nick : '')), el('i', null, '♥ ' + w.serca)); r.onclick = () => pokaz(i); L.appendChild(r); return r; });
+      const pokaz = i => { const w = W[i]; T.classList.add('zPodg'); let P = T.querySelector('.psP'); if (!P) { P = el('div', 'psP'); T.appendChild(P); }
+        P.innerHTML = ''; R.forEach((q, j) => q.classList.toggle('wyb', j === i)); R[i].scrollIntoView({ block: 'nearest' });
+        const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = () => { P.remove(); T.classList.remove('zPodg'); R.forEach(q => q.classList.remove('wyb')); S.nav = null; };
+        P.append(zx, el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) P.appendChild(el('div', 'kaCzNick', pod));
+        P.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, {}, () => window.SZYBA_SERCA());
+        S.nav = d => { const j = i + d; if (j >= 0 && j < W.length) pokaz(j); }; }; }); };
   window.KARTA_POLKI = k => k === 'Bez kategorii' ? GLOWNY : (POLKI.polki[k] || []);   /* numery półek kategorii — do szukania wierszy na dolnej desce */
-  window.KARTA_OKNO = co => { if (co === 'zaloz') return KARTA ? moje() : zaloz(); if (co === 'moje') return moje(); if (co === 'pisz') return pisz(); };
+  window.KARTA_OKNO = co => { if (co === 'pisz') return pisz();   /* osobna karta po prawej — lewa zostaje jak była */
+    if (co === 'moje' && O && !O.hidden && W_POLCE) return zamknij();   /* drugi klik w „Moje wiersze” chowa kartę */
+    W_POLCE = false; if (co === 'zaloz') return KARTA ? moje() : zaloz(); if (co === 'moje') return moje(); if (co === 'pisz') return pisz(); };
   /* TABLICZKA „Załóż kartę” — wisi na łańcuszkach obok Ogłoszeń (ten sam wygląd); po zalogowaniu pokazuje nick i otwiera kartę */
   const KT = el('div', 'oglP kartaP'); KT.innerHTML = '<span class="kaNap"></span><i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
   KT.lancuch = () => { const w = KT.offsetWidth; if (!w) return; const dx = w / 2 - 14, L = Math.hypot(dx, 62), k = Math.atan2(dx, 62) * 180 / Math.PI, lan = KT.querySelectorAll('.lan'), ucho = KT.querySelectorAll('.ucho');

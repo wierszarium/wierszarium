@@ -808,7 +808,7 @@ NAP_MAPA.visible = false;
     m.position.set(p[0] + d[0] * 0.3, 5.0 + sh / 2, p[1] + d[1] * 0.3); m.rotation.y = Math.atan2(d[0], d[1]); dodaj(m, 4);
     const belka = new THREE.Mesh(new THREE.BoxGeometry(d[0] ? 0.3 : 10 - WT, 0.35, d[0] ? 10 - WT : 0.3), M.drewno); belka.position.set(p[0] + d[0] * 0.15, 4.85, p[1] + d[1] * 0.15); dodaj(belka, 4); } })();
 
-/* ---------- hol: żyrandole, szafa grająca (z tajnej biblioteki), makiety ogłoszeń i wierszy miesiąca ---------- */
+/* ---------- hol: żyrandole, szafa grająca (z tajnej biblioteki), makiety ogłoszeń i pulpity „Najwięcej serduszek” ---------- */
 function bryla(w, h, d, m, x, y, z, rodzic) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); (rodzic || STREFY[4]).add(o); return o; }
 const kolDod = (x, z, hw, hd) => KOL.push({ x, z, hw, hd, y0: 0, y1: 3 });
 [-K0(HX) * 0.55, 0, K0(HX) * 0.55].forEach(x => { const Z = new THREE.Group(); Z.position.set(x, KH - 1.6, 0); STREFY[4].add(Z);
@@ -918,39 +918,64 @@ function wmStrona(x, B, S, i, ox, oy, w, poMal) {   // strona tekstowa książki
   (S.ob || []).forEach(o => { if (!o || !o.src || o.yt || !(o.w > 0)) return; const im = new Image(); im.onload = () => { x.drawImage(im, ox + o.x * k, oy + o.y * k, o.w * k, o.w * (o.r || 1) * k); poMal(); }; im.src = o.src; });
   return PH * k; }
 
-/* dwie tablice po obu stronach dywanu na środku holu; przód (+z grupy) zwrócony do dywanu i trochę w stronę bibliotekarki (+x) */
-const WM_TAB = [-1, 1].map(s => ({ x: 0, z: s * 3.6, kat: Math.atan2(Math.sin(0.5), -s * Math.cos(0.5)) }));   // przodem do dywanu i trochę w stronę bibliotekarki (+x)
-function wierszeMiesiaca() { fetch(WM_ADRES, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => {
-  const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null; if (!B || !Array.isArray(B.strony)) return;
-  B.strony.slice(0, 2).forEach((S, i) => { const sl = WM_TAB[i]; if (!sl || !S || (S.typ && S.typ !== 'tekst')) return;
-    const W = 1536, c = document.createElement('canvas'), FM = { pion: [2480, 3508], poziom: [3508, 2480], a5pion: [1748, 2480], a5poziom: [2480, 1748] }[B.format] || [2480, 3508], PWc = W - 72, H = Math.round(210 + PWc * FM[1] / FM[0] + 40);
-    c.width = W; c.height = H; const x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const g1 = x.createLinearGradient(0, 0, 0, H); g1.addColorStop(0, '#3b2212'); g1.addColorStop(1, '#22130a'); x.fillStyle = g1; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#d8b46a'; x.lineWidth = 6; x.strokeRect(12, 12, W - 24, H - 24); x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
-    x.fillStyle = '#e8c77e'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = "italic bold 78px Georgia, 'Times New Roman', serif"; x.fillText('Wiersze miesiąca', W / 2, 104);
-    x.fillStyle = '#d8b46a'; x.fillRect(W / 2 - 230, 160, 200, 3); x.fillRect(W / 2 + 30, 160, 200, 3); x.beginPath(); x.moveTo(W / 2, 150); x.lineTo(W / 2 + 13, 161.5); x.lineTo(W / 2, 173); x.lineTo(W / 2 - 13, 161.5); x.fill();
-    /* kartka: strona rysowana jak w książce, potem wycinam obszar z treścią i powiększam go na całą tablicę — układ tekstu ten sam, tylko bez pustych marginesów, żeby dało się czytać */
-    const PHc = Math.round(PWc * FM[1] / FM[0]), oc = document.createElement('canvas'), ox = oc.getContext('2d'), OW = 1600; oc.width = OW; oc.height = Math.round(OW * FM[1] / FM[0]);
-    const zloz = () => { const d = ox.getImageData(0, 0, oc.width, oc.height).data; let x0 = oc.width, y0 = oc.height, x1 = -1, y1 = -1;
-      for (let yy = 0; yy < oc.height; yy += 2) for (let xx = 0; xx < oc.width; xx += 2) { const q = (yy * oc.width + xx) * 4; if (Math.abs(d[q] - 243) + Math.abs(d[q + 1] - 234) + Math.abs(d[q + 2] - 214) > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
-      x.fillStyle = '#f3ead6'; x.fillRect(36, 210, PWc, PHc); if (x1 < 0) { tex.needsUpdate = true; return; }
-      const pad = 0.06, bw = x1 - x0 + 4, bh = y1 - y0 + 4, sk = Math.min(PWc * (1 - 2 * pad) / bw, PHc * (1 - 2 * pad) / bh), dw = bw * sk, dh = bh * sk;
-      x.drawImage(oc, x0 - 2, y0 - 2, bw, bh, 36 + (PWc - dw) / 2, 210 + PHc * pad, dw, dh); tex.needsUpdate = true; };
-    ox.textAlign = 'left'; wmStrona(ox, B, S, i, 0, 0, OW, zloz); zloz();
-    /* PULPIT przy dywanie: stoi na parkiecie, ukośnie — zwrócony do dywanu i trochę w stronę wejścia (−x), żeby idący dywanem czytał */
-    const sz = 1.7, wys = sz * H / W, xs = sl.x, kat = sl.kat, G = new THREE.Group(); G.position.set(xs, 0, sl.z); G.rotation.y = kat; STREFY[4].add(G);
+/* ===== NAJWIĘCEJ SERDUSZEK — 10 pulpitów w holu (zamiast dawnych „Wierszy miesiąca”): 1–6 po obu stronach dywanu (1–2 najbliżej bibliotekarki),
+   7–10 po dwa w dalszych rogach holu, przodem do środka. Na każdym pulpicie jeden wiersz: miejsce, tytuł, nick, ♥ i treść.
+   Dane jak na półce Wierszarium: tylko liczniki wierszy (liczniki/wiersz-…), posortowane, bez usuniętych/zgłoszonych/szkiców. ===== */
+const WM_K = s => Math.atan2(Math.sin(0.5), -s * Math.cos(0.5));   // przodem do dywanu i trochę w stronę bibliotekarki (+x)
+const WM_TAB = [];
+[9, 0, -9].forEach(x => [-1, 1].forEach(s => WM_TAB.push({ x, z: s * 3.6, kat: WM_K(s) })));
+WM_TAB.push({ x: -23.6, z: -10.4, kat: Math.atan2(1, 0.55) }, { x: -20.4, z: -10.4, kat: Math.atan2(-0.35, 1) },
+            { x: -23.6, z: 10.4, kat: Math.atan2(1, -0.55) }, { x: -20.4, z: 10.4, kat: Math.atan2(-0.35, -1) });
+const WM_W = 1536, WM_H = 2200;
+function wmRysuj(c, nr, w) { const x = c.getContext('2d'), W = WM_W, H = WM_H;
+  const g1 = x.createLinearGradient(0, 0, 0, H); g1.addColorStop(0, '#3b2212'); g1.addColorStop(1, '#22130a'); x.fillStyle = g1; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#d8b46a'; x.lineWidth = 6; x.strokeRect(12, 12, W - 24, H - 24); x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#d8b46a'; x.font = "italic 54px Georgia, 'Times New Roman', serif"; x.fillText('Najwięcej serduszek', W / 2, 90);
+  x.fillStyle = '#e8c77e'; x.font = "bold 150px Georgia, 'Times New Roman', serif"; x.fillText(nr + '.', W / 2, 220);
+  x.fillStyle = '#d8b46a'; x.fillRect(W / 2 - 330, 315, 260, 3); x.fillRect(W / 2 + 70, 315, 260, 3); x.beginPath(); x.moveTo(W / 2, 303); x.lineTo(W / 2 + 14, 316.5); x.lineTo(W / 2, 330); x.lineTo(W / 2 - 14, 316.5); x.fill();
+  const L = 70, T = 380, PW = W - 140, PH = H - T - 70; x.fillStyle = '#f3ead6'; x.fillRect(L, T, PW, PH);
+  if (!w) { x.fillStyle = '#8a7558'; x.font = "italic 64px Georgia, 'Times New Roman', serif"; x.fillText('Czeka na wiersz', W / 2, T + PH / 2); return; }
+  x.fillStyle = '#2a1a0e'; x.font = "bold 72px Georgia, 'Times New Roman', serif";
+  const tyt = String(w.tytul || 'bez tytułu'); let tf = 72; while (tf > 40) { x.font = "bold " + tf + "px Georgia, 'Times New Roman', serif"; if (x.measureText(tyt).width < PW - 80) break; tf -= 4; }
+  x.fillText(tyt, W / 2, T + 80); x.font = "italic 46px Georgia, 'Times New Roman', serif"; x.fillStyle = '#6b4a2a';
+  x.fillText((w.nick ? w.nick + '   ' : '') + '♥ ' + w.serca, W / 2, T + 150);
+  /* treść: dobieram wielkość liter, żeby cały wiersz zmieścił się na kartce */
+  const linie0 = String(w.tekst || '').replace(/\r/g, '').split('\n'), top = T + 220, dol = T + PH - 40, sz = PW - 120;
+  let f = 50, wynik = null;
+  for (; f >= 20; f -= 2) { x.font = f + "px Georgia, 'Times New Roman', serif"; const out = [];
+    linie0.forEach(l => { if (!l.trim()) { out.push(''); return; } let b = ''; l.split(/(\s+)/).forEach(t => { if (!t) return; if (b && x.measureText(b + t).width > sz) { out.push(b.trimEnd()); b = t.trimStart(); } else b += t; }); out.push(b); });
+    if (out.length * f * 1.45 <= dol - top || f === 20) { wynik = out; break; } }
+  const lh = f * 1.45, max = Math.floor((dol - top) / lh); let L2 = wynik; if (L2.length > max) { L2 = L2.slice(0, max); L2[max - 1] = L2[max - 1].replace(/\s*\S*$/, '') + ' …'; }
+  x.fillStyle = '#2a1a0e'; x.font = f + "px Georgia, 'Times New Roman', serif"; L2.forEach((l, k) => x.fillText(l, W / 2, top + lh * (k + 0.5))); }
+function wmDane() {
+  const D = 'projects/' + WR.P + '/databases/(default)/documents/liczniki/';
+  return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'liczniki' }], select: { fields: [{ fieldPath: 'count' }] },   /* tylko liczniki wierszy — licznik czytelników i inne tu nie trafiają */
+      where: { compositeFilter: { op: 'AND', filters: [
+        { fieldFilter: { field: { fieldPath: '__name__' }, op: 'GREATER_THAN_OR_EQUAL', value: { referenceValue: D + 'wiersz-' } } },
+        { fieldFilter: { field: { fieldPath: '__name__' }, op: 'LESS_THAN', value: { referenceValue: D + 'wiersz.' } } }] } } } }) })
+    .then(r => r.ok ? r.json() : []).catch(() => []).then(L => {
+      const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +wrPole((q.document.fields || {}).count) || 0 })).filter(q => q.id.indexOf('wiersz-') === 0 && q.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);
+      return Promise.all(ids.map(q => fetch(WR.baza + '/' + WR.kol + '/' + q.id.slice(7) + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
+        const w = { id: q.id.slice(7), serca: q.n }; ['tytul', 'nick', 'tekst', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = wrPole(d.fields[k]));
+        return w.usun || w.zgl || w.szkic || !String(w.tekst || '').trim() ? null : w; }).catch(() => null))).then(W => W.filter(Boolean).slice(0, 10)); }); }
+function wierszeMiesiaca() {
+  WM_TAB.forEach((sl, i) => { const c = document.createElement('canvas'); c.width = WM_W; c.height = WM_H; wmRysuj(c, i + 1, null);
+    const tex = new THREE.CanvasTexture(c); tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); sl.c = c; sl.tex = tex;
+    /* PULPIT: stoi na parkiecie, tablica odchylona do tyłu */
+    const sz = 1.7, wys = sz * WM_H / WM_W, G = new THREE.Group(); G.position.set(sl.x, 0, sl.z); G.rotation.y = sl.kat; STREFY[4].add(G);
     bryla(0.9, 0.05, 0.6, M.drewno2, 0, 0.025, -0.1, G); [-0.45, 0.45].forEach(q => bryla(0.09, 0.62, 0.09, M.drewno, q, 0.33, -0.1, G)); bryla(0.94, 0.03, 0.64, M.zloto, 0, 0.065, -0.1, G);
-    const T = new THREE.Group(); T.position.set(0, 0.6, 0); T.rotation.x = -0.28; G.add(T);   // tablica odchylona do tyłu
+    const T = new THREE.Group(); T.position.set(0, 0.6, 0); T.rotation.x = -0.28; G.add(T);
     bryla(sz + 0.08, wys + 0.08, 0.05, M.drewno, 0, wys / 2, -0.03, T); bryla(sz + 0.12, 0.05, 0.1, M.zloto, 0, -0.02, 0.02, T);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(sz, wys), new THREE.MeshBasicMaterial({ map: tex, color: 0xd2c8b4 })); pl.position.set(0, wys / 2, 0.0); T.add(pl);
-    kolDod(xs, sl.z, 0.75, 0.75); WMP.push({ x: xs, z: sl.z, c, kat }); }); }); }
+    kolDod(sl.x, sl.z, 0.75, 0.75); WMP.push({ x: sl.x, z: sl.z, c, kat: sl.kat }); });
+  wmDane().then(W => WM_TAB.forEach((sl, i) => { wmRysuj(sl.c, i + 1, W[i] || null); sl.tex.needsUpdate = true; })); }
 const WMP = []; let wmAkt = null;
 function wmBlisko() { let n = null, dn = 2.3; if (stan === 'gra') WMP.forEach(P => { const dx = P.x - cX, dz = P.z - cZ, d = Math.hypot(dx, dz);   // tylko gdy stoisz przed tablicą i patrzysz na nią — idąc tyłem / odwrócony nic się nie pokazuje
     if (d < dn && (Math.sin(P.kat) * -dx + Math.cos(P.kat) * -dz) / (d || 1) > 0.35 && (-Math.sin(cAng) * dx - Math.cos(cAng) * dz) / (d || 1) > 0.2) { dn = d; n = P; } });
   if (n === wmAkt) return; wmAkt = n; let O = document.getElementById('wmKartka');
   if (!O) { O = document.createElement('div'); O.id = 'wmKartka'; O.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .35s'; const C = document.createElement('canvas'); C.style.cssText = 'max-width:80vw;max-height:72vh;width:auto;height:auto;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.65)'; O.appendChild(C); document.body.appendChild(O); }
   if (!n) { O.style.opacity = 0; return; } const C = O.firstChild; C.width = n.c.width; C.height = n.c.height; C.getContext('2d').drawImage(n.c, 0, 0); O.style.opacity = 1; }
-wierszeMiesiaca();
 /* ===== KOT TABBY (z tajnej biblioteki — model i ruchy z kota z Pokoju Alicji: chodzi, siada, kładzie się, macha ogonem, mruga) =====
    Obchodzi hol dookoła i po drodze zagląda w wejścia 4 głównych korytarzy. Gdy podejdziesz blisko, patrzy na ciebie. */
 const hMat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o));
@@ -1804,6 +1829,7 @@ if (window.TEL) { document.body.classList.add('tel'); ['bStart', 'bLeg', 'pelny'
       if (kon && wrLink(kon)) { const a = el('a', 'tlKon', kon.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(kon) && !/^https:/i.test(kon) ? 'mailto:' + kon : kon; a.target = '_blank'; a.rel = 'noopener nofollow'; dol.appendChild(a); } }).catch(() => { tx.textContent = 'Nie udało się wczytać wiersza.'; });
     wrSerce(S, { id: w.id }); }   // serduszko — ta sama funkcja co na komputerze
 }
+if (!window.TEL) wierszeMiesiaca();   /* pulpity „Najwięcej serduszek” — po WR (Firebase) */
 if (!window.TEL) { stan = 'start'; g('bStartT').textContent = 'Kliknij, aby wejść'; g('bStart').classList.add('gotowy'); }
 requestAnimationFrame(petla);
 })();

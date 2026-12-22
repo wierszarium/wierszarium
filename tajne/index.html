@@ -181,7 +181,7 @@ body.tel { overflow: auto; background: #2a170c; } body.tel #b3d { display: none;
 <div id="b3d"></div>
 <div id="bStart"><div class="bsK"><h2>Biblioteka</h2><p id="bStartT">Otwieram bibliotekę…</p><small>W A S D · mysz · Shift — bieg · Spacja — skok · Q — legenda</small></div></div>
 <div id="bLeg"><div class="lgT">Q — Legenda</div><div class="lgL" hidden><div><b>TAB</b> — tryb jednej osoby</div><div><b>E</b> — funkcyjny</div><div><b>F</b> — mapa biblioteki</div><div><b>K</b> — moja karta</div><div><b>Ctrl</b> — którędy dalej</div><div><b>Esc</b> — pauza / zamknij</div></div><div class="lgL lgP" hidden><div><b>E</b> — usiądź / wstań</div><div><b>F</b> — kursor (siedząc)</div><div>klik w laptop — tafla</div><div><b>K</b> — moja karta</div><div>winda — stań na platformie</div></div></div>
-<div id="bCzyt" hidden></div>
+
 <button id="pelny" title="Pełny ekran" hidden><svg class="a" viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="bPodp" hidden></div>
 <div id="bCiemno"></div>
@@ -1382,6 +1382,9 @@ function wrZapisz(d, id) { return fetch(WR.baza + '/' + WR.kol + '/' + id + '?ke
 /* WŁASNOŚĆ WIERSZA (bez logowania Firebase): w wierszu leży „kto” (skrót z karty — tylko do listy „Moje wiersze”) i „klucz” = skrót hasła nr n; hasło liczy się z karty, numeru wiersza i n.
    Poprawka wysyła hasło nr n („dowod”) i od razu nowy klucz z hasła nr n+1 — reguła Firebase liczy skrót dowodu i porównuje z kluczem; zużyte hasło nic już nie otwiera. Usunięcie = ta sama poprawka z usun: true. */
 const krKto = () => krSlad('kto|' + KARTA.slad), krHaslo = (id, n) => krSlad('wiersz|' + KARTA.slad + '|' + id + '|' + n);
+/* tylko MOJE: wiersz liczy się jako mój, gdy jego klucz pasuje do mojej karty — wiersz podrzucony z cudzym „kto” (skopiowanym z mojego wiersza) się nie pokaże */
+async function wrTylkoMoje(L) { if (!Array.isArray(L) || !KARTA) return L; const ok = await Promise.all(L.map(async q => { if (!q.document) return false; const f = q.document.fields || {}, id = q.document.name.split('/').pop(), n = +wrPole(f.n) || 1;
+  return wrPole(f.klucz) === await krSlad(await krHaslo(id, n)); })); return L.filter((q, i) => ok[i]); }
 function wrPopraw(w, zmiany) { return (async () => { const dowod = await krHaslo(w.id, w.n), klucz = await krSlad(await krHaslo(w.id, w.n + 1)), d = Object.assign({}, zmiany, { dowod, klucz, n: w.n + 1 });
   const r = await fetch(WR.baza + '/' + WR.kol + '/' + w.id + '?key=' + WR.K + Object.keys(d).map(k => '&updateMask.fieldPaths=' + k).join(''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: wrPola(d) }) });
   if (!r.ok) throw r.status; Object.assign(w, zmiany, { n: w.n + 1 }); })(); }
@@ -1526,8 +1529,9 @@ function krZaloz() { const P = krOkno();
         const r = await fetch(WR.baza + ':commit?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [
           { update: { name: nazwa('labirynt_nicki', encodeURIComponent(krNick(n))), fields: { czas } }, currentDocument: { exists: false } },
           { update: { name: nazwa('labirynt_numery', sn), fields: { czas } }, currentDocument: { exists: false } },
-          { update: { name: nazwa('labirynt_karty', slad), fields: { nick: { stringValue: n }, czas } }, currentDocument: { exists: false } }] }) });
-        if (!r.ok) throw r.status; }
+          { update: { name: nazwa('labirynt_karty', slad), fields: { nick: { stringValue: n }, czas } }, currentDocument: { exists: false } },
+          { update: { name: nazwa('liczniki', 'wierszarium-karty') }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] }] }) });   /* +1 do „Jest już nas” na głównej półce — w tym samym zapisie co karta */
+        if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); }
       krZapamietaj({ nick: n, kod: k, slad }, pam.checked); zle(logowanie ? 'Witaj, ' + n + '!' : 'Karta założona. Witaj, ' + n + '!');
       if (WR.uBibl) { WR.uBibl = false; setTimeout(() => bibObroc(), 900); } else setTimeout(wrZamknij, 1500);   // u bibliotekarki: kartka łagodnie obraca się na panel biblioteki
     } catch (e) { wolne(); zle(e === 403 ? 'Firebase nie pozwala — trzeba dopisać reguły dla kart czytelnika.' : 'Coś poszło nie tak — spróbuj jeszcze raz.'); } };
@@ -1605,7 +1609,7 @@ function krPanel(tyl) { const P = krOkno();
   lista.appendChild(krEl('div', 'krPusto', 'Szukam…'));
   krKto().then(kto => fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) })
-    .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { if (WR.karta.hidden || lista.parentNode !== P) return;
+    .then(r => r.ok ? r.json() : []).catch(() => []).then(wrTylkoMoje).then(L => { if (WR.karta.hidden || lista.parentNode !== P) return;
       const W = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0));
       lista.innerHTML = ''; ile.textContent = odmiana(W.length); if (!W.length) { lista.appendChild(krEl('div', 'krPusto', 'Jeszcze nic nie odłożyłeś na półkę.')); sumuj(W); return; }
       W.forEach(w => { const R = REGALY.find(q => q.id === w.polka), rz = krEl('div', 'krW'), t = krEl('span', 'krWT', w.tytul || 'Bez tytułu'), k = krEl('span', 'krWK', R ? R.temat : ''), s = krEl('span', 'krWS'), ed = krEl('button', 'krEd', 'Edytuj'), idz = krEl('button', 'krIdz', '›');
@@ -1647,8 +1651,9 @@ function krUsunPanel() { const P = krOkno(); const O = WR.karta, ob = O.querySel
     if (krNick(nick.value) !== krNick(KARTA.nick) || k !== KARTA.kod) return zle('Nick albo numer się nie zgadza.');
     us.disabled = true; zle('');
     try { const slad = await krSlad(krNick(KARTA.nick) + '|' + KARTA.kod), sn = await krSlad('numer|' + KARTA.kod), nazwa = (kol, id) => 'projects/' + WR.P + '/databases/(default)/documents/' + kol + '/' + id;
-      const r = await fetch(WR.baza + ':commit?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ delete: nazwa('labirynt_karty', slad) }, { delete: nazwa('labirynt_numery', sn) }, { delete: nazwa('labirynt_ulubione', slad) }] }) });
-      if (!r.ok) throw r.status; krWyloguj(); zle('Karta usunięta.'); setTimeout(wrZamknij, 1500);
+      const r = await fetch(WR.baza + ':commit?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ delete: nazwa('labirynt_karty', slad) }, { delete: nazwa('labirynt_numery', sn) }, { delete: nazwa('labirynt_ulubione', slad) },
+        { update: { name: nazwa('liczniki', 'wierszarium-karty') }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '-1' } }] }] }) });   /* −1 z „Jest już nas” */
+      if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); krWyloguj(); zle('Karta usunięta.'); setTimeout(wrZamknij, 1500);
     } catch (e) { us.disabled = false; zle(e === 403 ? 'Firebase nie pozwala usunąć — trzeba zaktualizować reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); } }; }
 /* ===== ULUBIONE: lista numerów wierszy pod śladem karty (labirynt_ulubione/<ślad>, pole lista) — ta sama na każdym komputerze; przy czytaniu przycisk „Ulubione” obok serduszka ===== */
 const ulDok = () => WR.baza + '/labirynt_ulubione/' + KARTA.slad + '?key=' + WR.K;
@@ -1695,15 +1700,36 @@ g('bSzafa').onpointerdown = e => { if (e.target === g('bSzafa')) zamknijUI(); };
   b.onclick = () => { b.blur(); try { if (jest()) wyl.call(document); else wl.call(el); } catch (e) {} };
   const zm = () => { const j = !!jest(); b.classList.toggle('wl', j); b.title = j ? 'Zamknij pełny ekran' : 'Pełny ekran'; };
   document.addEventListener('fullscreenchange', zm); document.addEventListener('webkitfullscreenchange', zm); })();
-/* LICZBA CZYTELNIKÓW: licznik w Firebase (ten sam projekt i ta sama kolekcja „liczniki” co serduszka w Wierszarium) — każde wejście do biblioteki dolicza 1 (raz na otwartą kartę) */
-(() => { if (window.TEL) return;   /* telefon nie liczy wejść i nic nie pokazuje */
-  const P = 'ksiega-ramzi', K = 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', dok = 'projects/' + P + '/databases/(default)/documents/liczniki/labirynt-czytelnicy';
-  const pokaz = () => fetch('https://firestore.googleapis.com/v1/' + dok + '?key=' + K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; if (!v) return;
-    const n = Math.max(0, +(v.integerValue || v.doubleValue) || 0), B = g('bCzyt'); B.textContent = 'Liczba czytelników'; const s = document.createElement('b'); s.textContent = n.toLocaleString('pl-PL'); B.appendChild(s); B.hidden = false; }).catch(() => {});
-  let byl = false; try { byl = sessionStorage.getItem('labirynt-wszedl') === '1'; sessionStorage.setItem('labirynt-wszedl', '1'); } catch (e) {}
-  if (byl) { pokaz(); return; }
-  fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ writes: [{ update: { name: dok }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] }] }) }).catch(() => {}).then(pokaz); })();
+/* LICZNIKI NA ŚCIANIE HOLU: duża tablica nad „Ogłoszeniami” i „Szafą grającą” — wejścia (dziś · łącznie, te same co na głównej półce: liczniki/wierszarium-…)
+   i „Jest już nas” (liczniki/wierszarium-karty). Wejście liczy się raz na wizytę (ten sam znacznik wierszarium-licznik co półka), tylko pod adresem wierszarium.pl. */
+(() => { if (window.TEL) return;   /* telefon: biblioteki 3D nie ma */
+  const P = 'ksiega-ramzi', K = 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', BAZA = 'projects/' + P + '/databases/(default)/documents', URL0 = 'https://firestore.googleapis.com/v1/';
+  let dzien = ''; try { dzien = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date()); } catch (e) {}
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dzien)) dzien = new Date().toISOString().split('T')[0];
+  const DOK = ['wierszarium-' + dzien, 'wierszarium-total'], LW = { d: null, l: null, k: null };
+  /* dwie osobne tablice: wejścia nad „Ogłoszeniami”, „Jest już nas” nad „Szafą grającą” */
+  const tablica = (x0) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 400; const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2 * 400 / 1024), new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0x221508, emissiveMap: t }));
+    m.position.set(x0, 6.2, K0(-HY) + WT / 2 + 0.03); dodaj(m, 4); return { c, t }; };
+  const TW = tablica(KS(1)), TK = tablica(SZ.x);
+  function napisz(T, a, b) { const x = T.c.getContext('2d'), W = T.c.width, H = T.c.height;
+    x.fillStyle = '#24140a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8b46a'; x.lineWidth = 10; x.strokeRect(14, 14, W - 28, H - 28);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#e9cd86'; x.font = 'bold 104px Georgia'; x.fillText(a, W / 2, H * 0.33); x.fillText(b, W / 2, H * 0.7); T.t.needsUpdate = true; }
+  function rysuj() { const f = n => n == null ? '—' : n.toLocaleString('pl-PL'); napisz(TW, 'dziś ' + f(LW.d), 'łącznie ' + f(LW.l)); napisz(TK, 'Jest już nas', f(LW.k)); }
+  rysuj();
+  const liczba = v => { const n = v && (v.integerValue != null ? +v.integerValue : v.doubleValue != null ? +v.doubleValue : NaN); return isFinite(n) ? Math.max(0, Math.round(n)) : null; };
+  const czytaj = d => fetch(URL0 + BAZA + '/liczniki/' + d + '?key=' + K, { cache: 'no-store' }).then(r => r.status === 404 ? 0 : r.ok ? r.json().then(o => liczba(o.fields && o.fields.count) || 0) : null).catch(() => null);
+  const pokazOba = () => Promise.all(DOK.map(czytaj)).then(W => { LW.d = W[0]; LW.l = W[1]; rysuj(); });
+  czytaj('wierszarium-karty').then(n => { LW.k = n; rysuj(); });
+  window.WIERSZ_KARTY_ODSWIEZ = () => czytaj('wierszarium-karty').then(n => { LW.k = n; rysuj(); });
+  let juz = true; try { juz = !!sessionStorage.getItem('wierszarium-licznik'); } catch (e) {}
+  if (!juz && /(^|\.)wierszarium\.pl$/i.test(location.hostname)) {
+    fetch(URL0 + BAZA + ':commit?key=' + K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: DOK.map(d => ({ update: { name: BAZA + '/liczniki/' + d }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] })) }) })
+      .then(r => r.ok ? r.json() : Promise.reject()).then(o => { try { sessionStorage.setItem('wierszarium-licznik', '1'); } catch (e) {}
+        const W = (o.writeResults || []).map(w => liczba((w.transformResults || [])[0])); if (W[0] == null || W[1] == null) return pokazOba(); LW.d = W[0]; LW.l = W[1]; rysuj(); })
+      .catch(pokazOba);
+  } else pokazOba(); })();
 function wejdz() { try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 g('bStart').onclick = () => { if (stan === 'start' || stan === 'pauza') wejdz(); };
 document.addEventListener('pointerlockchange', () => { const L = !!document.pointerLockElement;

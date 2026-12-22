@@ -2695,7 +2695,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 @keyframes skKartka { 0%, 86% { opacity: 0; transform: rotate(0deg); } 87% { opacity: 1; transform: rotate(0deg); } 97% { opacity: 1; transform: rotate(-180deg); } 100% { opacity: 0; transform: rotate(-180deg); } }
 .skrzat .skReka { animation: skReka 11s infinite; }
 @keyframes skReka { 0%, 84%, 99%, 100% { transform: translate(0, 0); } 88%, 95% { transform: translate(2.5px, -2.5px); } }
-.zegarP { left: 172px; top: 137px; width: 92px; height: 101px; transform: rotate(3deg); transform-origin: 50% 100%; }
+.zegarP { left: 167px; top: 28px; width: 130px; height: 130px; }
 @media (prefers-reduced-motion: reduce) { .skrzat .skOko, .skrzat .skKartka, .skrzat .skReka { animation: none; } }
 </style>
 <script>
@@ -2718,11 +2718,8 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     '<path d="M17 52 Q20 22 8 4 Q36 12 54 50 Q36 42 17 52 Z" fill="#a9302c"/><path d="M17 52 Q20 22 8 4 Q24 22 26 47 Z" fill="#8c2522"/>' +
     '<path d="M15 54 Q36 41 56 51" fill="none" stroke="#f4efe3" stroke-width="5" stroke-linecap="round"/></svg>');
   let kreski = ''; for (let i = 0; i < 12; i++) kreski += '<path d="M50 ' + (i % 3 ? 22.5 : 20) + 'V' + (i % 3 ? 25.5 : 26) + '" stroke="#4a3220" stroke-width="' + (i % 3 ? 1.1 : 2) + '" stroke-linecap="round" transform="rotate(' + i * 30 + ' 50 52)"/>';
-  const zegar = zrob('zegarP', '<svg viewBox="0 0 100 110" width="92" height="101">' +
-    '<ellipse cx="50" cy="105" rx="40" ry="3" fill="rgba(0,0,0,.4)"/>' +
-    '<path d="M24 86 L20 104 H31 L34 90 Z M76 86 L80 104 H69 L66 90 Z" fill="#8a5f2a"/>' +
-    '<path d="M50 4 V13" stroke="#b9914a" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="5" r="4.5" fill="#d8b46a"/>' +
-    '<circle cx="50" cy="52" r="41" fill="#8a5f2a"/><circle cx="50" cy="52" r="39" fill="#d8b46a"/><circle cx="50" cy="52" r="34.5" fill="#9c7435"/><circle cx="50" cy="52" r="32.5" fill="#f3ead2"/>' +
+  /* zegar wpuszczony w tylną ściankę półki: sama tarcza i wskazówki, bez nóżek i bez dzwonka */
+  const zegar = zrob('zegarP', '<svg viewBox="12 14 76 76" width="130" height="130">' +
     kreski +
     '<path class="zG" d="M50 55 V35" stroke="#2a1a0e" stroke-width="3.2" stroke-linecap="round"/><path class="zM" d="M50 56 V25.5" stroke="#2a1a0e" stroke-width="2.2" stroke-linecap="round"/>' +
     '<path class="zS" d="M50 59 V24" stroke="#a9302c" stroke-width="1" stroke-linecap="round"/><circle cx="50" cy="52" r="2.6" fill="#8a5f2a"/></svg>');
@@ -2745,11 +2742,14 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 })();
 </script>
 <style>
-/* ===== LICZNIK WEJŚĆ (tylko półka główna): mosiężna tabliczka po prawej, zawieszona na łańcuszku na gwoździu wbitym w deskę pierwszej półki. Liczby są te same co dotąd na mini-klik.pl (Firebase ksiega-ramzi, liczniki/wejscia-total i wejscia-RRRR-MM-DD, pole count). ===== */
-.licznikP { position: absolute; right: 150px; top: 50px; z-index: 1; height: 44px; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; border-radius: 4px; pointer-events: none;
+/* ===== LICZNIK WEJŚĆ (tylko półka główna): mosiężna tabliczka po prawej, zawieszona na łańcuszku na gwoździu wbitym w deskę pierwszej półki. Własny licznik Wierszarium, wspólny z biblioteką 3D (Firebase ksiega-ramzi, liczniki/wierszarium-total i wierszarium-RRRR-MM-DD, pole count). ===== */
+.licznikP { position: absolute; left: 22px; top: 50px; z-index: 1; height: 44px; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; border-radius: 4px; pointer-events: none;
   background: linear-gradient(180deg, #f0d593, #c9a253 55%, #b58a3c); border: 1px solid #6d4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.45);
   font: italic 700 12.5px/1.45 Georgia, 'Times New Roman', serif; color: #3a2410; letter-spacing: .03em; white-space: nowrap; animation: tPokaz .5s ease-out both; }
 .licznikP i.lan { position: absolute; left: 50%; top: -62px; width: 7px; margin-left: -3.5px; transform-origin: 50% 0; background: radial-gradient(ellipse 2.6px 3.4px at 50% 50%, transparent 1.1px, #d8b46a 1.3px 2.3px, #6d4a1c 2.5px, transparent 2.8px) 0 0 / 7px 6px repeat-y; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.licznikP { width: 150px; align-items: center; padding: 0 !important; }   /* tabliczki stoją na dolnej półce na drewnianej nóżce, po rogach */
+.licznikP i.lan, .licznikP i.ucho, .licznikP i.gw { display: none !important; }
+.licznikP::after { content: ''; position: absolute; left: 50%; bottom: -26px; width: 46px; height: 26px; margin-left: -23px; background: linear-gradient(90deg, #5b3a1c, #8a5a2c 50%, #5b3a1c); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
 .licznikP i.gw { position: absolute; left: 50%; top: -66px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e9e4da, #8d877c 55%, #4b463e); box-shadow: 0 1px 2px rgba(0,0,0,.8); }
 .licznikP i.ucho { position: absolute; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; border: 1.5px solid #8a6a2c; box-sizing: border-box; background: #3a2410; }
 </style>
@@ -2759,10 +2759,12 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
   const PROJ = 'ksiega-ramzi', KLUCZ = 'AIzaSyDRR3vSfgpEmbpZz_-VldMTnTHoXRfuGKg', BAZA = 'projects/' + PROJ + '/databases/(default)/documents', URL0 = 'https://firestore.googleapis.com/v1/';
   let dzien = ''; try { dzien = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date()); } catch (e) {}   /* dzień zmienia się o północy czasu polskiego */
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dzien)) dzien = new Date().toISOString().split('T')[0];
-  const DOK = ['wejscia-' + dzien, 'wejscia-total'];
-  const el = document.createElement('div'); el.className = 'licznikP'; el.innerHTML = '<span>dziś &nbsp;<b class="lD">—</b></span><span>łącznie &nbsp;<b class="lL">—</b></span><i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
+  const DOK = ['wierszarium-' + dzien, 'wierszarium-total'];   /* własny licznik Wierszarium (od 22.12.2026, od zera) — wspólny z biblioteką 3D */
+  const el = document.createElement('div'), ELP = el; el.className = 'licznikP'; el.innerHTML = '<span>dziś &nbsp;<b class="lD">—</b></span><span>łącznie &nbsp;<b class="lL">—</b></span><i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
+  /* DRUGA TABLICZKA „Jest już nas” — ile osób założyło kartę czytelnika (liczniki/wierszarium-karty: +1 przy założeniu karty, −1 przy usunięciu); wisi równo pod tabliczką „Załóż kartę” */
+  const el2 = document.createElement('div'); el2.className = 'licznikP kartyLP'; el2.innerHTML = '<span>Jest już nas</span><span><b class="lK">—</b></span><i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
   /* łańcuszek: od gwoździa nad środkiem tabliczki do jej obu górnych rogów — długość i kąt liczą się z szerokości tabliczki (zależy od liczb) */
-  function lancuch() { const w = el.offsetWidth; if (!w) return; const dx = w / 2 - 14, L = Math.hypot(dx, 62), k = Math.atan2(dx, 62) * 180 / Math.PI, lan = el.querySelectorAll('.lan'), ucho = el.querySelectorAll('.ucho');
+  function lancuch(el = ELP) { const w = el.offsetWidth; if (!w) return; const dx = w / 2 - 14, L = Math.hypot(dx, 62), k = Math.atan2(dx, 62) * 180 / Math.PI, lan = el.querySelectorAll('.lan'), ucho = el.querySelectorAll('.ucho');
     [1, -1].forEach((z, i) => { lan[i].style.height = L.toFixed(1) + 'px'; lan[i].style.transform = 'rotate(' + (z * k).toFixed(2) + 'deg)'; ucho[i].style.left = (z > 0 ? 14 : w - 14) + 'px'; }); }
   const liczba = v => { const n = v && (v.integerValue != null ? +v.integerValue : v.doubleValue != null ? +v.doubleValue : NaN); return isFinite(n) ? Math.round(n) : null; };
   const pokaz = (kl, n) => { if (n != null) { el.querySelector(kl).textContent = n.toLocaleString('pl-PL'); lancuch(); } };
@@ -2777,10 +2779,16 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
         const W = (o.writeResults || []).map(w => liczba((w.transformResults || [])[0])); if (W[0] == null || W[1] == null) return pokazOba(); pokaz('.lD', W[0]); pokaz('.lL', W[1]); })
       .catch(pokazOba);
   } else pokazOba();
+  const pokazKarty = () => czytaj('wierszarium-karty').then(n => { if (n != null) { el2.querySelector('.lK').textContent = Math.max(0, n).toLocaleString('pl-PL'); lancuch(el2); ustaw2(); } });
+  window.WIERSZ_KARTY_ODSWIEZ = pokazKarty;   /* po założeniu / usunięciu karty liczba odświeża się od razu */
+  let ustaw2 = () => {}; pokazKarty();
   if (document.body.classList.contains('tel')) return;   /* na telefonie wejście się liczy, ale tabliczki nie ma */
   const koliduje = R => { const a = el.getBoundingClientRect(); return [...R.querySelectorAll('.tom')].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right + 8 && a.right > b.left - 8; }); };
   function ustaw() { const P = document.getElementById('polka'), dol = P && !P.hidden ? [...document.querySelectorAll('#regal > .rzad')].filter(R => R.querySelector('.tom') && !R.dataset.karty).pop() || null : null;   /* licznik na dolnej desce z książkami */
-    if (dol) { if (el.parentNode !== dol) dol.appendChild(el); el.hidden = false; lancuch(); el.hidden = koliduje(dol); } else if (el.parentNode) el.remove(); }
+    if (dol) { if (el.parentNode !== dol) dol.appendChild(el); el.hidden = false; el.style.top = (dol.clientHeight - el.offsetHeight - 40) + 'px'; el.hidden = koliduje(dol); } else if (el.parentNode) el.remove();
+    if (dol) { if (el2.parentNode !== dol) dol.appendChild(el2); el2.hidden = false; ustaw2(); } else if (el2.parentNode) el2.remove(); }
+  /* „Jest już nas”: w prawym rogu dolnej półki, stoi na desce */
+  ustaw2 = () => { const dol = el2.parentNode; if (!dol) return; el2.style.left = (dol.clientWidth - el2.offsetWidth - 22) + 'px'; el2.style.top = (dol.clientHeight - el2.offsetHeight - 40) + 'px'; };
   new MutationObserver(ustaw).observe(document.getElementById('regal'), { childList: true }); new MutationObserver(ustaw).observe(document.getElementById('polka'), { attributes: true, attributeFilter: ['hidden'] });
   addEventListener('resize', ustaw); ustaw();
 })();
@@ -3215,9 +3223,10 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
           const r = await fetch(BAZA + ':commit?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [
             { update: { name: nazwa('labirynt_nicki', encodeURIComponent(nickN(n))), fields: { czas } }, currentDocument: { exists: false } },
             { update: { name: nazwa('labirynt_numery', sn), fields: { czas } }, currentDocument: { exists: false } },
-            { update: { name: nazwa('labirynt_karty', sl), fields: { nick: { stringValue: n }, czas } }, currentDocument: { exists: false } }] }) });
-          if (!r.ok) throw r.status; }
-        zapamietaj({ nick: n, kod: k, slad: sl }, pam.checked); zle(logowanie ? 'Witaj, ' + n + '!' : 'Karta założona. Witaj, ' + n + '!');
+            { update: { name: nazwa('labirynt_karty', sl), fields: { nick: { stringValue: n }, czas } }, currentDocument: { exists: false } },
+            { update: { name: nazwa('liczniki', 'wierszarium-karty') }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] }] }) });   /* +1 do „Jest już nas” — w tym samym zapisie co karta */
+          if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); }
+        zapamietaj({ nick: n, kod: k, slad: sl }, pam.checked); zle(logowanie ? 'Witaj, ' + n + '!' : 'Karta założona, dziękujemy');
         setTimeout(po || moje, 900);
       } catch (e) { wolne(); zle(e === 403 ? 'Firebase nie pozwala — trzeba dopisać reguły dla kart czytelnika.' : 'Coś poszło nie tak — spróbuj jeszcze raz.'); } };
     zal.onclick = () => dzialaj(true); ok.onclick = () => dzialaj(false);
@@ -3266,16 +3275,20 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
       if (nickN(nick.value) !== nickN(KARTA.nick) || k !== KARTA.kod) return zle('Nick albo numer się nie zgadza.');
       us.disabled = true; zle('');
       try { const sl = await slad(nickN(KARTA.nick) + '|' + KARTA.kod), sn = await slad('numer|' + KARTA.kod), nazwa = (kol, id) => 'projects/' + PRO + '/databases/(default)/documents/' + kol + '/' + id;
-        const r = await fetch(BAZA + ':commit?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ delete: nazwa('labirynt_karty', sl) }, { delete: nazwa('labirynt_numery', sn) }, { delete: nazwa('labirynt_ulubione', sl) }] }) });
-        if (!r.ok) throw r.status; wyloguj(); zle('Karta usunięta.'); setTimeout(zamknij, 1500);
+        const r = await fetch(BAZA + ':commit?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ delete: nazwa('labirynt_karty', sl) }, { delete: nazwa('labirynt_numery', sn) }, { delete: nazwa('labirynt_ulubione', sl) },
+          { update: { name: nazwa('liczniki', 'wierszarium-karty') }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '-1' } }] }] }) });   /* −1 z „Jest już nas” */
+        if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); wyloguj(); zle('Karta usunięta.'); setTimeout(zamknij, 1500);
       } catch (e) { us.disabled = false; zle(e === 403 ? 'Firebase nie pozwala usunąć — trzeba zaktualizować reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); } }; }
   function moje(fokus, otworz) { if (!KARTA) return zaloz(); W_POLCE = true; TRYB = 'moje';
-    const T = okno('Moja karta'), rg = O.querySelector('.kaRog'); rg.hidden = false; rg.textContent = '☆ Ulubione'; rg.title = 'Obróć kartę — moje ulubione'; rg.onclick = () => obroc(tyl); const d = el('div', 'kaDane'); d.innerHTML = 'Nick <b>' + KARTA.nick.replace(/[<>&]/g, '') + '</b> &nbsp;·&nbsp; numer <b>' + KARTA.kod + '</b>'; T.appendChild(d);
+    const T = okno('Moja karta'), rg = O.querySelector('.kaRog'); rg.hidden = false; rg.textContent = '☆ Ulubione'; rg.title = 'Obróć kartę — moje ulubione'; rg.onclick = () => obroc(tyl); const d = el('div', 'kaDane'); d.innerHTML = '<b>' + KARTA.nick.replace(/[<>&]/g, '') + '</b>';   /* bez numeru karty */ T.appendChild(d);
     const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam Twoich wierszy…')); T.appendChild(L);
     const wy = el('button', 'kaWyl', 'wyloguj się'); wy.onclick = () => { wyloguj(); zamknij(); }; T.appendChild(wy);   /* mały napis w prawym dolnym rogu karty */
+    /* tylko MOJE: wiersz liczy się jako mój, gdy jego klucz pasuje do mojej karty — wiersz podrzucony z cudzym „kto” (skopiowanym z mojego wiersza) się nie pokaże */
+    const tylkoMoje = async o => { if (!Array.isArray(o)) return o; const ok = await Promise.all(o.map(async q => { if (!q.document) return false; const f = q.document.fields || {}, id = q.document.name.split('/').pop(), n = +pole(f.n) || 1;
+      return pole(f.klucz) === await slad(await slad('wiersz|' + KARTA.slad + '|' + id + '|' + n)); })); return o.filter((q, i) => ok[i]); };
     slad('kto|' + KARTA.slad).then(kto => fetch(BAZA + ':runQuery?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) })
-      .then(x => x.ok ? x.json() : null).then(o => { L.innerHTML = '';
+      .then(x => x.ok ? x.json() : null).then(tylkoMoje).then(o => { L.innerHTML = '';
         /* tylko wiersze z półek — szkice z szuflady zostają w labiryncie */
         const W = (o || []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = { id: q.document.name.split('/').pop() };
           ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'usun', 'n', 'czas'].forEach(k => w[k] = pole(f[k])); w.n = +w.n || 1; return w; })
@@ -3461,8 +3474,10 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
   const KT = el('div', 'oglP kartaP'); KT.innerHTML = '<span class="kaNap"></span><i class="lan"></i><i class="lan"></i><i class="ucho"></i><i class="ucho"></i><i class="gw"></i>';
   KT.lancuch = () => { const w = KT.offsetWidth; if (!w) return; const dx = w / 2 - 14, L = Math.hypot(dx, 62), k = Math.atan2(dx, 62) * 180 / Math.PI, lan = KT.querySelectorAll('.lan'), ucho = KT.querySelectorAll('.ucho');
     [1, -1].forEach((z, i) => { lan[i].style.height = L.toFixed(1) + 'px'; lan[i].style.transform = 'rotate(' + (z * k).toFixed(2) + 'deg)'; ucho[i].style.left = (z > 0 ? 14 : w - 14) + 'px'; }); };
-  const napis = () => { KT.querySelector('.kaNap').textContent = KARTA ? KARTA.nick : 'Załóż kartę'; KT.title = KARTA ? 'Moja karta' : 'Karta czytelnika'; setTimeout(() => dispatchEvent(new Event('resize')), 0); };
-  KT.onclick = () => window.KARTA_OKNO('zaloz'); window.KARTA_TABL = KT; napis();
+  const napis = () => { KT.querySelector('.kaNap').textContent = 'Załóż kartę';   /* zawsze ten sam napis */ KT.title = KARTA ? 'Moja karta' : 'Karta czytelnika'; setTimeout(() => dispatchEvent(new Event('resize')), 0); };
+  KT.onclick = () => { if (!KARTA) return window.KARTA_OKNO('zaloz');   /* kto ma już kartę: tylko mały napis pod tabliczką, nic się nie otwiera */
+    let p = KT.querySelector('.kaDzieki'); if (!p) { p = el('div', 'kaDzieki', 'Karta założona – dziękujemy'); p.style.cssText = 'position:absolute;left:50%;top:100%;margin-top:6px;transform:translateX(-50%);white-space:nowrap;font:italic 12px Georgia,serif;color:#5a3a1c;pointer-events:none;transition:opacity .4s'; KT.appendChild(p); }
+    p.style.opacity = 1; clearTimeout(p.t); p.t = setTimeout(() => { p.style.opacity = 0; }, 2500); }; window.KARTA_TABL = KT; napis();
   if (!document.body.classList.contains('tel')) { const PA = el('div', 'paniP'); PA.innerHTML = '<svg viewBox="0 0 160 130" width="173" height="141"> <ellipse cx="82" cy="127" rx="70" ry="3.5" fill="rgba(0,0,0,.33)"/> <path d="M44 54 Q44 46 52 46 H90 Q98 46 98 54 V96 H44 Z" fill="#5c4331"/> <path d="M48 56 Q48 50 54 50 H88 Q94 50 94 56 V96 H48 Z" fill="#6e5039"/> <path d="M50 100 Q50 72 60 66 Q70 62 80 66 Q92 72 92 100 Z" fill="#7b2630"/> <path d="M63 66 Q71 74 79 66 L77 64 Q71 69 65 64 Z" fill="#f3ead2"/> <path d="M55 46 Q54 30 71 28 Q88 30 87 46 Q88 58 83 62 L59 62 Q54 58 55 46 Z" fill="#4a2e1c"/> <circle cx="71" cy="45" r="13" fill="#e9b88f"/> <path d="M58 44 Q58 31 71 31 Q84 31 84 44 Q80 37 72 37 Q63 37 58 44 Z" fill="#5a3a24"/> <circle cx="71" cy="25" r="7" fill="#5a3a24"/> <ellipse class="paOko" cx="66" cy="47" rx="1.6" ry="1.2" fill="#3a2416"/> <ellipse class="paOko" cx="76" cy="47" rx="1.6" ry="1.2" fill="#3a2416"/> <circle cx="66" cy="46.5" r="4" fill="none" stroke="#8a6a2c" stroke-width="1.1"/> <circle cx="76" cy="46.5" r="4" fill="none" stroke="#8a6a2c" stroke-width="1.1"/> <path d="M70 46.5 H72" stroke="#8a6a2c" stroke-width="1.1"/> <path d="M68 53 Q71 54.5 74 53" fill="none" stroke="#b5735a" stroke-width="1.2" stroke-linecap="round"/> <circle cx="62" cy="51" r="2.2" fill="#e49c84" opacity=".55"/><circle cx="80" cy="51" r="2.2" fill="#e49c84" opacity=".55"/> <path d="M56 76 Q50 88 60 92" fill="none" stroke="#7b2630" stroke-width="9" stroke-linecap="round"/> <rect x="16" y="91" width="136" height="7" rx="1.5" fill="#8a5f2a"/> <rect x="16" y="91" width="136" height="2" rx="1" fill="#a8783c"/> <rect x="22" y="98" width="124" height="7" fill="#6e4a22"/> <rect x="24" y="98" width="6" height="29" fill="#6e4a22"/><rect x="138" y="98" width="6" height="29" fill="#6e4a22"/> <path d="M54 90 L58 86 H98 L95 90 Z" fill="#fbf6e6"/> <path d="M62 88 H86 M60.5 89.2 H80" stroke="#b9ab8a" stroke-width=".6"/> <g class="paReka"> <path d="M86 74 Q92 84 84 88" fill="none" stroke="#7b2630" stroke-width="9" stroke-linecap="round"/> <circle cx="83" cy="88" r="3.6" fill="#e9b88f"/> <path d="M82 88 L90 78" stroke="#2a1a0e" stroke-width="1.6" stroke-linecap="round"/> </g> <ellipse cx="124" cy="90.5" rx="10" ry="2" fill="#f4efe3"/> <path d="M117 80 H131 L129.5 89 Q124 91 118.5 89 Z" fill="#f4efe3"/> <ellipse cx="124" cy="80" rx="7" ry="1.6" fill="#4a2a14"/> <path d="M131 82 Q136 82 135 85.5 Q134 88 130 87.5" fill="none" stroke="#f4efe3" stroke-width="1.6"/> <path class="paPara" d="M121 77 Q119 72 122 68 Q125 64 122 59" fill="none" stroke="rgba(140,118,96,.55)" stroke-width="1.6" stroke-linecap="round"/> <path class="paPara p2" d="M127 77 Q129 72 126 68 Q123 64 126 60" fill="none" stroke="rgba(140,118,96,.45)" stroke-width="1.4" stroke-linecap="round"/> </svg>'; window.KARTA_PANI = PA; setTimeout(() => dispatchEvent(new Event('resize')), 0); }   /* pani przy stoliku: pisze, mruga, kawa paruje */
   const z0 = zapamietaj, w0 = wyloguj; zapamietaj = (k, p) => { z0(k, p); napis(); }; wyloguj = () => { w0(); napis(); };
 })();

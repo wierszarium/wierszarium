@@ -357,10 +357,12 @@ body.czyt #prawaKol { display: none !important; }
   /* szyba „Poznajmy się” — jak u bibliotekarki w tajnej bibliotece */
   #pzSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); }
   #pzSzyba[hidden] { display: none; }
-  #pzSzyba .pzOkno { position: relative; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+  #pzSzyba .pzOkno { position: relative; width: var(--sz, min(820px, 90vw)); height: auto; transition: width .35s, height .35s; padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
     background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
     border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
   #pzSzyba .pzZdj { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
+  #pzSzyba .pzOkno.pzWyb, #pzSzyba .pzOkno.pzTyl, #pzSzyba .pzOkno.pzMiara { width: min(820px, 90vw); height: min(560px, 80vh); }   /* życiorys i kontakt: szyba rozsuwa się do dawnej wielkości */
+  body:not(.tel) #pzSzyba .pzOkno:not(.pzWyb):not(.pzTyl):not(.pzMiara) { padding: 30px 18px 24px; } body:not(.tel) #pzSzyba .pzZdj { gap: 14px; flex-wrap: nowrap; } body:not(.tel) #pzSzyba .pzZdj figcaption { font-size: 15px; }
   #pzSzyba .pzZdj figure { margin: 0; min-width: 128px; text-align: center; white-space: nowrap; }
   #pzSzyba .pzZdj img { width: 128px; height: 158px; margin: 0 auto; object-fit: cover; display: block; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
   #pzSzyba .pzZdj figcaption { margin-top: 10px; font: italic 600 17px Georgia, serif; color: #f1d48a; }
@@ -404,6 +406,7 @@ body.czyt #prawaKol { display: none !important; }
   /* POZNAJMY SIĘ NA TELEFONIE (body.tel — tylko telefon; komputer tych reguł nie czyta): szyba prawie na cały ekran, treść przewija się w środku,
      trzy zdjęcia redakcji w jednym rzędzie, pięć okienek bibliotekarzy pod nimi, życiorys pod zdjęciem zamiast obok */
   body.tel #pzSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; border-radius: 14px; }
+  body.tel #pzSzyba .pzOkno:not(.pzWyb):not(.pzTyl) { height: auto; padding-bottom: 26px; }   /* telefon: bez okienek bibliotekarzy ramka tylko na zdjęcia i napis; życiorys i kontakt dalej na wysokość ekranu */
   body.tel #pzSzyba h3 { margin: 0 0 8px; font-size: 25px; }
   body.tel #pzTresc { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   body.tel #pzSzyba .pzZdj { gap: 8px; flex-wrap: nowrap; margin-top: 4px; }
@@ -971,7 +974,7 @@ function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz)
   (D.redakcja || []).forEach(q => { const S = q.zyciorys || {}, f = q.funkcja || ''; if (!q.zdjecie) return; const d = document.createElement('figure'); d.innerHTML = '<img alt=""><figcaption></figcaption>'; d.firstChild.src = B.pzBaza + q.zdjecie; d.lastChild.textContent = f; d.firstChild.onclick = () => pzWybierz(d.firstChild, pzZyc(S, pzKrok($('pzSzyba').firstChild, D)), f); R.appendChild(d); });
   T.appendChild(R);
   /* Bibliotekarze — przyjaciele Wierszarium: 5 pustych okienek na piaskowym tle, w rogu każdego mały znaczek */
-  const H = document.createElement('div'); H.className = 'pzBibT'; H.textContent = D.bibliotekarzeTytul || ''; T.appendChild(H);
+  const H = document.createElement('div'); H.className = 'pzBibT'; H.textContent = 'Opiekunowie Wierszarium'; T.appendChild(H); T.dataset.ok = 1; return;   /* okienka bibliotekarzy usunięte — zostaje sam napis pod zdjęciami */
   const ZN = { serce: '<path d="M12 21s-7-4.6-9.3-9C1 8.5 3 5 6.4 5c2 0 3.6 1.2 4.6 2.8C12 6.2 13.6 5 15.6 5 19 5 21 8.5 19.3 12 17 16.4 12 21 12 21z"/>',
     ksiazka: '<path d="M3 5.5C5.5 4.5 8.5 4.5 11 6v13c-2.5-1.5-5.5-1.5-8-.5z"/><path d="M21 5.5c-2.5-1-5.5-1-8 .5v13c2.5-1.5 5.5-1.5 8-.5z"/>',
     kwiat: '<circle cx="12" cy="7" r="3"/><circle cx="7.6" cy="10.2" r="3"/><circle cx="16.4" cy="10.2" r="3"/><circle cx="9.3" cy="15" r="3"/><circle cx="14.7" cy="15" r="3"/><circle cx="12" cy="11.4" r="2.2" fill="#f6e3a0"/>',
@@ -996,9 +999,9 @@ function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'p
   (S.d || []).forEach(q => { const t = (q.r || []).map(x => x.t || '').join(''); if (!start && !t.trim()) return; start = true; const L = document.createElement('div'); L.className = 'pzL';
     if (!t) { L.innerHTML = '&nbsp;'; L.style.fontSize = ((q.f || S.f || 13) * k) + 'px'; } else (q.r || []).forEach(x => { const sp = document.createElement('span'); sp.textContent = x.t || ''; sp.style.fontSize = ((x.f || q.f || S.f || 13) * k) + 'px'; if (x.b) sp.style.fontWeight = 700; if (x.i) sp.style.fontStyle = 'italic'; L.appendChild(sp); });
     if (q.a === 'c' || (!q.a && S.sr)) L.style.textAlign = 'center'; Z.appendChild(L); }); return Z; }
-function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0), L = ((D && D.redakcja) || []).slice().sort((a, b) => dl(b) - dl(a)), S = L[0] && L[0].zyciorys; if (!S) return 1.12;   /* wielkość liter dobrana do najdłuższego życiorysu */ const Z = pzZyc(S, 1); Z.style.visibility = 'hidden'; Z.style.opacity = 1; Z.style.overflow = 'hidden'; W.appendChild(Z);
+function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, P) => n + (P.r || []).reduce((m, x) => m + String(x.t || '').length, 0) + 40, 0), L = ((D && D.redakcja) || []).slice().sort((a, b) => dl(b) - dl(a)), S = L[0] && L[0].zyciorys; if (!S) return 1.12;   /* wielkość liter dobrana do najdłuższego życiorysu */ W.classList.add('pzMiara'); W.style.transition = 'none'; const Z = pzZyc(S, 1); Z.style.visibility = 'hidden'; Z.style.opacity = 1; Z.style.overflow = 'hidden'; W.appendChild(Z);
   const miesci = k => { Z.querySelectorAll('span, .pzL').forEach(e => { if (e.dataset.f == null) e.dataset.f = parseFloat(e.style.fontSize) || ''; if (e.dataset.f) e.style.fontSize = (e.dataset.f * k) + 'px'; }); return Z.scrollHeight <= Z.clientHeight; };
-  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); a = Math.floor(a * 100) / 100; return document.body.classList.contains('tel') ? Math.min(a, 1.1) : a; }   /* telefon: litery nie większe niż 1,1 — życiorys się przewija */
+  let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); W.classList.remove('pzMiara'); void W.offsetWidth; W.style.transition = ''; a = Math.floor(a * 100) / 100; return document.body.classList.contains('tel') ? Math.min(a, 1.1) : a; }   /* telefon: litery nie większe niż 1,1 — życiorys się przewija */
 /* KONTAKT: tabliczka w lewym górnym rogu — szyba obraca się jak kartka i pokazuje kontakt; ✕ obraca z powrotem */
 function pzObroc(tyl) { const W = $('pzSzyba').firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
   setTimeout(() => { W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
@@ -1008,9 +1011,12 @@ function szybaZamknij(O, e) { if (!O || O.hidden || O._zamyka) return; const W =
   O._zamyka = true; const a = W.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94) translateY(10px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
   a.onfinish = () => { O.hidden = true; O._zamyka = false; a.cancel(); if (nast) setTimeout(() => nast.click(), 60); }; }
 window.szybaZamknij = szybaZamknij;
+/* szerokość szyb na dole półki = szerokość napisu „Wierszarium” na górze strony (+ trochę marginesu); telefon bez zmian */
+function szerTytulu(W) { if (document.body.classList.contains('tel')) { W.style.removeProperty('--sz'); return; } const h = document.querySelector('h1'); if (!h || !h.offsetWidth) return; const r = document.createRange(); r.selectNodeContents(h); W.style.setProperty('--sz', Math.round(r.getBoundingClientRect().width + 60) + 'px'); }
+window.szerTytulu = szerTytulu;
 function szybaPoznajmy(B) { let O = $('pzSzyba'); if (!O) { O = document.createElement('div'); O.id = 'pzSzyba'; O.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><button class="pzKont" hidden>Kontakt</button><h3>Poznajmy się</h3><div id="pzTresc"></div><div id="pzKontakt"></div></div>'; O.querySelector('.pzKont').onclick = () => pzObroc(true); O.querySelector('.pzX').onclick = () => { if (O.firstChild.classList.contains('pzTyl')) return pzObroc(false); const k = O.querySelector('.pzKlon'); if (k && O.firstChild.classList.contains('pzWyb')) k.click(); else if (!k) szybaZamknij(O); };   /* ✕: w profilu wraca do widoku, w widoku zamyka szybę */ document.body.appendChild(O);
     O.onpointerdown = e => { if (e.target === O) szybaZamknij(O, e); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !O.hidden) szybaZamknij(O); }); }
-  O.hidden = false; pzReset(); pzZdjecia(B); const W = O.firstChild; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; }
+  O.hidden = false; pzReset(); szerTytulu(O.firstChild); pzZdjecia(B); const W = O.firstChild; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; }
 function otworz(B) { if (B && B._lekka) { if (B._czeka) return; B._czeka = true; dociagnijTresc(B).then(() => otworz(B), () => ulInfo('Nie udało się pobrać tej książki')).finally(() => { B._czeka = false; }); return; }   /* książka z sieci: najpierw jej treść */
   if (B && B.id === 'red-poznajmy') { szybaPoznajmy(B); return; }
   if (B && B.id === 'red-wiersze-miesiaca' && window.SZYBA_SERCA) { window.SZYBA_SERCA(); return; }   /* Najwięcej serduszek — szyba jak „Poznajmy się” */ ulKsiazka(B); K = norma(B); ramki(); s = -1; telStr = 'p'; akt = null; cofStart(); ZW.on = zwojMoze(B); document.body.classList.toggle('zwojT', ZW.on);
@@ -3113,7 +3119,8 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
 
 /* NAJWIĘCEJ SERDUSZEK — ta sama szyba co „Poznajmy się” */
 #psSzyba { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(6,10,14,.35); gap: 0; } #psSzyba[hidden] { display: none; }
-#psSzyba .pzOkno { position: relative; display: flex; flex-direction: column; width: min(820px, 90vw); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
+#psSzyba *, #pzSzyba *, #kaSzyba *, #kaPisz * { scrollbar-width: none; } #psSzyba *::-webkit-scrollbar, #pzSzyba *::-webkit-scrollbar, #kaSzyba *::-webkit-scrollbar, #kaPisz *::-webkit-scrollbar { display: none; }   /* szyby na dole i obie karty (czytanie, listy, pole wiersza): przewijanie bez paska z boku */
+#psSzyba .pzOkno { position: relative; display: flex; flex-direction: column; width: var(--sz, min(820px, 90vw)); height: min(560px, 80vh); padding: 34px 40px; box-sizing: border-box; border-radius: 18px;
   background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
 #psSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
@@ -3436,7 +3443,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     if (!S) { S = el('div'); S.id = 'psSzyba'; S.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><h3>Najwięcej serduszek</h3><div class="psT"></div></div>'; document.body.appendChild(S);
       S.querySelector('.pzX').onclick = () => window.szybaZamknij(S); S.onpointerdown = e => { if (e.target === S) window.szybaZamknij(S, e); };
       addEventListener('keydown', e => { if (S.hidden) return; if (e.key === 'Escape') window.szybaZamknij(S); else if (S.nav && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); S.nav(e.key === 'ArrowLeft' ? -1 : 1); } }); }
-    S.hidden = false; const Wn = S.firstChild; Wn.style.animation = 'none'; void Wn.offsetWidth; Wn.style.animation = '';
+    S.hidden = false; const Wn = S.firstChild; window.szerTytulu(Wn); Wn.style.animation = 'none'; void Wn.offsetWidth; Wn.style.animation = '';
     const T = S.querySelector('.psT'); T.innerHTML = ''; T.classList.remove('zPodg'); S.nav = null; const L = el('div', 'psL'); L.appendChild(el('div', 'psPusto', 'Liczę serduszka…')); T.appendChild(L);
     najSerca().then(W => { L.innerHTML = ''; if (!W.length) { L.appendChild(el('div', 'psPusto', 'Jeszcze nikt nie dał serduszka.')); return; }
       const R = W.map((w, i) => { const r = el('div', 'psW'); r.append(el('b', null, (i + 1) + '.'), el('span', null, (w.tytul || 'bez tytułu') + (w.nick ? ' — ' + w.nick : '')), el('i', null, '♥ ' + w.serca)); r.onclick = () => pokaz(i); L.appendChild(r); return r; });

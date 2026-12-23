@@ -762,6 +762,46 @@ function deskaKatW(k) { wierszeKat(k); const L = KAT_W.get(k);
   const D = deskaA(k, tomy, () => { aKatL = null; rysujAutorow(); }, 'kw:' + k);
   if (!L || !L.length) { const b = document.createElement('div'); b.className = 'kaBrak'; b.textContent = L ? 'Jeszcze nie ma tu wierszy.' : 'Szukam wierszy…'; D.querySelector('.tasma').appendChild(b); }
   return D; }
+/* SZUKAJ WIERSZY NA KOMPUTERZE: jedna wysoka półka podzielona pionowo na trzy części — z lewej kategorie, z prawej wiersze wybranej kategorii
+   („tytuł — nick” i ♥ jak w „Najwięcej serduszek”), na środku wybrany wiersz (tytuł, nick, tekst, serduszko i „Ulubione”). Telefon zostaje po staremu. */
+let aWierszL = null, trzyPrzew = { k: 0, w: 0 }; const SERCA_L = new Map();
+/* NOC NA ŚRODKU PÓŁKI: księżyc, gwiazdy, ośnieżone wzgórza i padający śnieg — rysowane kodem (bez zdjęcia); animacja staje, gdy widoku już nie ma na stronie */
+function noc(S, bezKs) { const c = document.createElement('canvas'); S.appendChild(c); const x = c.getContext('2d'); let W = 0, H = 0, gw = [], sn = [], t0 = performance.now();
+  function rozmiar() { const r = S.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return false; W = r.width; H = r.height; c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(d, 0, 0, d, 0, 0);
+    gw = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.62, r: Math.random() * 1.3 + 0.3, f: Math.random() * 6 }));
+    sn = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + 0.6, v: Math.random() * 0.5 + 0.25, f: Math.random() * 6 })); return true; }
+  const wzg = (y0, a, k, f) => { x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W + 8; i += 8) x.lineTo(i, y0 + Math.sin(i * k + f) * a + Math.sin(i * k * 2.3 + f) * a * 0.4); x.lineTo(W, H); x.closePath(); };
+  let byl = false, n0 = 0; function klatka(t) { if (!S.isConnected) { if (!byl && ++n0 < 300) requestAnimationFrame(klatka); return; } byl = true; if (!W && !rozmiar()) return requestAnimationFrame(klatka); const s = (t - t0) / 1000;
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1430'); g.addColorStop(0.7, '#23315a'); g.addColorStop(1, '#3a4670'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    gw.forEach(q => { x.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(s * 0.8 + q.f)); x.fillStyle = '#fff8e0'; x.beginPath(); x.arc(q.x, q.y, q.r, 0, 7); x.fill(); }); x.globalAlpha = 1;
+    if (!bezKs) { const mx = W * 0.86, my = H * 0.11, mr = Math.min(W, H) * 0.06, h = x.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 4); h.addColorStop(0, 'rgba(255,240,200,.35)'); h.addColorStop(1, 'rgba(255,240,200,0)'); x.fillStyle = h; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#f6eccb'; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill(); x.fillStyle = 'rgba(190,175,140,.35)'; [[-.3, -.2, .22], [.25, .15, .16], [-.05, .38, .12]].forEach(([a, b, k]) => { x.beginPath(); x.arc(mx + a * mr, my + b * mr, k * mr, 0, 7); x.fill(); }); }   /* przy wierszu bez księżyca */
+    wzg(H - 62, 9, 0.012, 1); x.fillStyle = '#c9d3ea'; x.fill(); wzg(H - 34, 7, 0.018, 4); x.fillStyle = '#e8eef9'; x.fill();   /* małe pagórki śniegu tylko na dole, na wysokości przycisków */
+    x.fillStyle = '#fff'; sn.forEach(q => { q.y += q.v; q.x += Math.sin(s + q.f) * 0.3; if (q.y > H + 4) { q.y = -4; q.x = Math.random() * W; } x.globalAlpha = 0.85; x.beginPath(); x.arc(q.x, q.y, q.r, 0, 7); x.fill(); }); x.globalAlpha = 1;
+    requestAnimationFrame(klatka); }
+  requestAnimationFrame(klatka); }
+function deskaTrzy() { const D = document.createElement('div'); D.className = 'deska trzyD'; D.dataset.k = 'trzy';
+  const G = document.createElement('div'); G.className = 'trzyG'; D.appendChild(G); const dz = (k, t) => { const e = document.createElement('div'); if (k) e.className = k; if (t != null) e.textContent = t; return e; };
+  const kol = n => { const c = dz('trzyKol'), l = dz('trzyLista'); c.append(dz('trzyNag', n), l); return { c, l }; };
+  const LK = kol('Kategorie'), PW = kol('Wiersze'), S = dz('trzySrod');
+  KAT_LAB.forEach(k => { const b = dz('trzyKat' + (k === aKatL ? ' a' : ''), k); b.onclick = () => { aKatL = aKatL === k ? null : k; aWierszL = null; trzyPrzew.w = 0; rysujAutorow(true); }; LK.l.appendChild(b); });
+  LK.l.onscroll = () => { trzyPrzew.k = LK.l.scrollTop; }; PW.l.onscroll = () => { trzyPrzew.w = PW.l.scrollTop; };
+  setTimeout(() => { LK.l.scrollTop = trzyPrzew.k; PW.l.scrollTop = trzyPrzew.w; }, 0);
+  const W0 = aKatL ? (wierszeKat(aKatL), KAT_W.get(aKatL)) : null, W = W0 && W0.filter((w, i) => W0.findIndex(v => v.id === w.id) === i);   /* każdy wiersz raz */
+  function srodek(w) { S.innerHTML = ''; if (!w) return; aWierszL = w.id; PW.l.querySelectorAll('.trzyW').forEach(x => x.classList.toggle('a', x.dataset.id === w.id));
+    S.classList.add('trzyNoc'); noc(S, true); const Z = dz('trzyTr'); S.append(Z);   /* wiersz na tle nocy */
+    Z.append(dz('trzyTyt', w.tytul || 'bez tytułu')); if (w.nick) Z.append(dz('trzyNick', w.nick)); Z.append(dz('trzyTekst', w.tekst || ''));
+    const rz = dz('trzyDol'); Z.append(rz); if (window.KARTA_DOL) window.KARTA_DOL(w, rz); }
+  if (!aKatL) { PW.l.appendChild(dz('trzyPusto', 'Wybierz kategorię')); S.classList.add('trzyNoc'); noc(S); }   /* nic nie wybrane: na środku nocny widok ze śniegiem */
+  else if (!W) { PW.l.appendChild(dz('trzyPusto', 'Szukam wierszy…')); S.classList.add('trzyNoc'); noc(S); }
+  else if (!W.length) { PW.l.appendChild(dz('trzyPusto', 'Jeszcze nie ma tu wierszy.')); S.classList.add('trzyNoc'); noc(S); }   /* bez wiersza do pokazania — też noc, nie szare pole */
+  else { W.forEach(w => { const b = dz('trzyW'), t = dz('trzyWT', (w.tytul || 'bez tytułu') + (w.nick ? ' — ' + w.nick : '')), sr = dz('trzyWS', ''); b.dataset.id = w.id; b.append(t, sr); PW.l.appendChild(b);
+      const pokaz = n => { sr.textContent = n > 0 ? '♥ ' + n.toLocaleString('pl-PL') : ''; };
+      if (SERCA_L.has(w.id)) pokaz(SERCA_L.get(w.id)); else fetch('https://firestore.googleapis.com/v1/projects/' + UL.projekt + '/databases/(default)/documents/liczniki/wiersz-' + w.id + '?key=' + UL.klucz, { cache: 'no-store' })
+        .then(x => x.ok ? x.json() : null).then(o => { const v = o && o.fields && o.fields.count, n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); SERCA_L.set(w.id, n); pokaz(n); }).catch(() => {});
+      b.onclick = () => srodek(w); });
+    srodek(W.find(w => w.id === aWierszL) || W[0]); }   /* bez wyboru — od razu pierwszy (najnowszy) wiersz kategorii */
+  G.append(LK.c, dz('trzyPrzeg'), S, dz('trzyPrzeg'), PW.c); return D; }   /* drewniane przegrody między częściami */
 const WOJ = ['dolnośląskie', 'kujawsko-pomorskie', 'lubelskie', 'lubuskie', 'łódzkie', 'małopolskie', 'mazowieckie', 'opolskie', 'podkarpackie', 'podlaskie', 'pomorskie', 'śląskie', 'świętokrzyskie', 'warmińsko-mazurskie', 'wielkopolskie', 'zachodniopomorskie'];
 const miejsceZ = m => { if (!m || typeof m !== 'object') return null; const la = +m.lat, ln = +m.lng; return (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) ? { lat: Math.round(la * 100) / 100, lng: Math.round(ln * 100) / 100 } : null; };   /* miejsce natchnienia: zaokrąglone do ok. 1 km */
 const autorZ = a => { a = a && typeof a === 'object' ? a : {}; const t = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); return { woj: WOJ.includes(a.woj) ? a.woj : '', miasto: t(a.miasto, 60), imie: t(a.imie, 60), nazwisko: t(a.nazwisko, 60), opis: String(a.opis || '').slice(0, 6000), foto: typeof a.foto === 'string' ? a.foto : '', miejsce: miejsceZ(a.miejsce) }; };
@@ -2183,6 +2223,7 @@ function polkiA() { const A = AUTORZY(), W = WOJ, wA = w => A.filter(a => a.woj 
   const dW = () => deskaA('Kategorie', KAT_LAB.map(k => tomA(k, '', kolA(k), false, k === aKatL, () => { aKatL = aKatL === k ? null : k; rysujAutorow(); })), null, 'woj');   /* górna deska: kategorie przewijane jak dawniej województwa */
   if (UL.otw && UL.kod) return [['ul', ulDeska()], ['szuk', deskaSzukaj()]];
   if (aTryb === 'kat') return polkiK();   /* otwarte ulubione: na górnej desce one, na dolnej wyszukiwarka */
+  if (!document.body.classList.contains('tel') && !aWoj) return [['trzy', deskaTrzy()]];   /* komputer: półka w trzech częściach (kategorie · wiersz · wiersze) */
   if (aKatL) return [['woj', dW()], ['kw:' + aKatL, deskaKatW(aKatL)]];   /* wybrana kategoria: jej wiersze na dolnej desce */
   if (!aWoj) return [['woj', dW()], ['szuk', deskaSzukaj()]];
   const M = alfaPl([...new Set(wA(aWoj).map(a => a.miasto))]), dM = () => deskaA(duzaW(aWoj), M.map(m => tomA(m, odm(mA(aWoj, m).length, 'autor', 'autorzy', 'autorów'), kolA(m), false, m === aMiasto, () => wybierzA(aWoj, m, null))), () => wybierzA(null, null, null), 'm:' + aWoj);
@@ -2746,6 +2787,28 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
 .licznikP { position: absolute; left: 22px; top: 50px; z-index: 1; height: 44px; padding: 0 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; border-radius: 4px; pointer-events: none;
   background: linear-gradient(180deg, #f0d593, #c9a253 55%, #b58a3c); border: 1px solid #6d4a1c; box-shadow: 0 3px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.45);
   font: italic 700 12.5px/1.45 Georgia, 'Times New Roman', serif; color: #3a2410; letter-spacing: .03em; white-space: nowrap; animation: tPokaz .5s ease-out both; }
+#polka { scrollbar-width: none; } #polka::-webkit-scrollbar { display: none; }
+body:not(.tel) #polka { overflow: hidden; }   /* komputer: strona stoi w miejscu — nic się nie przewija; gdy okno jest niższe, cała półka lekko się zmniejsza (niżej, dopasujPolke) */
+/* SZUKAJ WIERSZY — półka w trzech częściach (tylko komputer) */
+.deska.trzyD { height: 534px; background: linear-gradient(180deg, rgba(0,0,0,.50) 0, rgba(0,0,0,0) 30px, rgba(0,0,0,0) calc(100% - 36px), rgba(0,0,0,.42) calc(100% - 22px), #120905 calc(100% - 22px) calc(100% - 20px), #b07a48 calc(100% - 20px) calc(100% - 18.5px), #7a4c2c calc(100% - 18.5px) calc(100% - 12px), #5e3920 calc(100% - 12px) calc(100% - 5px), #2a170c calc(100% - 5px) 100%); }
+html.dzien .deska.trzyD { background: linear-gradient(180deg, rgba(70,40,15,.18) 0, rgba(0,0,0,0) 30px, rgba(0,0,0,0) calc(100% - 36px), rgba(70,40,15,.25) calc(100% - 22px), #3a2112 calc(100% - 22px) calc(100% - 20px), #b07a48 calc(100% - 20px) calc(100% - 18.5px), #8a5a36 calc(100% - 18.5px) calc(100% - 12px), #6b4226 calc(100% - 12px) calc(100% - 5px), #4a2c18 calc(100% - 5px) 100%); }
+.trzyG { position: absolute; left: 0; right: 0; top: 0; bottom: 22px; display: grid; grid-template-columns: 270px 18px 1fr 18px 360px; }
+.trzyPrzeg { background: linear-gradient(90deg, #2a170c 0 2px, #5e3920 2px 5px, #8a5a36 5px 9px, #b07a48 9px 10.5px, #7a4c2c 10.5px 15px, #2a170c 15px 18px); box-shadow: 4px 0 10px rgba(0,0,0,.28), -4px 0 10px rgba(0,0,0,.28); }
+.trzyKol { display: flex; flex-direction: column; min-height: 0; padding: 16px 16px 12px; }
+.trzyNag { text-align: center; font: italic 700 21px Georgia, serif; color: #8a5f2a; margin: 2px 0 8px; }
+.trzyLista { flex: 1; overflow-y: auto; scrollbar-width: none; min-height: 0; } .trzyLista::-webkit-scrollbar { display: none; }
+.trzyKat { padding: 8px 14px; margin: 4px 0; border-radius: 8px; background: rgba(90,60,30,.14); color: #3a2410; font: 17px Georgia, serif; cursor: pointer; }
+.trzyKat:hover { background: rgba(90,60,30,.24); } .trzyKat.a { background: linear-gradient(#e3c47a, #c49a4a); font-weight: 700; color: #2a1a0e; }
+.trzyW { display: flex; justify-content: space-between; gap: 10px; padding: 9px 14px; margin: 5px 0; border-radius: 8px; background: rgba(70,48,30,.72); color: #f6ecd8; font: 17px Georgia, serif; cursor: pointer; }
+.trzyW:hover { background: rgba(70,48,30,.85); } .trzyW.a { background: rgba(176,140,70,.78); }
+.trzyWT { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .trzyWS { color: #ff8a7e; white-space: nowrap; }
+.trzyPusto { text-align: center; color: #8a5f2a; font: italic 16px Georgia, serif; margin-top: 18px; }
+.trzySrod { display: flex; flex-direction: column; min-height: 0; margin: 16px 18px 12px; background: rgba(62,44,30,.82); border-radius: 14px; padding: 22px 34px 16px; color: #f6ecd8; text-align: center; }
+.trzyTyt { font: italic 700 27px Georgia, serif; color: #f1d48a; } .trzyNick { font: italic 19px Georgia, serif; color: #d8b46a; margin-top: 2px; }
+.trzyTekst { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: 16px 0 12px; font: 21px/1.65 Georgia, serif; white-space: pre-wrap; } .trzyTekst::-webkit-scrollbar { display: none; }
+.trzyDol { display: flex; gap: 12px; justify-content: center; }
+.trzySrod.trzyNoc { padding: 0; overflow: hidden; position: relative; } .trzyNoc canvas { position: absolute; inset: 0; display: block; }
+.trzyTr { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 22px 34px 16px; background: rgba(8,12,30,.28); text-shadow: 0 1px 4px rgba(0,0,0,.85); }
 .licznikP i.lan { position: absolute; left: 50%; top: -62px; width: 7px; margin-left: -3.5px; transform-origin: 50% 0; background: radial-gradient(ellipse 2.6px 3.4px at 50% 50%, transparent 1.1px, #d8b46a 1.3px 2.3px, #6d4a1c 2.5px, transparent 2.8px) 0 0 / 7px 6px repeat-y; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
 .licznikP { width: 150px; align-items: center; padding: 0 !important; }   /* tabliczki stoją na dolnej półce na drewnianej nóżce, po rogach */
 .licznikP i.lan, .licznikP i.ucho, .licznikP i.gw { display: none !important; }
@@ -3436,7 +3499,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
   function zamknijPodglad() { const T = O.querySelector('.kaTresc'), P = T && T.querySelector('.kaPodg'); if (P) P.remove(); if (T) T.classList.remove('zPodg');
     O.querySelectorAll('.kaW.wyb').forEach(q => q.classList.remove('wyb')); O.nav = null; ROZW = false; osadz(); }
   const czytaj = w => { W_POLCE = false; czytajNa([w], 0, {}); };
-  window.KARTA_CZYTAJ = czytaj;
+  window.KARTA_CZYTAJ = czytaj; window.KARTA_DOL = (w, r) => dolWiersza(w, r, {}, () => {});   /* serduszko i „Ulubione” pod wierszem na środku półki „Szukaj wierszy” */
   /* NAJWIĘCEJ SERDUSZEK: szyba jak „Poznajmy się”. Jedno pytanie do bazy: liczniki wierszy (dokumenty wiersz-… w kolekcji liczniki),
      posortowane po serduszkach, pierwsze 10 żywych wierszy. Klik w tytuł — wiersz pod listą, ← → kolejne, ✕ w prostokącie chowa. */
   let SERCA_PAM = null, SERCA_CZAS = 0;
@@ -3481,6 +3544,14 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
   if (!document.body.classList.contains('tel')) { const PA = el('div', 'paniP'); PA.innerHTML = '<svg viewBox="0 0 160 130" width="173" height="141"> <ellipse cx="82" cy="127" rx="70" ry="3.5" fill="rgba(0,0,0,.33)"/> <path d="M44 54 Q44 46 52 46 H90 Q98 46 98 54 V96 H44 Z" fill="#5c4331"/> <path d="M48 56 Q48 50 54 50 H88 Q94 50 94 56 V96 H48 Z" fill="#6e5039"/> <path d="M50 100 Q50 72 60 66 Q70 62 80 66 Q92 72 92 100 Z" fill="#7b2630"/> <path d="M63 66 Q71 74 79 66 L77 64 Q71 69 65 64 Z" fill="#f3ead2"/> <path d="M55 46 Q54 30 71 28 Q88 30 87 46 Q88 58 83 62 L59 62 Q54 58 55 46 Z" fill="#4a2e1c"/> <circle cx="71" cy="45" r="13" fill="#e9b88f"/> <path d="M58 44 Q58 31 71 31 Q84 31 84 44 Q80 37 72 37 Q63 37 58 44 Z" fill="#5a3a24"/> <circle cx="71" cy="25" r="7" fill="#5a3a24"/> <ellipse class="paOko" cx="66" cy="47" rx="1.6" ry="1.2" fill="#3a2416"/> <ellipse class="paOko" cx="76" cy="47" rx="1.6" ry="1.2" fill="#3a2416"/> <circle cx="66" cy="46.5" r="4" fill="none" stroke="#8a6a2c" stroke-width="1.1"/> <circle cx="76" cy="46.5" r="4" fill="none" stroke="#8a6a2c" stroke-width="1.1"/> <path d="M70 46.5 H72" stroke="#8a6a2c" stroke-width="1.1"/> <path d="M68 53 Q71 54.5 74 53" fill="none" stroke="#b5735a" stroke-width="1.2" stroke-linecap="round"/> <circle cx="62" cy="51" r="2.2" fill="#e49c84" opacity=".55"/><circle cx="80" cy="51" r="2.2" fill="#e49c84" opacity=".55"/> <path d="M56 76 Q50 88 60 92" fill="none" stroke="#7b2630" stroke-width="9" stroke-linecap="round"/> <rect x="16" y="91" width="136" height="7" rx="1.5" fill="#8a5f2a"/> <rect x="16" y="91" width="136" height="2" rx="1" fill="#a8783c"/> <rect x="22" y="98" width="124" height="7" fill="#6e4a22"/> <rect x="24" y="98" width="6" height="29" fill="#6e4a22"/><rect x="138" y="98" width="6" height="29" fill="#6e4a22"/> <path d="M54 90 L58 86 H98 L95 90 Z" fill="#fbf6e6"/> <path d="M62 88 H86 M60.5 89.2 H80" stroke="#b9ab8a" stroke-width=".6"/> <g class="paReka"> <path d="M86 74 Q92 84 84 88" fill="none" stroke="#7b2630" stroke-width="9" stroke-linecap="round"/> <circle cx="83" cy="88" r="3.6" fill="#e9b88f"/> <path d="M82 88 L90 78" stroke="#2a1a0e" stroke-width="1.6" stroke-linecap="round"/> </g> <ellipse cx="124" cy="90.5" rx="10" ry="2" fill="#f4efe3"/> <path d="M117 80 H131 L129.5 89 Q124 91 118.5 89 Z" fill="#f4efe3"/> <ellipse cx="124" cy="80" rx="7" ry="1.6" fill="#4a2a14"/> <path d="M131 82 Q136 82 135 85.5 Q134 88 130 87.5" fill="none" stroke="#f4efe3" stroke-width="1.6"/> <path class="paPara" d="M121 77 Q119 72 122 68 Q125 64 122 59" fill="none" stroke="rgba(140,118,96,.55)" stroke-width="1.6" stroke-linecap="round"/> <path class="paPara p2" d="M127 77 Q129 72 126 68 Q123 64 126 60" fill="none" stroke="rgba(140,118,96,.45)" stroke-width="1.4" stroke-linecap="round"/> </svg>'; window.KARTA_PANI = PA; setTimeout(() => dispatchEvent(new Event('resize')), 0); }   /* pani przy stoliku: pisze, mruga, kawa paruje */
   const z0 = zapamietaj, w0 = wyloguj; zapamietaj = (k, p) => { z0(k, p); napis(); }; wyloguj = () => { w0(); napis(); };
 })();
+</script>
+<script>
+/* DOPASOWANIE DO OKNA (tylko komputer): strona się nie przewija — gdy półka z nagłówkiem nie mieści się w wysokości okna, całość zmniejsza się (zoom) tak, żeby weszła */
+(function () { if (document.body.classList.contains('tel')) return; const P = document.getElementById('polka'); if (!P) return; let k = 1, czeka = 0;
+  function dopasujPolke() { cancelAnimationFrame(czeka); czeka = requestAnimationFrame(() => { P.style.zoom = 1; const h = P.scrollHeight, nk = Math.min(1, Math.max(0.6, innerHeight / h));
+    P.style.zoom = nk < 0.995 ? nk.toFixed(3) : ''; if (Math.abs(nk - k) > 0.004) { k = nk; dispatchEvent(new Event('resize')); } }); }
+  addEventListener('resize', () => { if (!dopasujPolke.trwa) { dopasujPolke.trwa = true; dopasujPolke(); setTimeout(() => { dopasujPolke.trwa = false; }, 50); } });
+  new MutationObserver(dopasujPolke).observe(document.getElementById('regal') || P, { childList: true }); dopasujPolke(); setTimeout(dopasujPolke, 800); })();
 </script>
 </body>
 </html>

@@ -459,7 +459,7 @@ function stronyPola(tx, miejsce, klasa) { const N = Object.getOwnPropertyDescrip
 <script>window.POLKA_CZYTANIE = {"nazwa":"Wierszarium","glowna":true,"ksiazki":[{"id":"demo-poznajmy","tytul":"Księga gości","autor":"Redakcja Wierszarium","kolor":"#1f3a5a","format":"a5pion","marg":{"l":0,"p":0},"piesni":{},"oprawa":{"typ":"zeszyt","mm":0,"pokaz":false},"okl":{"pokaz":false,"s":[{"typ":"tekst","t":"","f":13,"sr":true,"ciag":false,"ob":[],"d":[{"r":[]}]},{"typ":"tekst","t":"","f":13,"sr":true,"ciag":false,"ob":[],"d":[{"r":[]}]},{"typ":"tekst","t":"","f":13,"sr":true,"ciag":false,"ob":[],"d":[{"r":[]}]},{"typ":"tekst","t":"","f":13,"sr":true,"ciag":false,"ob":[],"d":[{"r":[]}]}]},"uklad":{"typ":"srodek","od":1},"strony":[{"typ":"tekst","t":"","f":13,"sr":false,"ciag":false,"ob":[],"d":[{"r":[]}],"ksiega":"naglowek"},{"typ":"tekst","t":"","f":13,"sr":false,"ciag":false,"ob":[],"d":[{"r":[]}],"ksiega":"pad"}],"dlaKs":false,"margG":0,"demo":true,"napis":"Wierszarium"}],"polki":[{"nazwa":"Przykładowe książki","ksiazki":["demo-poznajmy"]}],"autor":{}};</script>
 <div id="polka">
   <h1>Moje książki</h1>
-  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pB3d" class="tylkoCz" hidden>Biblioteka 3D</button><button id="pWsz" class="tylkoCz">Szukaj wierszy</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
+  <div class="polkaPasek"><button id="pInfo" title="Województwo, miejscowość, imię, zdjęcie i opis — dla całej półki">Info o tobie na stronę</button><button id="pDodaj" title="Wczytuje z pliku .json jedną książkę i stawia ją na półce obok pozostałych">Dodaj książkę</button><button id="pZapisz" title="Zapisuje całą półkę ze wszystkimi książkami do pliku .json">Zapisz projekt</button><button id="pCzyt" title="Plik .zip: półka do czytania (.html) i folder foto ze zdjęciami — po rozpakowaniu otwiera się w każdej przeglądarce albo idzie na stronę">Zapisz zip do publikacji</button><button id="pHtml" title="Jeden plik .html z całą półką i zdjęciami w środku — do wysłania komuś: otwiera i czyta, bez rozpakowywania">Zapisz html do przeglądania</button><button id="pMoja" class="tylkoCz wl">Moja półka</button><button id="pWsz" class="tylkoCz">Szukaj wierszy</button><button id="pB3d" class="tylkoCz" hidden>Biblioteka 3D</button><button id="pWczytaj" title="Wczytuje projekt (.json) zapisany przyciskiem „Zapisz projekt”">Wczytaj projekt</button><input type="file" id="pPlik" accept=".json,application/json" hidden><input type="file" id="pPlikK" accept=".json,application/json" hidden></div>
   <div class="regal" id="regal"></div>
 </div>
 
@@ -809,13 +809,30 @@ function noc(S, bezKs) { const c = document.createElement('canvas'); S.appendChi
     x.fillStyle = '#fff'; sn.forEach(q => { q.y += q.v; q.x += Math.sin(s + q.f) * 0.3; if (q.y > H + 4) { q.y = -4; q.x = Math.random() * W; } x.globalAlpha = 0.85; x.beginPath(); x.arc(q.x, q.y, q.r, 0, 7); x.fill(); }); x.globalAlpha = 1;
     requestAnimationFrame(klatka); }
   requestAnimationFrame(klatka); }
+/* SZUKAJ WIERSZY NA TELEFONIE: górna półka = lista kategorii, dolna = lista wierszy wybranej kategorii (klik = czytanie jak dotąd) */
+/* przewinięcie listy wraca dopiero, gdy półka już stoi na stronie (przed wstawieniem scrollTop się nie zapamiętuje) */
+function przewinPo(L, y) { let n = 0; const f = () => { if (L.isConnected && L.scrollHeight > L.clientHeight) L.scrollTop = y; else if (++n < 90) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function deskaTelK() { const D = deskaA('Kategorie', [], null, 'tk'); D.classList.add('telLD'); const L = document.createElement('div'); L.className = 'telLista';
+  KAT_LAB.forEach(k => { const b = document.createElement('div'); b.className = 'trzyKat' + (k === aKatL ? ' a' : ''); b.textContent = k; b.onclick = () => { aKatL = aKatL === k ? null : k; trzyPrzew.w = 0; rysujAutorow(true); }; L.appendChild(b); });
+  L.onscroll = () => { trzyPrzew.k = L.scrollTop; }; przewinPo(L, trzyPrzew.k); D.appendChild(L); return D; }
+function deskaTelW() { const D = deskaA(aKatL || 'Wiersze', [], aKatL ? () => { aKatL = null; rysujAutorow(true); } : null, 'tw:' + (aKatL || '')); D.classList.add('telLD'); const L = document.createElement('div'); L.className = 'telLista'; D.appendChild(L);
+  const brak = t => { const e = document.createElement('div'); e.className = 'trzyPusto'; e.textContent = t; L.appendChild(e); };
+  if (!aKatL) { brak('Wybierz kategorię'); return D; }
+  const W0 = (wierszeKat(aKatL), KAT_W.get(aKatL)), W = W0 && W0.filter((w, i) => W0.findIndex(v => v.id === w.id) === i);
+  if (!W) brak('Szukam wierszy…'); else if (!W.length) brak('Jeszcze nie ma tu wierszy.');
+  else W.forEach(w => { const b = document.createElement('div'), t = document.createElement('div'), sr = document.createElement('div'); b.className = 'trzyW'; t.className = 'trzyWT'; sr.className = 'trzyWS'; t.textContent = (w.tytul || 'bez tytułu') + (w.nick ? ' — ' + w.nick : ''); b.append(t, sr); L.appendChild(b);
+    const pokaz = n => { sr.textContent = n > 0 ? '♥ ' + n.toLocaleString('pl-PL') : ''; };
+    if (SERCA_L.has(w.id)) pokaz(SERCA_L.get(w.id)); else fetch('https://firestore.googleapis.com/v1/projects/' + UL.projekt + '/databases/(default)/documents/liczniki/wiersz-' + w.id + '?key=' + UL.klucz, { cache: 'no-store' })
+      .then(x => x.ok ? x.json() : null).then(o => { const v = o && o.fields && o.fields.count, n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); SERCA_L.set(w.id, n); pokaz(n); }).catch(() => {});
+    b.onclick = () => { if (window.KARTA_CZYTAJ) window.KARTA_CZYTAJ(w); }; });
+  L.onscroll = () => { trzyPrzew.w = L.scrollTop; }; przewinPo(L, trzyPrzew.w); return D; }
 function deskaTrzy() { const D = document.createElement('div'); D.className = 'deska trzyD'; D.dataset.k = 'trzy';
   const G = document.createElement('div'); G.className = 'trzyG'; D.appendChild(G); const dz = (k, t) => { const e = document.createElement('div'); if (k) e.className = k; if (t != null) e.textContent = t; return e; };
   const kol = n => { const c = dz('trzyKol'), l = dz('trzyLista'); c.append(dz('trzyNag', n), l); return { c, l }; };
   const LK = kol('Kategorie'), PW = kol('Wiersze'), S = dz('trzySrod');
   KAT_LAB.forEach(k => { const b = dz('trzyKat' + (k === aKatL ? ' a' : ''), k); b.onclick = () => { aKatL = aKatL === k ? null : k; aWierszL = null; trzyPrzew.w = 0; rysujAutorow(true); }; LK.l.appendChild(b); });
   LK.l.onscroll = () => { trzyPrzew.k = LK.l.scrollTop; }; PW.l.onscroll = () => { trzyPrzew.w = PW.l.scrollTop; };
-  setTimeout(() => { LK.l.scrollTop = trzyPrzew.k; PW.l.scrollTop = trzyPrzew.w; }, 0);
+  przewinPo(LK.l, trzyPrzew.k); przewinPo(PW.l, trzyPrzew.w);
   const W0 = aKatL ? (wierszeKat(aKatL), KAT_W.get(aKatL)) : null, W = W0 && W0.filter((w, i) => W0.findIndex(v => v.id === w.id) === i);   /* każdy wiersz raz */
   function srodek(w) { S.innerHTML = ''; if (!w) return; aWierszL = w.id; PW.l.querySelectorAll('.trzyW').forEach(x => x.classList.toggle('a', x.dataset.id === w.id));
     S.classList.add('trzyNoc'); noc(S, true); const Z = dz('trzyTr'); S.append(Z);   /* wiersz na tle nocy */
@@ -895,7 +912,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     [['Moje\nwiersze', 'w bibliotece', '#1f3a5a', 'moje'], ['Pisz wiersz', 'do biblioteki', '#234a2e', 'pisz']].forEach(([tytul, autor, kolor, co]) => {
       const el = document.createElement('div'); el.className = 'tom'; el.title = tytul; el.appendChild(okladkaEl({ tytul, autor, kolor }));
       el.onclick = () => { if (window.KARTA_OKNO) window.KARTA_OKNO(co); }; R.appendChild(el); });
-    const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Biblioteka Wierszarium'; R.appendChild(t);
+    const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Biblioteka Wierszarium'; if (!document.body.classList.contains('tel')) R.appendChild(t);   /* telefon: bez tabliczki „Biblioteka Wierszarium” */
     P.insertBefore(R, P.firstChild);
     const u = P.querySelector('.ulP'); if (u) R.appendChild(u);   /* Ulubione przenosimy na górną deskę */
     P.querySelectorAll('.rzad:not([data-karty]) > .tabl').forEach(t => t.remove()); }   /* bez znaczka YouTube i bez tabliczki „Przykładowe książki” na dolnej desce */
@@ -2252,7 +2269,8 @@ function polkiA() { const A = AUTORZY(), W = WOJ, wA = w => A.filter(a => a.woj 
   const dW = () => deskaA('Kategorie', KAT_LAB.map(k => tomA(k, '', kolA(k), false, k === aKatL, () => { aKatL = aKatL === k ? null : k; rysujAutorow(); })), null, 'woj');   /* górna deska: kategorie przewijane jak dawniej województwa */
   if (UL.otw && UL.kod) return [['ul', ulDeska()], ['szuk', deskaSzukaj()]];
   if (aTryb === 'kat') return polkiK();   /* otwarte ulubione: na górnej desce one, na dolnej wyszukiwarka */
-  if (!document.body.classList.contains('tel') && !aWoj) return [['trzy', deskaTrzy()]];   /* komputer: półka w trzech częściach (kategorie · wiersz · wiersze) */
+  if (!document.body.classList.contains('tel') && !aWoj) return [['trzy', deskaTrzy()]];
+  if (document.body.classList.contains('tel') && !aWoj) return [['tk', deskaTelK()], ['tw:' + (aKatL || ''), deskaTelW()]];   /* telefon: dwie listy zamiast okładek */   /* komputer: półka w trzech częściach (kategorie · wiersz · wiersze) */
   if (aKatL) return [['woj', dW()], ['kw:' + aKatL, deskaKatW(aKatL)]];   /* wybrana kategoria: jej wiersze na dolnej desce */
   if (!aWoj) return [['woj', dW()], ['szuk', deskaSzukaj()]];
   const M = alfaPl([...new Set(wA(aWoj).map(a => a.miasto))]), dM = () => deskaA(duzaW(aWoj), M.map(m => tomA(m, odm(mA(aWoj, m).length, 'autor', 'autorzy', 'autorów'), kolA(m), false, m === aMiasto, () => wybierzA(aWoj, m, null))), () => wybierzA(null, null, null), 'm:' + aWoj);
@@ -2836,6 +2854,9 @@ html.dzien .deska.trzyD { background: linear-gradient(180deg, rgba(70,40,15,.18)
 .trzyTyt { font: italic 700 27px Georgia, serif; color: #f1d48a; } .trzyNick { font: italic 19px Georgia, serif; color: #d8b46a; margin-top: 2px; }
 .trzyTekst { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: 16px 0 12px; font: 21px/1.65 Georgia, serif; white-space: pre-wrap; } .trzyTekst::-webkit-scrollbar { display: none; }
 .trzyDol { display: flex; gap: 12px; justify-content: center; }
+.telLD .tasma, .telLD .strzP { display: none !important; }
+.telLista { position: absolute; left: 14px; right: 14px; top: 12px; bottom: 34px; overflow-y: auto; scrollbar-width: none; } .telLista::-webkit-scrollbar { display: none; }
+.telLista .trzyKat, .telLista .trzyW { font-size: 16px; }
 .trzySrod.trzyNoc { padding: 0; overflow: hidden; position: relative; } .trzyNoc canvas { position: absolute; inset: 0; display: block; }
 .trzyTr { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 22px 34px 16px; background: rgba(8,12,30,.28); text-shadow: 0 1px 4px rgba(0,0,0,.85); }
 .licznikP i.lan { position: absolute; left: 50%; top: -62px; width: 7px; margin-left: -3.5px; transform-origin: 50% 0; background: radial-gradient(ellipse 2.6px 3.4px at 50% 50%, transparent 1.1px, #d8b46a 1.3px 2.3px, #6d4a1c 2.5px, transparent 2.8px) 0 0 / 7px 6px repeat-y; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
@@ -3300,7 +3321,8 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     const zal = el('button', 'kaBtn ciemny', 'Mam już kartę — zaloguj się'), ok = el('button', 'kaBtn', 'Załóż kartę');
     const r1 = el('div', 'kaRz'), r2 = el('div', 'kaRz'), r3 = el('div', 'kaRz'), r4 = el('div', 'kaRz'), lp = el('label', 'kaPam');
     r1.append(nick); r2.append(lit, el('span', 'kaKreska', '–'), cyf); lp.append(pam, el('span', null, 'zapamiętaj mnie na tym komputerze')); r3.append(lp); r4.append(zal, ok);
-    T.append(el('div', 'kaOpis', 'Nick i numer karty: 6 liter, kreska, 4 cyfry. Masz kartę — zaloguj się. Nie masz — wymyśl swój numer i załóż; zapamiętaj go, nikomu go nie pokazuj.'), r1, r2, blad, r3, r4);
+    const opis = el('div', 'kaOpis', 'Nick i numer karty: 6 liter, kreska, 4 cyfry. Masz kartę — zaloguj się. Nie masz — wymyśl swój numer i załóż; zapamiętaj go, nikomu go nie pokazuj.');
+    if (document.body.classList.contains('tel')) T.append(r1, r2, blad, r3, r4, opis); else T.append(opis, r1, r2, blad, r3, r4);   /* telefon: opis na samym dole, żeby nie zasłaniał logowania */
     setTimeout(() => nick.focus(), 50);
     const dzialaj = async logowanie => { const n = nick.value.trim(), k = lit.value + '-' + cyf.value, zle = m => { blad.textContent = m; }, wolne = () => { ok.disabled = zal.disabled = false; };
       if (n.length < 2) return zle('Wpisz nick (co najmniej 2 znaki).');

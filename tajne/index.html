@@ -106,7 +106,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #wrSzyba .wrZgl { margin-left: auto; padding: 5px 14px; font-size: 13px; background: rgba(36,20,10,.55); color: #f1d48a; border-color: rgba(216,180,106,.7); box-shadow: none; }
 #wrSzyba .wrBlad { min-height: 20px; margin-top: 6px; color: #ffb38a; font: italic 15px Georgia, serif; text-align: center; }
 #wrSzyba .wrNickC { margin: -8px 0 12px; text-align: center; color: rgba(241,212,138,.8); font: italic 16px Georgia, serif; }
-#wrSzyba .wrCzyt { flex: 1; min-height: 0; overflow-y: auto; white-space: pre-wrap; color: #f5ecd8; font: 17px/1.6 Georgia, serif; padding-right: 8px; }
+#wrSzyba .wrPrz { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; } #wrSzyba .wrPrz::-webkit-scrollbar { display: none; } #wrSzyba .wrPrz > * { flex-shrink: 0; }
+#wrSzyba .wrCzyt { flex: none; overflow: visible; white-space: pre-wrap; color: #f5ecd8; font: 17px/1.6 Georgia, serif; padding-right: 8px; }
 #wrSzyba .wrFilm { width: 100%; max-width: 480px; aspect-ratio: 16 / 9; height: auto; align-self: center; border: 1px solid rgba(216,180,106,.55); border-radius: 6px; margin-bottom: 12px; flex: none; }
 #wrSzyba .wrKon { color: #ffd77a; text-decoration: underline; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #wrSzyba .wrReg { flex: 1; overflow-y: auto; color: #f5ecd8; font: 16px/1.55 Georgia, serif; padding-right: 8px; } #wrSzyba .wrReg p { margin: 0 0 10px; }
@@ -179,7 +180,7 @@ body.tel { overflow: auto; background: #2a170c; } body.tel #b3d { display: none;
 <style>
 /* STRONY W JEDNYM WIERSZU („pseudo-tomik”): przy polu YouTube „−” · strona 1/3 · „+”; kreska ——— w tekście oddziela kartki */
 .strP { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
-.strP .strN { font: italic 15px Georgia, serif; color: #e9cd86; white-space: nowrap; }
+.strP .strN { display: none; }   /* bez napisu „strona 1/1” — same − i + */
 .strP button { flex: none; min-width: 38px; padding: 4px 10px; font-size: 18px; line-height: 1; }
 .strP button:disabled { opacity: .4; cursor: default; }
 </style>
@@ -1494,6 +1495,7 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
         .catch(e => { ok.disabled = false; if (doSzuf) doSzuf.disabled = false; zle(e === 403 ? 'Firebase nie pozwala zapisać — trzeba dopisać regułę dla labirynt_wiersze.' : 'Nie udało się zapisać — spróbuj jeszcze raz.'); }); };
     setTimeout(() => tyt.focus(), 50);
   } else {   // czytanie
+    const n0 = P.childNodes.length;   /* od tego miejsca: tytuł, nick, film i tekst — przewijają się razem; na stałe zostają ♥, Ulubione i dół */
     P.appendChild(el('h3', null, w.tytul || 'Bez tytułu')); if (w.nick) P.appendChild(el('div', 'wrNickC', w.nick + (w.poczatek ? ' · początek: ' + w.poczatek : '')));
     const id = wrYt(w.yt); if (id) {   // film jak w książce Wierszarium: miniaturka z czerwonym ▶, klik — film gra w miejscu miniaturki (ze strony z dysku przez wierszarium.pl/film.html)
       const d = el('div', 'wrFilm'), im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; d.appendChild(im);
@@ -1502,6 +1504,7 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
         d.insertAdjacentHTML('beforeend', '<iframe src="' + adres + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'); };
       P.appendChild(d); }
     P.appendChild(el('div', 'wrCzyt', w.tekst || ''));
+    { const Z = el('div', 'wrPrz'); Z.append(...[...P.childNodes].slice(n0)); P.appendChild(Z); }
     const r3 = el('div', 'wrDol'); if (w.kontakt && wrLink(w.kontakt)) { const a = el('a', 'wrKon', w.kontakt.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(w.kontakt) && !/^https:/i.test(w.kontakt) ? 'mailto:' + w.kontakt : w.kontakt; a.target = '_blank'; a.rel = 'noopener nofollow'; r3.append(el('span', 'wrLab', 'Kontakt'), a); }
     if (w.szkic && KARTA) { const dk = el('button', 'wrBtn', 'Dokończ'); dk.onclick = () => { WR.akt = null; WR.zKarty = false; wrOtworz(null, true, false, w); }; r3.appendChild(dk); }   // z szuflady: dokończ i odłóż na półkę w wybranej kategorii
     const zg = el('button', 'wrZgl', 'Zgłoś'); zg.onclick = () => { if (!zg.dataset.pew) { zg.dataset.pew = 1; zg.textContent = 'Na pewno zgłosić?'; return; } zg.disabled = true;

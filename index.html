@@ -3232,7 +3232,11 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
 @keyframes kaPodgWej { from { opacity: 0; transform: translateY(-6px); } }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaPzT { margin: 0 28px 2px; text-align: center; color: #f1d48a; font: italic 700 17px Georgia, serif; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaPzX { position: absolute; right: 8px; top: 6px; width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer; font: 12px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); }
-:is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaCzTekst { flex: 1; min-height: 0; overflow: auto; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaCzTekst { flex: 1; min-height: 0; overflow: auto; } .kaPzPrz { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; } .kaPzPrz::-webkit-scrollbar { display: none; } #psSzyba .psP .kaPzPrz .kaCzTekst { flex: none; overflow: visible; max-height: none; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaCzPrz { max-height: 62vh; overflow-y: auto; scrollbar-width: none; margin-bottom: 10px; } .kaCzPrz::-webkit-scrollbar { display: none; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaCzPrz { flex: 1; min-height: 0; max-height: none; margin-bottom: 6px; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaTresc .kaCzPrz .kaCzTekst { flex: none; overflow: visible; max-height: none; min-height: 0; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaPzPrz .kaCzTekst { flex: none; overflow: visible; max-height: none; min-height: 0; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }   /* w podglądzie przyciski drobne, nie wybijają się nad wiersz */ :is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg .kaRz { margin: 6px 0 0; }
 #kaPisz .kaX { right: auto !important; left: 8px; }
 #kaPisz .kaBtn, :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaDol .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }   /* „Odłóż na półkę” i „Zapisz/Usuń” w karcie — ten sam drobny rozmiar co „Popraw” */   /* karta „Pisz” to lustro lewej: ikonka w lewym górnym rogu */
@@ -3524,6 +3528,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     const ln = el('div', 'kaCzLinki'); if (w.yt && ytOk(w.yt)) { const a = el('a', null, 'Film na YouTube'); a.href = w.yt; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); }
     if (w.kontakt && linkOk(w.kontakt)) { const a = el('a', null, 'Kontakt z autorem'); a.href = /^https:/i.test(w.kontakt) ? w.kontakt : 'mailto:' + w.kontakt; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); }
     if (ln.children.length && !op.wlasny) T.appendChild(ln);
+    const PZ = el('div', 'kaCzPrz'); PZ.append(...T.childNodes); T.appendChild(PZ);   /* tytuł, nick i tekst przewijają się razem — na stałe zostają tylko przyciski na dole */
     const r = el('div', 'kaRz'); T.appendChild(r); dolWiersza(w, r, op, () => czytajNa(L, i, op)); }
   /* dół wiersza: swój — serduszka i „Popraw”; cudzy — serduszko do klikania i „Ulubione”. wroc: dokąd wrócić po poprawce albo zalogowaniu */
   function dolWiersza(w, r, op, wroc) {
@@ -3544,8 +3549,9 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     let P = T.querySelector('.kaPodg'); if (!P) { P = el('div', 'kaPodg'); T.insertBefore(P, T.querySelector('.kaWyl')); }
     P.innerHTML = ''; R.forEach((q, j) => q.classList.toggle('wyb', j === i)); if (R[i]) R[i].scrollIntoView({ block: 'nearest' });
     const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = zamknijPodglad;
-    P.append(zx, el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [op.wlasny ? '' : w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) P.appendChild(el('div', 'kaCzNick', pod));
-    P.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, op, () => podglad(L, i, op, R));
+    const PZ = el('div', 'kaPzPrz');   /* tytuł, kategoria i tekst przewijają się razem — na stałe zostaje ✕ oraz ♥ i Popraw */
+    P.append(zx, PZ); PZ.appendChild(el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [op.wlasny ? '' : w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) PZ.appendChild(el('div', 'kaCzNick', pod));
+    PZ.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, op, () => podglad(L, i, op, R));
     O.nav = d => { const j = i + d; if (j >= 0 && j < L.length) podglad(L, j, op, R); }; }
   function zamknijPodglad() { const T = O.querySelector('.kaTresc'), P = T && T.querySelector('.kaPodg'); if (P) P.remove(); if (T) T.classList.remove('zPodg');
     O.querySelectorAll('.kaW.wyb').forEach(q => q.classList.remove('wyb')); O.nav = null; ROZW = false; osadz(); }
@@ -3577,8 +3583,9 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
       const pokaz = i => { const w = W[i]; T.classList.add('zPodg'); let P = T.querySelector('.psP'); if (!P) { P = el('div', 'psP'); T.appendChild(P); }
         P.innerHTML = ''; R.forEach((q, j) => q.classList.toggle('wyb', j === i)); R[i].scrollIntoView({ block: 'nearest' });
         const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = () => { P.remove(); T.classList.remove('zPodg'); R.forEach(q => q.classList.remove('wyb')); S.nav = null; };
-        P.append(zx, el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) P.appendChild(el('div', 'kaCzNick', pod));
-        P.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, {}, () => window.SZYBA_SERCA());
+        const PZ = el('div', 'kaPzPrz');   /* tytuł, nick i tekst przewijają się razem — na stałe ✕ oraz ♥ i Ulubione */
+        P.append(zx, PZ); PZ.appendChild(el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) PZ.appendChild(el('div', 'kaCzNick', pod));
+        PZ.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, {}, () => window.SZYBA_SERCA());
         S.nav = d => { const j = i + d; if (j >= 0 && j < W.length) pokaz(j); }; }; }); };
   window.KARTA_POLKI = k => k === 'Bez kategorii' ? GLOWNY : (POLKI.polki[k] || []);   /* numery półek kategorii — do szukania wierszy na dolnej desce */
   window.KARTA_OKNO = co => { if (co === 'pisz') return pisz();   /* osobna karta po prawej — lewa zostaje jak była */

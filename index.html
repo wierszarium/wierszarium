@@ -426,7 +426,7 @@ body.czyt #prawaKol { display: none !important; }
 <style>
 /* STRONY W JEDNYM WIERSZU („pseudo-tomik”): przy polu YouTube „−” · strona 1/3 · „+”; kreska ——— w tekście oddziela kartki */
 .strP { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
-.strP .strN { font: italic 15px Georgia, serif; color: #e9cd86; white-space: nowrap; }
+.strP .strN { display: none; }   /* bez napisu „strona 1/1” — same − i + */
 .strP button { flex: none; min-width: 38px; padding: 4px 10px; font-size: 18px; line-height: 1; }
 .strP button:disabled { opacity: .4; cursor: default; }
 </style>
@@ -836,7 +836,7 @@ function deskaTrzy() { const D = document.createElement('div'); D.className = 'd
   const W0 = aKatL ? (wierszeKat(aKatL), KAT_W.get(aKatL)) : null, W = W0 && W0.filter((w, i) => W0.findIndex(v => v.id === w.id) === i);   /* każdy wiersz raz */
   function srodek(w) { S.innerHTML = ''; if (!w) return; aWierszL = w.id; PW.l.querySelectorAll('.trzyW').forEach(x => x.classList.toggle('a', x.dataset.id === w.id));
     S.classList.add('trzyNoc'); noc(S, true); const Z = dz('trzyTr'); S.append(Z);   /* wiersz na tle nocy */
-    Z.append(dz('trzyTyt', w.tytul || 'bez tytułu')); if (w.nick) Z.append(dz('trzyNick', w.nick)); Z.append(dz('trzyTekst', w.tekst || ''));
+    const T = dz('trzyTekst'); T.append(dz('trzyTyt', w.tytul || 'bez tytułu')); if (w.nick) T.append(dz('trzyNick', w.nick)); T.append(dz('trzyWiersz', w.tekst || '')); Z.append(T);   /* tytuł i nick przewijają się razem z wierszem — na stałe zostaje tylko ♥ i Ulubione */
     const rz = dz('trzyDol'); Z.append(rz); if (window.KARTA_DOL) window.KARTA_DOL(w, rz); }
   if (!aKatL) { PW.l.appendChild(dz('trzyPusto', 'Wybierz kategorię')); S.classList.add('trzyNoc'); noc(S); }   /* nic nie wybrane: na środku nocny widok ze śniegiem */
   else if (!W) { PW.l.appendChild(dz('trzyPusto', 'Szukam wierszy…')); S.classList.add('trzyNoc'); noc(S); }
@@ -2852,7 +2852,7 @@ html.dzien .deska.trzyD { background: linear-gradient(180deg, rgba(70,40,15,.18)
 .trzyPusto { text-align: center; color: #8a5f2a; font: italic 16px Georgia, serif; margin-top: 18px; }
 .trzySrod { display: flex; flex-direction: column; min-height: 0; margin: 16px 18px 12px; background: rgba(62,44,30,.82); border-radius: 14px; padding: 22px 34px 16px; color: #f6ecd8; text-align: center; }
 .trzyTyt { font: italic 700 27px Georgia, serif; color: #f1d48a; } .trzyNick { font: italic 19px Georgia, serif; color: #d8b46a; margin-top: 2px; }
-.trzyTekst { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: 16px 0 12px; font: 21px/1.65 Georgia, serif; white-space: pre-wrap; } .trzyTekst::-webkit-scrollbar { display: none; }
+.trzyTekst { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin: 0 0 12px; font: 21px/1.65 Georgia, serif; } .trzyWiersz { white-space: pre-wrap; margin-top: 16px; } .trzyTekst::-webkit-scrollbar { display: none; }
 .trzyDol { display: flex; gap: 12px; justify-content: center; }
 .telLD .tasma, .telLD .strzP { display: none !important; }
 .telLista { position: absolute; left: 14px; right: 14px; top: 12px; bottom: 34px; overflow-y: auto; scrollbar-width: none; } .telLista::-webkit-scrollbar { display: none; }

@@ -387,6 +387,8 @@ body.czyt #prawaKol { display: none !important; }
   #pzSzyba .pzWyb .pzFun { opacity: 1; } #pzSzyba .pzWyb .pzZyc { opacity: 1; transform: none; }
   #pzSzyba .pzZyc::-webkit-scrollbar { width: 6px; } #pzSzyba .pzZyc::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
   #pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
+  #pzSzyba .pzWroc { position: absolute; top: 12px; left: 14px; z-index: 3; height: 34px; padding: 0 14px; border-radius: 17px; font: italic 700 15px Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
+  #pzSzyba .pzWroc:hover { background: rgba(80,50,20,.75); }
   #pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
   #pzSzyba .pzOk { cursor: pointer; }
   /* tabliczka Kontakt i tył szyby */
@@ -422,7 +424,7 @@ body.czyt #prawaKol { display: none !important; }
   body.tel #pzSzyba .pzOk { width: min(16vw, 64px); height: min(18.5vw, 74px); }
   body.tel #pzSzyba .pzOk svg { width: 16px; height: 16px; }
   body.tel #pzSzyba .pzPod { font-size: 11px; white-space: normal; line-height: 1.2; }
-  body.tel #pzSzyba .pzZyc { left: 12px !important; right: 12px; bottom: 12px; padding-right: 4px; }
+  body.tel #pzSzyba .pzZyc { left: 12px !important; right: 12px; bottom: 12px; padding-right: 4px; } body.tel #pzSzyba .pzZyc { scrollbar-width: none; } body.tel #pzSzyba .pzZyc::-webkit-scrollbar { display: none; }   /* telefon: większe litery, opis przewija się palcem, bez paska */
   body.tel #pzSzyba .pzFun { left: 12px; font-size: 13px; }
   body.tel #pzKontakt { inset: 58px 12px 12px; overflow-y: auto; align-items: flex-start; }
 </style>
@@ -1064,7 +1066,7 @@ function idz(cel, potem) {
 /* POZNAJMY SIĘ (pierwsza książka, na razie z folderu propozycje): klik nie otwiera książki, tylko szybę jak u bibliotekarki w tajnej bibliotece. Klik obok albo Esc zamyka. */
 /* trzy zdjęcia redakcji brane ze stron książki demo-poznajmy (bez kopiowania), od lewej, podpisane funkcją */
 function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz) return; const D = B.pz, R = document.createElement('div'); R.className = 'pzZdj'; $('pzSzyba').querySelector('h3').textContent = D.tytul || 'Poznajmy się'; const KT = $('pzKontakt'), KB = $('pzSzyba').querySelector('.pzKont'); KT.innerHTML = ''; if (D.kontakt && Array.isArray(D.kontakt.d)) { KT.appendChild(pzZyc(D.kontakt, 1.4)); KB.hidden = false; } else KB.hidden = true;
-  (D.redakcja || []).forEach(q => { const S = q.zyciorys || {}, f = q.funkcja || ''; if (!q.zdjecie) return; const d = document.createElement('figure'); d.innerHTML = '<img alt=""><figcaption></figcaption>'; d.firstChild.src = B.pzBaza + q.zdjecie; d.lastChild.textContent = f; d.firstChild.onclick = () => pzWybierz(d.firstChild, pzZyc(S, pzKrok($('pzSzyba').firstChild, D)), f); R.appendChild(d); });
+  (D.redakcja || []).forEach(q => { const S = q.zyciorys || {}, f = q.funkcja || ''; if (!q.zdjecie) return; const d = document.createElement('figure'); d.innerHTML = '<img alt=""><figcaption></figcaption>'; d.firstChild.src = B.pzBaza + q.zdjecie; d.lastChild.textContent = f; d.firstChild.onclick = () => pzWybierz(d.firstChild, pzZyc(S, document.body.classList.contains('tel') ? 1.35 : pzKrok($('pzSzyba').firstChild, D)), f); R.appendChild(d); });
   T.appendChild(R);
   /* Bibliotekarze — przyjaciele Wierszarium: 5 pustych okienek na piaskowym tle, w rogu każdego mały znaczek */
   const H = document.createElement('div'); H.className = 'pzBibT'; H.textContent = 'Opiekunowie Wierszarium'; T.appendChild(H); T.dataset.ok = 1; return;   /* okienka bibliotekarzy usunięte — zostaje sam napis pod zdjęciami */
@@ -1084,9 +1086,13 @@ function pzWybierz(img, Z, f) { const W = $('pzSzyba').firstChild; if (W.querySe
   const k = img.cloneNode(true); k.classList.add('pzKlon'); const x0 = r.left - rw.left, y0 = r.top - rw.top; k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; k.style.width = r.width + 'px'; k.style.height = r.height + 'px'; k.style.margin = 0;   /* bez nadpisywania tła — zdjęcie bibliotekarza zostaje */ W.appendChild(k);
   const T = document.body.classList.contains('tel'), X0 = T ? 12 : 40, Y0 = T ? 58 : 34;   /* telefon: mniejszy margines, życiorys pod zdjęciem (body.tel w stylach) */
   const P = document.createElement('div'); P.className = 'pzFun'; P.textContent = f || ''; P.style.top = (Y0 + r.height + (T ? 6 : 10)) + 'px'; P.style.width = (r.width + 4) + 'px';
-  Z.style.left = (40 + r.width + 28) + 'px'; if (T) Z.style.top = (Y0 + r.height + 34) + 'px'; W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
+  /* ZMIANA: sam życiorys na całe okno — bez zdjęcia w rogu i bez podpisu; powrót: „← wróć” (albo ✕) */
+  k.style.opacity = 0; k.style.pointerEvents = 'none'; P.style.display = 'none';
+  Z.style.left = (T ? 14 : 40) + 'px'; Z.style.right = (T ? 14 : 40) + 'px'; Z.style.top = (T ? 60 : 62) + 'px';
+  const wr = document.createElement('button'); wr.className = 'pzWroc'; wr.textContent = '← wróć'; wr.onclick = () => k.onclick(); W.appendChild(wr);
+  W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
   requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = X0 + 'px'; k.style.top = Y0 + 'px'; }));
-  k.onclick = () => { W.classList.remove('pzWyb'); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); img.style.visibility = ''; }, 520); }; }
+  k.onclick = () => { W.classList.remove('pzWyb'); wr.remove(); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); img.style.visibility = ''; }, 520); }; }
 /* życiorys ze strony książki; k — powiększenie liter, jedno dla wszystkich: największe, przy którym cały życiorys redaktor naczelnej (najdłuższy) mieści się bez przewijania */
 function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'pzZyc'; let start = false;
   (S.d || []).forEach(q => { const t = (q.r || []).map(x => x.t || '').join(''); if (!start && !t.trim()) return; start = true; const L = document.createElement('div'); L.className = 'pzL';

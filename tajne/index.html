@@ -117,6 +117,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #wrSzyba .wrFilm { position: relative; overflow: hidden; background: #000; }
 #wrSzyba .wrFilm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #wrSzyba .wrFilm .ytG { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } #wrSzyba .wrFilm .ytG svg { width: 18%; min-width: 40px; height: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+#wmKartka { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .35s; }
+#wmKartka.lapka { pointer-events: auto; } #wmKartka.lapka .wmKart { cursor: grab; }
+#wmKartka .wmKart { width: min(560px, 80vw); max-height: 74vh; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; padding: 22px 30px 26px; border-radius: 6px; background: linear-gradient(#3b2212, #22130a); border: 3px double #d8b46a; box-shadow: 0 18px 60px rgba(0,0,0,.65); text-align: center; font-family: Georgia, serif; }
+#wmKartka .wmKart::-webkit-scrollbar { display: none; }
+#wmKartka .wmNag { color: #d8b46a; font: italic 20px Georgia, serif; } #wmKartka .wmNr { color: #e8c77e; font: bold 44px/1.1 Georgia, serif; margin: 2px 0 12px; }
+#wmKartka .wmStr { background: #f3ead6; color: #2a1a0e; border-radius: 3px; padding: 22px 26px 26px; } #wmKartka .wmPusto { color: #8a7558; font: italic 22px Georgia, serif; padding: 40px 0; }
+#wmKartka .wmTyt { font: bold 26px Georgia, serif; } #wmKartka .wmNick { color: #6b4a2a; font: italic 17px Georgia, serif; margin: 6px 0 16px; }
+#wmKartka .wmTekst { white-space: pre-wrap; font: 18px/1.6 Georgia, serif; } #wmKartka .wrKreska { border-top-color: rgba(107,74,42,.5); }
+#wmKartka .wmFilm { position: relative; aspect-ratio: 16 / 9; margin: 14px auto 4px; overflow: hidden; background: #000; border-radius: 4px; } #wmKartka .wmFilm img, #wmKartka .wmFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+#wmKartka .wmFilm .ytG { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } #wmKartka .wmFilm .ytG svg { width: 16%; min-width: 40px; height: auto; }
 .wrKreska { width: 40%; margin: 16px auto; border-top: 1px solid rgba(216,180,106,.6); flex: none; }
 #wrSzyba .wrFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #wrSzyba .wrLewo { position: absolute; top: 12px; left: 14px; z-index: 3; display: flex; gap: 8px; }
@@ -992,8 +1002,8 @@ function wmDane() {
     .then(r => r.ok ? r.json() : []).catch(() => []).then(L => {
       const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +wrPole((q.document.fields || {}).count) || 0 })).filter(q => q.id.indexOf('wiersz-') === 0 && q.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);
       return Promise.all(ids.map(q => fetch(WR.baza + '/' + WR.kol + '/' + q.id.slice(7) + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
-        const w = { id: q.id.slice(7), serca: q.n }; ['tytul', 'nick', 'tekst', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = wrPole(d.fields[k]));
-        return w.usun || w.zgl || w.szkic || !String(w.tekst || '').trim() ? null : w; }).catch(() => null))).then(W => W.filter(Boolean).slice(0, 10)); }); }
+        const w = { id: q.id.slice(7), serca: q.n }; ['tytul', 'nick', 'tekst', 'yt', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = wrPole(d.fields[k]));
+        return w.usun || w.zgl || w.szkic || (!String(w.tekst || '').replace(/———————/g, '').trim() && !wrYtMa(w.yt)) ? null : w; }).catch(() => null))).then(W => W.filter(Boolean).slice(0, 10)); }); }
 function wierszeMiesiaca() {
   WM_TAB.forEach((sl, i) => { const c = document.createElement('canvas'); c.width = WM_W; c.height = WM_H; wmRysuj(c, i + 1, null);
     const tex = new THREE.CanvasTexture(c); tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); sl.c = c; sl.tex = tex;
@@ -1003,14 +1013,29 @@ function wierszeMiesiaca() {
     const T = new THREE.Group(); T.position.set(0, 0.6, 0); T.rotation.x = -0.28; G.add(T);
     bryla(sz + 0.08, wys + 0.08, 0.05, M.drewno, 0, wys / 2, -0.03, T); bryla(sz + 0.12, 0.05, 0.1, M.zloto, 0, -0.02, 0.02, T);
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(sz, wys), new THREE.MeshBasicMaterial({ map: tex, color: 0xd2c8b4 })); pl.position.set(0, wys / 2, 0.0); T.add(pl);
-    kolDod(sl.x, sl.z, 0.75, 0.75); WMP.push({ x: sl.x, z: sl.z, c, kat: sl.kat }); });
-  wmDane().then(W => WM_TAB.forEach((sl, i) => { wmRysuj(sl.c, i + 1, W[i] || null); sl.tex.needsUpdate = true; })); }
-const WMP = []; let wmAkt = null;
-function wmBlisko() { let n = null, dn = 2.3; if (stan === 'gra') WMP.forEach(P => { const dx = P.x - cX, dz = P.z - cZ, d = Math.hypot(dx, dz);   // tylko gdy stoisz przed tablicą i patrzysz na nią — idąc tyłem / odwrócony nic się nie pokazuje
+    kolDod(sl.x, sl.z, 0.75, 0.75); WMP.push({ x: sl.x, z: sl.z, c, kat: sl.kat, i }); });
+  wmDane().then(W => { WM_DANE = W; WM_TAB.forEach((sl, i) => { wmRysuj(sl.c, i + 1, W[i] || null); sl.tex.needsUpdate = true; }); }); }
+const WMP = []; let wmAkt = null, WM_DANE = [];
+function wmBlisko() { if (stan === 'wm') return; let n = null, dn = 2.3; if (stan === 'gra') WMP.forEach(P => { const dx = P.x - cX, dz = P.z - cZ, d = Math.hypot(dx, dz);   // tylko gdy stoisz przed tablicą i patrzysz na nią — idąc tyłem / odwrócony nic się nie pokazuje
     if (d < dn && (Math.sin(P.kat) * -dx + Math.cos(P.kat) * -dz) / (d || 1) > 0.35 && (-Math.sin(cAng) * dx - Math.cos(cAng) * dz) / (d || 1) > 0.2) { dn = d; n = P; } });
   if (n === wmAkt) return; wmAkt = n; let O = document.getElementById('wmKartka');
-  if (!O) { O = document.createElement('div'); O.id = 'wmKartka'; O.style.cssText = 'position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .35s'; const C = document.createElement('canvas'); C.style.cssText = 'max-width:80vw;max-height:72vh;width:auto;height:auto;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.65)'; O.appendChild(C); document.body.appendChild(O); }
-  if (!n) { O.style.opacity = 0; return; } const C = O.firstChild; C.width = n.c.width; C.height = n.c.height; C.getContext('2d').drawImage(n.c, 0, 0); O.style.opacity = 1; }
+  if (!O) { O = document.createElement('div'); O.id = 'wmKartka'; document.body.appendChild(O); }
+  if (!n) { O.style.opacity = 0; O.innerHTML = ''; return; }
+  /* POWIĘKSZENIE: prawdziwa kartka z tekstem — kółkiem przewija się od razu; E — łapka (mysz wolna, można kliknąć film) */
+  const w = WM_DANE[n.i], K = krEl('div', 'wmKart'); O.innerHTML = ''; O.appendChild(K);
+  K.append(krEl('div', 'wmNag', 'Najwięcej serduszek'), krEl('div', 'wmNr', (n.i + 1) + '.'));
+  const S = krEl('div', 'wmStr'); K.appendChild(S);
+  if (!w) S.appendChild(krEl('div', 'wmPusto', 'Czeka na wiersz'));
+  else { S.append(krEl('div', 'wmTyt', w.tytul || 'bez tytułu'), krEl('div', 'wmNick', (w.nick ? w.nick + '   ' : '') + '♥ ' + w.serca));
+    wrKartki(w).forEach((q, k) => { if (k) S.appendChild(krEl('div', 'wrKreska')); if (q.t.trim()) S.appendChild(krEl('div', 'wmTekst', q.t));
+      if (q.id) { const d = krEl('div', 'wmFilm'), im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + q.id + '/hqdefault.jpg'; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; const pr = krEl('span', 'ytG'); pr.innerHTML = YT_PRZYCISK; d.append(im, pr); S.appendChild(d);
+        pr.onclick = e => { e.stopPropagation(); d.querySelectorAll('img, .ytG').forEach(x => x.remove()); const adres = /^https?:$/.test(location.protocol) ? 'https://www.youtube.com/embed/' + q.id + '?autoplay=1' : 'https://www.wierszarium.pl/film.html?v=' + q.id;
+          d.insertAdjacentHTML('beforeend', '<iframe src="' + adres + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'); }; } }); }
+  K.scrollTop = 0; O.style.opacity = 1; }
+function wmLapka(wl) { const O = document.getElementById('wmKartka'), P = g('bPodp'); if (!O) return;   /* E przy tablicy: mysz wolna (łapka) — można kliknąć film; E albo Esc: z powrotem do chodzenia */
+  if (wl) { stan = 'wm'; O.classList.add('lapka'); zwolnijMysz(); P.textContent = 'E — wróć'; P.hidden = false; }
+  else { O.classList.remove('lapka'); O.innerHTML = ''; O.style.opacity = 0; wmAkt = null; P.hidden = true; pauza(); wejdz(); } }
+addEventListener('wheel', e => { if (!wmAkt || stan === 'mapa') return; const K = document.querySelector('#wmKartka .wmKart'); if (K && !(stan === 'wm' && e.target.closest && e.target.closest('.wmKart'))) K.scrollTop += e.deltaY; }, { passive: true });   /* kółko przewija powiększony wiersz */
 /* ===== KOT TABBY (z tajnej biblioteki — model i ruchy z kota z Pokoju Alicji: chodzi, siada, kładzie się, macha ogonem, mruga) =====
    Obchodzi hol dookoła i po drodze zagląda w wejścia 4 głównych korytarzy. Gdy podejdziesz blisko, patrzy na ciebie. */
 const hMat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o));
@@ -1781,6 +1806,7 @@ document.addEventListener('keydown', e => {
   if (stan === 'szafa') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); zamknijUI(); } return; }
   if (stan === 'karta') { if (e.code === 'Escape') { e.preventDefault(); wrZamknij(); } return; }   // przy pisaniu klawisze idą do pól
   if (stan === 'polka') { if (e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); renderer.domElement.style.cursor = ''; wrNad = null; gracz.G.visible = camStyle !== 'fps'; pauza(); wejdz(); } return; }   // od razu z powrotem do chodzenia (Spacja); pauza() pokazuje „Kliknij, aby wrócić” na wypadek, gdyby przeglądarka odmówiła zablokowania myszy
+  if (stan === 'wm') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); wmLapka(false); } return; }
   if (stan === 'ogl') { if (e.code === 'Escape' || e.code === 'KeyE') { e.preventDefault(); if (oglO) oglO.hidden = true; } return; }
   if (e.code === 'KeyQ' && stan !== 'lot' && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { const Ls = g('bLeg').querySelectorAll('.lgL'), L = Ls[WJ.wCzyt ? 1 : 0], o = L.hidden; Ls.forEach(x => x.hidden = true); L.hidden = !o; }   // legenda: w bibliotece swoja, w pokoju pisarzy swoja
   if (stan === 'lot' || stan === 'winda') return;
@@ -1794,6 +1820,7 @@ document.addEventListener('keydown', e => {
   if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
   if (e.code === 'Tab') { e.preventDefault(); if (WJ.wCzyt) return; camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; }
   if (e.code === 'KeyE' && WJ.wCzyt) { if (!KARTA) { WR.akt = null; krZaloz(); return; } usiadz(); return; }   /* bez karty: od razu karta do zalogowania, zamiast siadania do biurka, przy którym nic się nie zapisze */   // w pokoju E siada do biurka z każdego miejsca   // na wieży: E przy krześle — usiądź
+  if (e.code === 'KeyE' && wmAkt && !blisko) { wmLapka(true); return; }   /* przy tablicy „Najwięcej serduszek” */
   if (e.code === 'KeyE') { if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'ogl') otworzOgloszenia(); else if (blisko === 'szuflada') szufPanel(); else if (blisko === 'polka' && WR.przed) wrPolka(WR.przed); else if (blisko === 'bibl') { WR.akt = null; if (KARTA) bibPanel(); else { WR.uBibl = true; krZaloz(); } } } });
 document.addEventListener('keyup', e => { if (KL[e.code]) keys[KL[e.code]] = 0; });
 addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
@@ -1803,6 +1830,7 @@ function rozejrzyj() { blisko = null; let t = ''; if (Math.hypot(cX - WND.x, cZ 
   else if (Math.hypot(cX - SZUF_P.x, cZ - SZUF_P.z) < 1.8) { blisko = 'szuflada'; t = 'E — szuflada'; }
   else if (Math.abs(cX - (WN.x0 + WN.x1) / 2) < 2.6 && cZ > WN.z + 1.3 && cZ < WN.z + 4.5) { blisko = 'bibl'; t = KARTA ? 'E — bibliotekarka' : 'E — załóż kartę czytelnika'; }
   else if ((WR.przed = wrPrzed())) { blisko = 'polka'; t = 'E — półka'; }
+  else if (wmAkt) t = 'E — łapka';   /* przy powiększonej tablicy: łapką można kliknąć film */
   const P = g('bPodp'); P.textContent = t; P.hidden = !t || stan !== 'gra'; }
 
 /* ---------- pętla ---------- */
@@ -1828,7 +1856,7 @@ function petla() { requestAnimationFrame(petla); const dt = Math.min(clock.getDe
     const cx = NAK(cX), cy = NAK(cZ), wHolu = jestHol(cx, cy) ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;
     pokazStrefy(widoczne(cX, cZ));
     LAMPY.forEach(L => { const cel = Math.hypot(cX - L.x, cZ - L.z) < 17 ? 1 : 0; if (L.v === cel) return; L.v += Math.sign(cel - L.v) * Math.min(Math.abs(cel - L.v), dt * 2.5); L.m.material.color.copy(zgaszona).lerp(ciepla, L.v); });
-    if (stan === 'gra') rozejrzyj(); else if (stan === 'polka') { const P = g('bPodp'); P.textContent = 'Spacja — wyjdź'; P.hidden = false; } else g('bPodp').hidden = true; }
+    if (stan === 'gra') rozejrzyj(); else if (stan === 'polka') { const P = g('bPodp'); P.textContent = 'Spacja — wyjdź'; P.hidden = false; } else if (stan === 'wm') { const P = g('bPodp'); P.textContent = 'E — wróć'; P.hidden = false; } else g('bPodp').hidden = true; }
   }
   sniegTik(dt); szafaTik(dt); zegarTik(); para(dt); wmBlisko(); kotTick(KOT, dt); wrBliskie(dt); wrCeluj();
   if (bibl) { const bw = bibl.G.getWorldPosition(new V3()), dx = cX - bw.x, dz = cZ - bw.z, d = Math.hypot(dx, dz), H = bibl.P.head; const cel = d < 9 ? ogr(kat(Math.atan2(-dx, -dz), bibl.kat), -0.9, 0.9) : Math.sin(teraz * 0.4) * 0.25;

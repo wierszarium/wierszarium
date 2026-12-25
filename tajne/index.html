@@ -806,8 +806,8 @@ LAB.tematy.forEach(T => { const [x, y] = T.korzen;
   const sr = kr.reduce((a, k) => (k.x - sx) ** 2 + (k.y - sy) ** 2 < (a.x - sx) ** 2 + (a.y - sy) ** 2 ? k : a, kr[0]);   // napis na mapie w środku tematu, nie przy wejściu
   m.rotation.x = -Math.PI / 2; m.position.set(KS(sr.x), KH + 0.5, KS(sr.y)); NAP_MAPA.add(m);
   let d = null; if (y === -HY - 1 && x >= -HX && x < HX) d = [0, -1]; else if (y === HY && x >= -HX && x < HX) d = [0, 1]; else if (x === -HX - 1) d = [-1, 0]; else if (x === HX) d = [1, 0];
-  if (!d) return; if (ZAKAT.has(klucz(x, y)) && klucz(x, y) !== '1,-3') return;   // zakątek: nad wnęką jeden napis (niżej), nad szafą żadnego
-  const s = tabliczka(klucz(x, y) === '1,-3' ? 'Ogłoszenia' : T.nazwa, 3.4, 0.66), pol = (d[0] ? KW(x) : KW(y)) / 2, od = WNEKA.has(klucz(x, y)) ? pol + WN.wy + WT / 2 + 0.03 : ZAKAT.has(klucz(x, y)) ? pol + WT / 2 + 0.03 : pol - 0.05; s.position.set(KS(x) - d[0] * od, 4.4, KS(y) - d[1] * od); s.rotation.y = Math.atan2(-d[0], -d[1]); dodaj(s, 4); });
+  if (!d) return; if (ZAKAT.has(klucz(x, y))) return;   // zakątki bez napisów (dawne „Ogłoszenia” usunięte)   // zakątek: nad wnęką jeden napis (niżej), nad szafą żadnego
+  const s = tabliczka(T.nazwa, 3.4, 0.66), pol = (d[0] ? KW(x) : KW(y)) / 2, od = WNEKA.has(klucz(x, y)) ? pol + WN.wy + WT / 2 + 0.03 : ZAKAT.has(klucz(x, y)) ? pol + WT / 2 + 0.03 : pol - 0.05; s.position.set(KS(x) - d[0] * od, 4.4, KS(y) - d[1] * od); s.rotation.y = Math.atan2(-d[0], -d[1]); dodaj(s, 4); });
 { const s = tabliczka('Biblioteka Wierszarium', 6.4, 0.66); s.position.set((WN.x0 + WN.x1) / 2, 4.4, WN.z + WN.wy + WT / 2 + 0.03); dodaj(s, 4); }   // nad wnęką bibliotekarki
 /* ZEGAR ze wskazówkami nad napisem „Biblioteka Wierszarium” (jak zegar na półce Wierszarium): tarcza z cyframi, złota obręcz, wskazówki godzinowa, minutowa i sekundowa — czas z komputera czytelnika */
 let ZEGAR = null;
@@ -1244,7 +1244,7 @@ function otworzOgloszenia() { stan = 'ogl'; zwolnijMysz(); g('bPodp').hidden = t
   const pokaz = () => { const W = oglO.firstChild; W.classList.remove('pzObr1', 'pzObr2'); delete W.dataset.obr; oglRysuj(0); oglO.hidden = false; W.style.animation = 'none'; void W.offsetWidth; W.style.animation = ''; };
   if (oglD) return pokaz();
   fetch(OGL_BAZA + 'ogloszenia.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(o => { if (!o || !Array.isArray(o.strony)) { pauza(); return; } oglD = o; while (oglD.strony.length < 2) oglD.strony.push({ d: [] }); if (stan === 'ogl') pokaz(); }); }
-oglModel();
+/* oglModel(); — OGŁOSZENIA usunięte z holu (pulpit i tablica) */
 /* ===== SZUFLADA BIBLIOTEKARKI: komoda na prawej ścianie holu obok wnęki (ściana Czasu). Nad nią napis-zachęta, tabliczka „Szuflada” i żywa liczba szkiców.
    E — lista szkiców (wiersze oddane do szuflady: szkic = true, bez półki); klik czyta, z kartą „Dokończ” — kartka pisania z tekstem szkicu, wybór kategorii, na półkę z dopiskiem „początek: nick”.
    Szkic zostaje w szufladzie dla następnych; usuwa go tylko autor (z karty). ===== */
@@ -1786,14 +1786,13 @@ document.addEventListener('keydown', e => {
   if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && stan === 'gra' && !WJ.wCzyt && !e.repeat) { e.preventDefault(); pokazKierunek(); return; }   // którędy do głównego korytarza
   if (stan !== 'gra') return; if (KL[e.code]) { keys[KL[e.code]] = 1; if (e.code === 'Space') e.preventDefault(); }
   if (e.code === 'Tab') { e.preventDefault(); if (WJ.wCzyt) return; camStyle = camStyle === 'tps' ? 'fps' : 'tps'; gracz.G.visible = camStyle !== 'fps'; }
-  if (e.code === 'KeyE' && WJ.wCzyt) { usiadz(); return; }   // w pokoju E siada do biurka z każdego miejsca   // na wieży: E przy krześle — usiądź
+  if (e.code === 'KeyE' && WJ.wCzyt) { if (!KARTA) { WR.akt = null; krZaloz(); return; } usiadz(); return; }   /* bez karty: od razu karta do zalogowania, zamiast siadania do biurka, przy którym nic się nie zapisze */   // w pokoju E siada do biurka z każdego miejsca   // na wieży: E przy krześle — usiądź
   if (e.code === 'KeyE') { if (blisko === 'szafa') otworzSzafe(); else if (blisko === 'ogl') otworzOgloszenia(); else if (blisko === 'szuflada') szufPanel(); else if (blisko === 'polka' && WR.przed) wrPolka(WR.przed); else if (blisko === 'bibl') { WR.akt = null; if (KARTA) bibPanel(); else { WR.uBibl = true; krZaloz(); } } } });
 document.addEventListener('keyup', e => { if (KL[e.code]) keys[KL[e.code]] = 0; });
 addEventListener('blur', () => Object.keys(keys).forEach(k => keys[k] = 0));
 let blisko = null;
 function rozejrzyj() { blisko = null; let t = ''; if (Math.hypot(cX - WND.x, cZ - WND.z) < 3.0) { t = 'Stań na platformie — winda do pokoju pisarzy'; }   // przed windą: podpowiedź
   else if (Math.hypot(cX - (SZ.x + SZ.fx * 1.7), cZ - (SZ.z + SZ.fz * 1.7)) < 1.7) { blisko = 'szafa'; t = 'E — szafa grająca'; }
-  else if (Math.hypot(cX - OGL_P.x, cZ - OGL_P.z) < 1.8) { blisko = 'ogl'; t = 'E — Ogłoszenia'; }
   else if (Math.hypot(cX - SZUF_P.x, cZ - SZUF_P.z) < 1.8) { blisko = 'szuflada'; t = 'E — szuflada'; }
   else if (Math.abs(cX - (WN.x0 + WN.x1) / 2) < 2.6 && cZ > WN.z + 1.3 && cZ < WN.z + 4.5) { blisko = 'bibl'; t = KARTA ? 'E — bibliotekarka' : 'E — załóż kartę czytelnika'; }
   else if ((WR.przed = wrPrzed())) { blisko = 'polka'; t = 'E — półka'; }
@@ -1816,7 +1815,7 @@ function petla() { requestAnimationFrame(petla); const dt = Math.min(clock.getDe
   else if (stan !== 'mapa' && stan !== 'droga' && stan !== 'pokaz') {
     bliskieT -= dt; if (bliskieT <= 0) { bliskieT = 0.25; bliskie(); }
     if (stan === 'gra') { update(dt); windaTik(dt); } else if (stan === 'siedzi') kameraCz(); else if (stan !== 'polka' && stan !== 'karta') kamera(4.6);
-    if (WJ.wCzyt) { czSniegTik(dt); lampaG.position.set(cX, PODL + 3.4, cZ); if (stan === 'gra') { const P = g('bPodp'); P.textContent = Math.hypot(cX - WND.x, cZ - WND.z) < 3.0 ? 'Stań na platformie — winda w dół' : 'E — usiądź'; P.hidden = false; } else if (stan === 'siedzi') { const P = g('bPodp'); P.textContent = document.pointerLockElement ? 'F — kursor · E — wstań' : 'klik w laptop · F — rozejrzyj się'; P.hidden = false; } }   // na wieży
+    if (WJ.wCzyt) { czSniegTik(dt); lampaG.position.set(cX, PODL + 3.4, cZ); if (stan === 'gra') { const P = g('bPodp'); P.textContent = Math.hypot(cX - WND.x, cZ - WND.z) < 3.0 ? 'Stań na platformie — winda w dół' : KARTA ? 'E — usiądź' : 'E — załóż kartę czytelnika'; P.hidden = false; } else if (stan === 'siedzi') { const P = g('bPodp'); P.textContent = document.pointerLockElement ? 'F — kursor · E — wstań' : 'klik w laptop · F — rozejrzyj się'; P.hidden = false; } }   // na wieży
     if (!WJ.wCzyt) {   // przy półce kamera stoi przed regałem
     lampaG.position.set(cX, 3.4, cZ);
     const cx = NAK(cX), cy = NAK(cZ), wHolu = jestHol(cx, cy) ? 1 : 0; mgla += (wHolu - mgla) * Math.min(1, dt * 1.5); scene.fog.near = 14 + 12 * mgla; scene.fog.far = 44 + 31 * mgla;

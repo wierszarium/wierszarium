@@ -927,7 +927,7 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     [['Moje\nwiersze', 'w bibliotece', '#1f3a5a', 'moje'], ['Pisz wiersz', 'do biblioteki', '#234a2e', 'pisz']].forEach(([tytul, autor, kolor, co]) => {
       const el = document.createElement('div'); el.className = 'tom'; el.title = tytul; el.appendChild(okladkaEl({ tytul, autor, kolor }));
       el.onclick = () => { if (window.KARTA_OKNO) window.KARTA_OKNO(co); }; R.appendChild(el); });
-    const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Biblioteka Wierszarium'; if (!document.body.classList.contains('tel')) R.appendChild(t);   /* telefon: bez tabliczki „Biblioteka Wierszarium” */
+    /* tabliczka „Biblioteka Wierszarium” usunięta (komputer i telefon) */
     if (document.body.classList.contains('tel')) {   /* TELEFON: górna deska przewija się palcem — w środku dwie książki, w tył tabliczka „Ulubione”, w przód „Załóż kartę” */
       R.classList.add('telTrzy'); const sL = document.createElement('div'), sM = document.createElement('div'), sR = document.createElement('div');
       sL.className = 'telStr telL'; sM.className = 'telStr telM'; sR.className = 'telStr telR'; sM.append(...R.querySelectorAll(':scope > .tom')); R.prepend(sL, sM, sR);
@@ -3180,6 +3180,7 @@ body:not(.glowna) .wygP { display: none; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaDane { text-align: center; color: #f5ecd8; font: 17px Georgia, serif; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaDane b { color: #f1d48a; letter-spacing: 1px; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaLista { max-height: 44vh; overflow: auto; margin: 14px 0 6px; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaW { display: flex; gap: 10px; align-items: baseline; padding: 9px 12px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); color: #f5ecd8; font: 16px Georgia, serif; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* długi tytuł: jedna linijka z „…”, ✕ i ♥ zostają w rzędzie */
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaW i { color: rgba(241,212,138,.8); font: italic 14px Georgia, serif; margin-left: auto; white-space: nowrap; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.szer { width: min(680px, 94vw); }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaPol { display: flex; gap: 10px; margin-bottom: 10px; }
@@ -3205,9 +3206,10 @@ body:not(.glowna) .wygP { display: none; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.obr1 { animation: kaObr1 .22s ease-in forwards; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaOkno.obr2 { animation: kaObr2 .22s ease-out; }
 @keyframes kaObr1 { to { transform: scaleX(0); } } @keyframes kaObr2 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaNag { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 0; color: #f1d48a; font: italic 700 18px Georgia, serif; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaNag i { font: italic 15px Georgia, serif; color: rgba(241,212,138,.75); }
-:is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik { cursor: pointer; flex-wrap: wrap; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik:hover { background: rgba(216,180,106,.16); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik { cursor: pointer; flex-wrap: wrap; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik:has(> .kaZdejmij) { flex-wrap: nowrap; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.klik:hover { background: rgba(216,180,106,.16); }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaS { color: #fff; } .srH { color: #e0443a; font-size: 1.35em; line-height: 0; margin-right: 3px; vertical-align: -1px; } .kaRz .srH, .wrDol .srH { color: inherit; font-size: inherit; margin-right: 4px; vertical-align: 0; }   /* na listach: czerwone, większe serce + biała liczba; w przyciskach na dole bez zmian */
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaS { color: #e0443a; font: 14px Georgia, serif; white-space: nowrap; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaS.zero { opacity: .55; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaRz .kaS { font-size: 16px; }
-:is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaZdejmij { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; font: 15px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaZdejmij { flex: none; align-self: center; width: auto; height: auto; margin: -4px -2px; padding: 0 2px; border: 0; background: none; border-radius: 0; font: 14px/1 Georgia, serif; color: #f1d48a; opacity: .75; cursor: pointer; }   /* mały ✕ bez ramki — wiersz listy tej samej wysokości co w Mojej karcie */ :is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaZdejmij:hover { opacity: 1; color: #fff; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaW .kaTekst { display: none; flex-basis: 100%; margin-top: 8px; white-space: pre-wrap; font: 16px/1.55 Georgia, serif; color: #f5ecd8; user-select: text; cursor: text; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.otw .kaTekst { display: block; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaBtn.usun { background: rgba(120,30,25,.55); color: #ffd2c2; border-color: rgba(230,140,120,.6); }
 .kaBrak { align-self: center; margin: 0 auto; padding: 40px 0; color: rgba(90,58,30,.7); font: italic 18px Georgia, serif; white-space: nowrap; } html:not(.dzien) .kaBrak { color: rgba(241,212,138,.7); }
@@ -3251,7 +3253,7 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaWyl.kaUsunK, :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaWyl.kaUsunK { right: auto; left: 14px; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaWyl.kaUsunK { left: 10px; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaWyl:hover { color: #f1d48a; text-decoration: underline; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaWyl { font-size: 12px; right: 10px; bottom: 6px; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaX svg { width: 16px; height: 16px; display: block; margin: auto; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaX svg { width: 13px; height: 13px; }
-:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaTresc.zPodg .kaLista { flex: none; max-height: 68px; }   /* przy otwartym wierszu u góry zostają dwa tytuły (reszta się przewija) */ :is(#kaSzyba, #kaPisz, #psSzyba) .kaTresc.zPodg .kaWyl { display: none; }
+:is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaTresc.zPodg .kaLista { display: none; } :is(#kaSzyba, #kaPisz, #psSzyba).wPolce .kaTresc.zPodg .kaPodg { margin-top: 2px; }   /* otwarty wiersz na cały panel — u góry tylko nagłówek (nick / Ulubione) i ↗; ✕ wraca do listy */ :is(#kaSzyba, #kaPisz, #psSzyba) .kaTresc.zPodg .kaWyl { display: none; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaW.wyb { background: rgba(216,180,106,.3) !important; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaPodg { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 8px; padding: 10px 14px 8px; border-radius: 8px; background: rgba(20,12,6,.28); border: 1px solid rgba(216,180,106,.45); animation: kaPodgWej .35s ease-out; }
 @keyframes kaPodgWej { from { opacity: 0; transform: translateY(-6px); } }
@@ -3275,10 +3277,10 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
   border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
 #psSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
 #psSzyba .pzX:hover { background: rgba(80,50,20,.75); } #psSzyba h3 { margin: 0 0 14px; text-align: center; font: italic 700 30px Georgia, serif; color: #f1d48a; }
-#psSzyba .psT { flex: 1; min-height: 0; display: flex; flex-direction: column; } #psSzyba .psL { flex: 1; min-height: 0; overflow: auto; } #psSzyba .psT.zPodg .psL { flex: none; max-height: 132px; }
+#psSzyba .psT { flex: 1; min-height: 0; display: flex; flex-direction: column; } #psSzyba .psL { flex: 1; min-height: 0; overflow: auto; } #psSzyba .psT.zPodg .psL { flex: none; max-height: 132px; } body:not(.tel) #psSzyba .psT.zPodg .psL { display: none; }   /* komputer: otwarty wiersz na cały panel (telefon bez zmian) */
 #psSzyba .psW { display: flex; gap: 12px; align-items: baseline; padding: 9px 14px; margin-bottom: 6px; border-radius: 8px; background: rgba(20,12,6,.3); color: #f5ecd8; font: 17px Georgia, serif; cursor: pointer; }
 #psSzyba .psW:hover { background: rgba(216,180,106,.16); } #psSzyba .psW.wyb { background: rgba(216,180,106,.3); } #psSzyba .psW b { color: #f1d48a; font: italic 700 16px Georgia, serif; min-width: 1.6em; }
-#psSzyba .psW i { margin-left: auto; color: #ff8a7a; font: 15px Georgia, serif; white-space: nowrap; } #psSzyba .psPusto { text-align: center; padding: 30px 0; color: rgba(245,236,216,.7); font: italic 17px Georgia, serif; }
+#psSzyba .psW i { margin-left: auto; color: #fff; font: 15px Georgia, serif; white-space: nowrap; } #psSzyba .psPusto { text-align: center; padding: 30px 0; color: rgba(245,236,216,.7); font: italic 17px Georgia, serif; }
 #psSzyba .psP { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; padding: 12px 18px 10px; border-radius: 10px; background: rgba(20,12,6,.28); border: 1px solid rgba(216,180,106,.45); animation: kaPodgWej .35s ease-out; }
 #psSzyba .psP .kaCzTekst { flex: 1; min-height: 0; overflow: auto; max-height: none; } #psSzyba .psP .kaRz { margin: 8px 0 0; } body:not(.tel) #psSzyba .psP .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }   /* telefon: pełne przyciski jak w karcie */
 /* TELEFON: Moja karta, Ulubione i czytanie wiersza — duże okno jak w „Najwięcej serduszek” */
@@ -3395,14 +3397,14 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     else { if (!r0.ok) throw r0.status; const n = +pole((await r0.json()).fields.n) || 1, d = { lista, dowod: await has(n), klucz: await slad(await has(n + 1)), n: n + 1, zmiana: Date.now() };
       const r = await fetch(dokP + Object.keys(d).map(k => '&updateMask.fieldPaths=' + k).join(''), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: pola(d) }) }); if (!r.ok) throw r.status; } }
   function ulPrzelacz(id) { const byl = ULUB.includes(id); ULUB = byl ? ULUB.filter(x => x !== id) : ULUB.concat([id]); return ulZapisz().then(() => polKopia()).catch(e => { ULUB = byl ? ULUB.concat([id]) : ULUB.filter(x => x !== id); throw e; }); }
-  const serca = (id, el) => fetch(BAZA + '/liczniki/wiersz-' + id + '?key=' + KL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count, n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); el.textContent = '♥ ' + n; el.classList.toggle('zero', !n); }).catch(() => {});
+  const serca = (id, el) => fetch(BAZA + '/liczniki/wiersz-' + id + '?key=' + KL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count, n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); el.innerHTML = '<span class="srH">♥</span>' + n; el.classList.toggle('zero', !n);   /* serce czerwone i większe, liczba biała */ }).catch(() => {});
   const odm = n => n === 1 ? '1 wiersz' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? n + ' wierszy'.replace('wierszy', 'wiersze') : n + ' wierszy';
   const nazwaT = t => t === 'Główny korytarz' ? 'Bez kategorii' : t;
   function obroc(fn) { const W = O.querySelector('.kaOkno'); W.classList.add('obr1'); setTimeout(() => { fn(); W.classList.remove('obr1'); W.classList.add('obr2'); setTimeout(() => W.classList.remove('obr2'), 230); }, 220); }   /* karta obraca się jak kartka */
   /* TYŁ KARTY: ulubione; klik w wiersz — rozwija tekst, ✕ — zdejmuje z ulubionych; na dole „Usuń kartę” */
   function tyl(fokus) { if (!KARTA) return zaloz(); const T = okno('Ulubione'); O.querySelector('.kaOkno').classList.add('pelne');   /* ULUBIONE: osobne okno z tabliczki „Ulubione” (dawniej tył karty) */
     const nag = el('div', 'kaNag'), ile = el('i'); nag.append(el('span', null, KARTA.nick), ile); const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam…'));
-    T.append(nag, L);
+    T.append(L);   /* sam napis „Ulubione” u góry — bez linijki z nickiem i liczbą wierszy */
     const pusto = () => { L.innerHTML = ''; L.appendChild(el('div', 'kaPusto', 'Jeszcze nic tu nie ma. Przy czytaniu wiersza w bibliotece kliknij „Ulubione”.')); ile.textContent = ''; };
     (ULUB ? Promise.resolve(ULUB) : ulWczytaj()).then(ids => { if (!L.isConnected) return; L.innerHTML = ''; const lista = ids.slice().reverse(); if (!lista.length) return pusto(); let n = 0;
       lista.forEach(id => { const rz = el('div', 'kaW klik'); rz.hidden = true; L.appendChild(rz);
@@ -3430,7 +3432,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
         if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); wyloguj(); zle('Karta usunięta.'); setTimeout(zamknij, 1500);
       } catch (e) { us.disabled = false; zle(e === 403 ? 'Firebase nie pozwala usunąć — trzeba zaktualizować reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); } }; }
   function moje(fokus, otworz) { if (!KARTA) return zaloz(); W_POLCE = true; TRYB = 'moje';
-    const T = okno('Moja karta'), d = el('div', 'kaDane'); O.querySelector('.kaOkno').classList.add('pelne');   /* Ulubione mają teraz własną tabliczkę na półce — w karcie tylko moje wiersze */ d.innerHTML = '<b>' + KARTA.nick.replace(/[<>&]/g, '') + '</b>';   /* bez numeru karty */ T.appendChild(d);
+    const T = okno(KARTA.nick.replace(/[<>&]/g, '')), d = el('div', 'kaDane');   /* nagłówek = sam nick (zamiast „Moja karta”) */ O.querySelector('.kaOkno').classList.add('pelne');   /* Ulubione mają teraz własną tabliczkę na półce — w karcie tylko moje wiersze */ /* osobnej linijki z nickiem już nie ma — więcej miejsca na listę */
     const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam Twoich wierszy…')); T.appendChild(L);
     const wy = el('button', 'kaWyl', 'wyloguj się'); wy.onclick = () => { wyloguj(); zamknij(); }; T.appendChild(wy);
     const us = el('button', 'kaWyl kaUsunK', 'usuń kartę'); us.onclick = () => obroc(usunPanel); T.appendChild(us);   /* przeniesione z dawnego tyłu karty (Ulubione) */   /* mały napis w prawym dolnym rogu karty */
@@ -3613,7 +3615,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     S.hidden = false; const Wn = S.firstChild; window.szerTytulu(Wn); Wn.style.animation = 'none'; void Wn.offsetWidth; Wn.style.animation = '';
     const T = S.querySelector('.psT'); T.innerHTML = ''; T.classList.remove('zPodg'); S.nav = null; const L = el('div', 'psL'); L.appendChild(el('div', 'psPusto', 'Liczę serduszka…')); T.appendChild(L);
     najSerca().then(W => { L.innerHTML = ''; if (!W.length) { L.appendChild(el('div', 'psPusto', 'Jeszcze nikt nie dał serduszka.')); return; }
-      const R = W.map((w, i) => { const r = el('div', 'psW'); r.append(el('b', null, (i + 1) + '.'), el('span', null, (w.tytul || 'bez tytułu') + (w.nick ? ' — ' + w.nick : '')), el('i', null, '♥ ' + w.serca)); r.onclick = () => pokaz(i); L.appendChild(r); return r; });
+      const R = W.map((w, i) => { const r = el('div', 'psW'); r.append(el('b', null, (i + 1) + '.'), el('span', null, (w.tytul || 'bez tytułu') + (w.nick ? ' — ' + w.nick : '')), (q => { q.innerHTML = '<span class="srH">♥</span>' + (+w.serca || 0); return q; })(el('i'))); r.onclick = () => pokaz(i); L.appendChild(r); return r; });
       const pokaz = i => { const w = W[i]; T.classList.add('zPodg'); let P = T.querySelector('.psP'); if (!P) { P = el('div', 'psP'); T.appendChild(P); }
         P.innerHTML = ''; R.forEach((q, j) => q.classList.toggle('wyb', j === i)); R[i].scrollIntoView({ block: 'nearest' });
         const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = () => { P.remove(); T.classList.remove('zPodg'); R.forEach(q => q.classList.remove('wyb')); S.nav = null; };

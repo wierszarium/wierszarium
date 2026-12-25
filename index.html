@@ -2205,7 +2205,7 @@ function redWczytaj() { return Promise.all(RED.map(r => { const c = new AbortCon
   return fetch(RED_BAZA + r.folder + '/' + (r.plik || 'ksiazka.json'), { cache: 'no-cache', signal: c.signal }).then(x => x.ok ? x.json() : null).then(o => { if (r.plik === 'poznajmy.json') return pzKsiazka(r, o); const B = o && typeof o === 'object' ? (o.format === 'ksiazka' ? o.ksiazka : o) : null;
     if (!B || typeof B !== 'object' || !Array.isArray(B.strony) || !B.strony.length) return null; delete B.zew; delete B.demo; B.id = r.id; return norma(B); }).catch(() => null).finally(() => clearTimeout(t)); })); }
 function pzKsiazka(r, o) { if (!o || typeof o !== 'object' || !Array.isArray(o.redakcja)) return null;
-  const B = { id: r.id, tytul: o.tytul || 'Poznajmy się', napis: o.napis || '', autor: o.autor || 'Redakcja Wierszarium', kolor: o.kolor || '#3b2a55', format: 'pion', strony: [{ typ: 'tekst', t: '', f: 13, sr: true, ob: [], d: [{ r: [] }] }] };
+  const B = { id: r.id, tytul: 'Info - projekt', napis: o.napis || '',   /* okładka: „Info - projekt” (w środku zakładki Info · Poznajmy się · Kontakt) — poznajmy.json bez zmian */ autor: o.autor || 'Redakcja Wierszarium', kolor: o.kolor || '#3b2a55', format: 'pion', strony: [{ typ: 'tekst', t: '', f: 13, sr: true, ob: [], d: [{ r: [] }] }] };
   const N = norma(B); N.pz = o; N.pzBaza = RED_BAZA + r.folder + '/'; return N; }
 function redNaPolke(W) { const nowe = (W || []).filter(B => B && !KS.some(x => x.id === B.id)); if (!nowe.length) return false; KS.push(...nowe);
   const ids = RED.map(r => r.id).filter(id => KS.some(B => B.id === id)); if (!RZ.length) RZ.push({ n: '', k: [] }); RZ[0].k = ids.concat(RZ[0].k.filter(id => !ids.includes(id))); return true; }

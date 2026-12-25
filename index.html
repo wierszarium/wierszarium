@@ -186,6 +186,9 @@
   body.telEd #telNapis { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; padding: 30px; text-align: center; font: 700 22px Georgia, serif; color: var(--zloto); }
   body.tel #polka { padding: 24px 8px 40px; } body.tel #polka h1 { font-size: 22px; margin-bottom: 22px; }
   body.tel .rzad { gap: 46px 24px; padding: 0 10px 46px; min-height: 230px; background: repeating-linear-gradient(180deg, transparent 0 208px, #1c0f07 208px 212px, #5a3520 212px 226px, #2e190d 226px 230px); }
+  body.tel .rzad.telTrzy { flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding-left: 0; padding-right: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  body.tel .rzad.telTrzy::-webkit-scrollbar { display: none; }
+  body.tel .rzad.telTrzy > .telStr { flex: 0 0 100%; position: relative; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; gap: 24px; min-height: 184px; }
   body.tel .tom { width: 130px; height: 184px; font-size: 4.73px; } body.tel .tom:hover { transform: none; }
   body.tel .tabl { top: 205px; left: 14px; }
   body.tel .ytP.yt2 { top: 435px; right: 14px; }   /* telefon: YouTube na desce drugiej półki (Księga gości + Historia), serduszko Ulubione zostaje na pierwszej */
@@ -913,6 +916,10 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
       const el = document.createElement('div'); el.className = 'tom'; el.title = tytul; el.appendChild(okladkaEl({ tytul, autor, kolor }));
       el.onclick = () => { if (window.KARTA_OKNO) window.KARTA_OKNO(co); }; R.appendChild(el); });
     const t = document.createElement('div'); t.className = 'tabl'; t.style.cursor = 'default'; t.textContent = 'Biblioteka Wierszarium'; if (!document.body.classList.contains('tel')) R.appendChild(t);   /* telefon: bez tabliczki „Biblioteka Wierszarium” */
+    if (document.body.classList.contains('tel')) {   /* TELEFON: górna deska przewija się palcem — w środku dwie książki, w tył tabliczka „Ulubione”, w przód „Załóż kartę” */
+      R.classList.add('telTrzy'); const sL = document.createElement('div'), sM = document.createElement('div'), sR = document.createElement('div');
+      sL.className = 'telStr telL'; sM.className = 'telStr telM'; sR.className = 'telStr telR'; sM.append(...R.querySelectorAll(':scope > .tom')); R.prepend(sL, sM, sR);
+      requestAnimationFrame(() => { R.scrollLeft = sM.offsetLeft; }); }
     P.insertBefore(R, P.firstChild);
     const u = P.querySelector('.ulP'); if (u) R.appendChild(u);   /* Ulubione przenosimy na górną deskę */
     P.querySelectorAll('.rzad:not([data-karty]) > .tabl').forEach(t => t.remove()); }   /* bez znaczka YouTube i bez tabliczki „Przykładowe książki” na dolnej desce */
@@ -2943,12 +2950,16 @@ html.dzien .deska.trzyD { background: linear-gradient(180deg, rgba(70,40,15,.18)
   const odR = (n, R) => { let x = 0; while (n && n !== R) { x += n.offsetLeft; n = n.offsetParent; } return n === R ? x : null; };   /* pozycja z układu, nie z ekranu — wjazd książek nie przesuwa tabliczek */
   function ustaw() { const P = document.getElementById('polka'), rz = P && !P.hidden ? [...document.querySelectorAll('#regal > .rzad')] : [];
     const R = rz.find(r => r.dataset.karty) || null;   /* Ogłoszenia: górna deska, po lewej przed pierwszą książką (nad skrzatem) */
-    if (!R) { if (el.parentNode) el.remove(); } else { if (el.parentNode !== R) R.appendChild(el); el.hidden = false; lancuch();
+    const TS = R && R.classList.contains('telTrzy');   /* telefon: tabliczki na swoich stronach przewijanej deski, na środku */
+    if (TS) { const sL = R.querySelector('.telL'); if (el.parentNode !== sL) sL.appendChild(el); el.hidden = false; lancuch(); el.style.left = (sL.clientWidth / 2 - el.offsetWidth / 2) + 'px'; }
+    else if (!R) { if (el.parentNode) el.remove(); } else { if (el.parentNode !== R) R.appendChild(el); el.hidden = false; lancuch();
       const T = [...R.querySelectorAll('.tom')], lewy = Math.min(...T.map(t => { const x = odR(t, R); return x == null ? 1e9 : x; })), w = el.offsetWidth;
       el.style.left = (lewy / 2 - w / 2) + 'px'; el.hidden = lewy < w + 24; }
     const KT = window.KARTA_TABL, G = rz.find(r => r.dataset.karty) || null;
     const PA = window.KARTA_PANI; if (PA && !G && PA.parentNode) PA.remove();
-    if (KT) { if (!G) { if (KT.parentNode) KT.remove(); } else { if (KT.parentNode !== G) G.appendChild(KT); KT.hidden = false; if (KT.lancuch) KT.lancuch();
+    if (KT && TS) { const sR = G.querySelector('.telR'); if (KT.parentNode !== sR) sR.appendChild(KT); KT.hidden = false; if (KT.lancuch) KT.lancuch(); KT.style.left = (sR.clientWidth / 2 - KT.offsetWidth / 2) + 'px';
+      if (PA) { if (PA.parentNode !== sR) sR.appendChild(PA); PA.style.left = (sR.clientWidth / 2 - 86.5) + 'px'; PA.hidden = false; } }
+    else if (KT) { if (!G) { if (KT.parentNode) KT.remove(); } else { if (KT.parentNode !== G) G.appendChild(KT); KT.hidden = false; if (KT.lancuch) KT.lancuch();
       const T = [...G.querySelectorAll('.tom')], prawy = Math.max(...T.map(t => { const x = odR(t, G); return x == null ? -1e9 : x + t.offsetWidth; })), wk = KT.offsetWidth;
       KT.style.left = ((prawy + G.clientWidth) / 2 - wk / 2) + 'px'; KT.hidden = G.clientWidth - prawy < wk + 24;
       if (PA) { if (PA.parentNode !== G) G.appendChild(PA); PA.style.left = ((prawy + G.clientWidth) / 2 - 86.5) + 'px'; PA.hidden = KT.hidden || G.clientWidth - prawy < 173 + 24; } } } }   /* pani pod tabliczką, chowa się razem z nią */

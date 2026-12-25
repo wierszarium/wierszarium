@@ -3250,6 +3250,13 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
 #psSzyba .psW i { margin-left: auto; color: #ff8a7a; font: 15px Georgia, serif; white-space: nowrap; } #psSzyba .psPusto { text-align: center; padding: 30px 0; color: rgba(245,236,216,.7); font: italic 17px Georgia, serif; }
 #psSzyba .psP { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; padding: 12px 18px 10px; border-radius: 10px; background: rgba(20,12,6,.28); border: 1px solid rgba(216,180,106,.45); animation: kaPodgWej .35s ease-out; }
 #psSzyba .psP .kaCzTekst { flex: 1; min-height: 0; overflow: auto; max-height: none; } #psSzyba .psP .kaRz { margin: 8px 0 0; } #psSzyba .psP .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }
+/* TELEFON: Moja karta, Ulubione i czytanie wiersza — duże okno jak w „Najwięcej serduszek” */
+body.tel #kaSzyba:not(.wPolce) .kaOkno:is(.pelne, .szer) { width: 94vw; max-width: none; height: 86vh; max-height: none; padding: 58px 12px 12px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
+body.tel #kaSzyba:not(.wPolce) .kaOkno:is(.pelne, .szer) .kaTresc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+body.tel #kaSzyba:not(.wPolce) .kaOkno:is(.pelne, .szer) h3 { margin: 0 0 8px; font-size: 25px; }
+body.tel #kaSzyba:not(.wPolce) .kaOkno.pelne .kaLista { flex: 1; min-height: 0; max-height: none; }
+body.tel #kaSzyba:not(.wPolce) .kaOkno.szer .kaCzPrz { flex: 1; min-height: 0; max-height: none; }
+body.tel #kaSzyba:not(.wPolce) .kaOkno .kaRog { top: 12px; left: 12px; }
 body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; border-radius: 14px; } body.tel #psSzyba h3 { margin: 0 0 8px; font-size: 25px; }
 </style>
 <script>
@@ -3277,7 +3284,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
         else if (O.nav && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); O.nav(e.key === 'ArrowLeft' ? -1 : 1); } });
       let tx0 = null, ty0 = 0; O.addEventListener('touchstart', e => { tx0 = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) ? null : e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });   /* telefon: przesunięcie palcem w bok — poprzedni / następny */
       O.addEventListener('touchend', e => { if (tx0 == null || !O.nav) return; const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0; tx0 = null; if (Math.abs(dx) > 60 && Math.abs(dy) < 50) O.nav(dx < 0 ? 1 : -1); }, { passive: true }); }
-    ROZW = !!wysoka; const byla = !O.hidden && O._otw; O.hidden = false; const wp = osadz(); if (wp && !byla) { O._otw = true; requestAnimationFrame(rozwin); } O.nav = null; O.querySelectorAll('.kaStr').forEach(b => b.remove()); O.querySelector('.kaOkno').classList.remove('szer', 'nawig'); const rg = O.querySelector('.kaRog'); rg.hidden = true; rg.onclick = null; rg.className = 'kaRog'; const T = O.querySelector('.kaTresc'); T.innerHTML = ''; T.appendChild(el('h3', null, tytul)); return T; }
+    ROZW = !!wysoka; const byla = !O.hidden && O._otw; O.hidden = false; const wp = osadz(); if (wp && !byla) { O._otw = true; requestAnimationFrame(rozwin); } O.nav = null; O.querySelectorAll('.kaStr').forEach(b => b.remove()); O.querySelector('.kaOkno').classList.remove('szer', 'nawig', 'pelne'); const rg = O.querySelector('.kaRog'); rg.hidden = true; rg.onclick = null; rg.className = 'kaRog'; const T = O.querySelector('.kaTresc'); T.innerHTML = ''; T.appendChild(el('h3', null, tytul)); return T; }
   function zamknij() { if (!O) return; const kon = () => { O.hidden = true; W_POLCE = false; DUZA = false; TRYB = ''; osadz(); };
     if (O.classList.contains('wPolce') && !O.hidden) zwin(kon); else kon(); }
   /* W_POLCE: karta („Moje wiersze”, jej tył, czytanie z listy, poprawki) siedzi w lewej przegródce górnej deski; reszta okien (pisanie, logowanie, czytanie z półki) — na środku ekranu. Telefon: zawsze na środku. */
@@ -3362,7 +3369,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
   const nazwaT = t => t === 'Główny korytarz' ? 'Bez kategorii' : t;
   function obroc(fn) { const W = O.querySelector('.kaOkno'); W.classList.add('obr1'); setTimeout(() => { fn(); W.classList.remove('obr1'); W.classList.add('obr2'); setTimeout(() => W.classList.remove('obr2'), 230); }, 220); }   /* karta obraca się jak kartka */
   /* TYŁ KARTY: ulubione; klik w wiersz — rozwija tekst, ✕ — zdejmuje z ulubionych; na dole „Usuń kartę” */
-  function tyl(fokus) { if (!KARTA) return zaloz(); const T = okno('Ulubione');   /* ULUBIONE: osobne okno z tabliczki „Ulubione” (dawniej tył karty) */
+  function tyl(fokus) { if (!KARTA) return zaloz(); const T = okno('Ulubione'); O.querySelector('.kaOkno').classList.add('pelne');   /* ULUBIONE: osobne okno z tabliczki „Ulubione” (dawniej tył karty) */
     const nag = el('div', 'kaNag'), ile = el('i'); nag.append(el('span', null, KARTA.nick), ile); const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam…'));
     T.append(nag, L);
     const pusto = () => { L.innerHTML = ''; L.appendChild(el('div', 'kaPusto', 'Jeszcze nic tu nie ma. Przy czytaniu wiersza w bibliotece kliknij „Ulubione”.')); ile.textContent = ''; };
@@ -3392,7 +3399,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
         if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); wyloguj(); zle('Karta usunięta.'); setTimeout(zamknij, 1500);
       } catch (e) { us.disabled = false; zle(e === 403 ? 'Firebase nie pozwala usunąć — trzeba zaktualizować reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); } }; }
   function moje(fokus, otworz) { if (!KARTA) return zaloz(); W_POLCE = true; TRYB = 'moje';
-    const T = okno('Moja karta'), d = el('div', 'kaDane');   /* Ulubione mają teraz własną tabliczkę na półce — w karcie tylko moje wiersze */ d.innerHTML = '<b>' + KARTA.nick.replace(/[<>&]/g, '') + '</b>';   /* bez numeru karty */ T.appendChild(d);
+    const T = okno('Moja karta'), d = el('div', 'kaDane'); O.querySelector('.kaOkno').classList.add('pelne');   /* Ulubione mają teraz własną tabliczkę na półce — w karcie tylko moje wiersze */ d.innerHTML = '<b>' + KARTA.nick.replace(/[<>&]/g, '') + '</b>';   /* bez numeru karty */ T.appendChild(d);
     const L = el('div', 'kaLista'); L.appendChild(el('div', 'kaPusto', 'Szukam Twoich wierszy…')); T.appendChild(L);
     const wy = el('button', 'kaWyl', 'wyloguj się'); wy.onclick = () => { wyloguj(); zamknij(); }; T.appendChild(wy);
     const us = el('button', 'kaWyl kaUsunK', 'usuń kartę'); us.onclick = () => obroc(usunPanel); T.appendChild(us);   /* przeniesione z dawnego tyłu karty (Ulubione) */   /* mały napis w prawym dolnym rogu karty */
@@ -3510,7 +3517,8 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
   function czytajNa(L, i, op) { op = op || {}; const w = L[i], T = okno(w.tytul || 'bez tytułu'), K = O.querySelector('.kaOkno'), rg = O.querySelector('.kaRog'); K.classList.add('szer');
     const idz = d => { const j = i + d; if (j >= 0 && j < L.length) czytajNa(L, j, op); };
     if (op.wroc) { rg.hidden = false; rg.textContent = '← lista'; rg.title = 'Wróć do listy'; rg.onclick = () => op.wroc(w); }
-    if (L.length > 1) { K.classList.add('nawig'); O.nav = idz;
+    if (L.length > 1) O.nav = idz;   /* telefon: bez przycisków ‹ › i „1 z 5” — zjadały miejsce (zostaje przesunięcie palcem) */
+    if (L.length > 1 && !document.body.classList.contains('tel')) { K.classList.add('nawig');
       const lw = el('button', 'kaStr', '‹'), pw = el('button', 'kaStr', '›'); lw.title = 'Poprzedni wiersz'; pw.title = 'Następny wiersz'; lw.disabled = i === 0; pw.disabled = i === L.length - 1;
       lw.onclick = e => { e.stopPropagation(); idz(-1); }; pw.onclick = e => { e.stopPropagation(); idz(1); }; O.insertBefore(lw, K); O.appendChild(pw);
       const lc = el('button', 'kaLicz', (i + 1) + ' z ' + L.length); lc.title = 'Spis — skocz do wiersza'; T.appendChild(lc); let S = null;

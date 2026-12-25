@@ -117,6 +117,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #wrSzyba .wrFilm { position: relative; overflow: hidden; background: #000; }
 #wrSzyba .wrFilm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #wrSzyba .wrFilm .ytG { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } #wrSzyba .wrFilm .ytG svg { width: 18%; min-width: 40px; height: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+.wrKreska { width: 40%; margin: 16px auto; border-top: 1px solid rgba(216,180,106,.6); flex: none; }
 #wrSzyba .wrFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #wrSzyba .wrLewo { position: absolute; top: 12px; left: 14px; z-index: 3; display: flex; gap: 8px; }
 #wrSzyba .wrSerce, #wrSzyba .wrUlub { position: static; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 17px; font: 700 15px Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: transform .2s; }
@@ -188,21 +189,25 @@ body.tel { overflow: auto; background: #2a170c; } body.tel #b3d { display: none;
 /* Jedno pole tekstu, wiele kartek: „+” daje czystą kartkę (pole obraca się), „−” wraca do poprzedniej. Zapisuje się jeden tekst,
    w którym kartki rozdziela linia ——————— — u czytających widać w tym miejscu kreskę. Kod, który czyta tx.value, dostaje cały tekst. */
 const STR_KRESKA = '———————';
-function stronyPola(tx, miejsce, klasa) { const N = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+function stronyPola(tx, miejsce, klasa, yt) { const N = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value'), NI = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');   /* yt: pole linku — każda kartka ma swój link (zapis: linia na kartkę, „-” = bez filmu) */
   const dziel = v => { const L = String(v || '').split(/\n*^[ \t]*———————[ \t]*$\n*/m); return L.length ? L : ['']; };
-  let P = dziel(N.get.call(tx)), i = 0;
+  let P = dziel(N.get.call(tx)), i = 0, Y = yt ? String(NI.get.call(yt) || '').split('\n').map(s => s.trim() === '-' ? '' : s.trim()) : [];
+  const jest = k => !!((P[k] || '').trim() || (Y[k] || '').trim());
   const G = document.createElement('div'); G.className = 'strP'; const minus = document.createElement('button'), nr = document.createElement('span'), plus = document.createElement('button');
   minus.className = plus.className = klasa; minus.type = plus.type = 'button'; minus.textContent = '−'; plus.textContent = '+'; minus.title = 'Poprzednia kartka'; plus.title = 'Nowa kartka — następny wiersz'; nr.className = 'strN';
   G.append(minus, nr, plus); miejsce.appendChild(G);
-  const pokaz = () => { N.set.call(tx, P[i]); nr.textContent = 'strona ' + (i + 1) + '/' + P.length; minus.disabled = i === 0; };
-  const zap = () => { P[i] = N.get.call(tx); };
+  const pokaz = () => { N.set.call(tx, P[i]); if (yt) NI.set.call(yt, Y[i] || ''); nr.textContent = 'strona ' + (i + 1) + '/' + P.length; minus.disabled = i === 0; };
+  const zap = () => { P[i] = N.get.call(tx); if (yt) Y[i] = NI.get.call(yt).trim(); };
   const obroc = f => { const a = tx.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(90deg)' }], { duration: 170, easing: 'ease-in' });
     a.onfinish = () => { f(); tx.animate([{ transform: 'perspective(900px) rotateY(-90deg)' }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 170, easing: 'ease-out' }); tx.focus(); }; };
-  plus.onclick = () => { zap(); if (!P[i].trim()) return tx.focus(); obroc(() => { i++; if (i >= P.length) P.push(''); pokaz(); }); };
-  minus.onclick = () => { zap(); if (i === 0) return; obroc(() => { if (i === P.length - 1 && !P[i].trim()) P.pop(); i--; pokaz(); }); };
+  plus.onclick = () => { zap(); if (!jest(i)) return tx.focus(); obroc(() => { i++; if (i >= P.length) P.push(''); pokaz(); }); };
+  minus.onclick = () => { zap(); if (i === 0) return; obroc(() => { if (i === P.length - 1 && !jest(i)) { P.pop(); Y.length = Math.min(Y.length, P.length); } i--; pokaz(); }); };
   Object.defineProperty(tx, 'value', { configurable: true,
-    get() { zap(); return P.map(s => s.replace(/\s+$/, '')).filter((s, k) => s.trim() || k === 0).join('\n\n' + STR_KRESKA + '\n\n'); },
+    get() { zap(); return P.map(s => s.replace(/\s+$/, '')).filter((s, k) => jest(k) || k === 0).join('\n\n' + STR_KRESKA + '\n\n'); },
     set(v) { P = dziel(v); i = 0; pokaz(); } });
+  if (yt) Object.defineProperty(yt, 'value', { configurable: true,
+    get() { zap(); const L = P.map((s, k) => k).filter(k => jest(k) || k === 0).map(k => Y[k] || '-'); while (L.length && L[L.length - 1] === '-') L.pop(); return L.join('\n'); },
+    set(v) { Y = String(v || '').split('\n').map(s => s.trim() === '-' ? '' : s.trim()); NI.set.call(yt, Y[i] || ''); } });
   tx.maxLength = 60000; pokaz(); return G; }
 </script>
 
@@ -1363,6 +1368,9 @@ const WR_RE = WR_ZLE.map(s => new RegExp([...s].map(ch => '(?:' + ch + '|\\*)').
 const WR_DUPA = /(^|[^a-ząćęłńóśźż])dup(a|y|ie|ę|ą|ek|ka|ki|sk|ny)/i;
 function wrBrzydkie(t) { const s = String(t || '').toLowerCase().replace(/[01345786@$!]/g, c => WR_LEET[c] || c); return WR_RE.some(r => r.test(s)) || WR_DUPA.test(s); }
 const wrLink = u => /^https:\/\/[^\s<>"]+$/i.test(u) || /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(u);
+const wrYtLista = s => String(s || '').split('\n').every(l => !l.trim() || l.trim() === '-' || wrYt(l.trim())), wrYtMa = s => String(s || '').split('\n').some(l => wrYt(l.trim()));   /* kilka linków — po jednym na kartkę („-” = kartka bez filmu) */
+const wrKartki = w => { const K = String(w.tekst || '').split(/\n*^[ \t]*———————[ \t]*$\n*/m), Y = String(w.yt || '').split('\n');   /* kartki tomiku: tekst + numer filmu */
+  return K.map((t, k) => ({ t: t.replace(/\s+$/, ''), id: wrYt((Y[k] || '').trim()) })).filter(q => q.t.trim() || q.id); };
 const wrYt = u => { const m = String(u || '').match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i); return m ? m[1] : null; };
 const WR_PUSTA = new THREE.MeshStandardMaterial({ color: 0x6e5f45, emissive: 0x3a2c14, emissiveIntensity: 0.4, roughness: .6 });
 /* deska 2: 4 książki normalnej wielkości, okładką do przodu; zapisane wiersze od lewej, reszta to puste (jasne okładki) */
@@ -1465,7 +1473,7 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
       const rk = el('div', 'wrRz'); rk.appendChild(kat); P.appendChild(rk); }
     const r1 = el('div', 'wrRz'), tyt = el('input', 'wrP wrTyt'), nick = el('input', 'wrP wrNick'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; if (KARTA) nick.value = KARTA.nick; r1.append(tyt, nick);
     const r2 = el('div', 'wrRz'), yt = el('input', 'wrP wrYt'); yt.placeholder = 'Link do YouTube'; r2.append(yt);
-    const tx = el('textarea', 'wrTx'); tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; stronyPola(tx, r2, 'wrBtn');
+    const tx = el('textarea', 'wrTx'); tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; stronyPola(tx, r2, 'wrBtn', yt);   /* pole YouTube należy do kartki, na której jesteś */
     const r3 = el('div', 'wrDol'), lab = el('span', 'wrLab', 'Kontakt'), kon = el('input', 'wrP'), ok = el('button', 'wrBtn', edycja ? 'Zapisz' : 'Odłóż na półkę'); kon.placeholder = 'link do YouTube, Instagrama albo e-mail (jeśli chcesz)'; r3.append(lab, kon, ok);
     const blad = el('div', 'wrBlad'); P.append(r1, r2, tx, blad, r3);
     let doSzuf = null; if (!edycja && KARTA) { doSzuf = el('button', 'wrBtn wrSzuf', 'Do szuflady'); doSzuf.title = 'Nie wiesz, jak skończyć? Schowaj — dokończysz później albo zrobi to ktoś inny'; r3.insertBefore(doSzuf, ok); }   // szkic do szuflady bibliotekarki
@@ -1476,8 +1484,8 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
         wrPopraw(w, { usun: true }).then(() => { const R = REGALY.find(q => q.id === w.polka); if (R && R.G) wrUloz(R); wrZamknij(); }).catch(e => { us.disabled = ok.disabled = false; us.textContent = 'Usuń'; delete us.dataset.pew; blad.textContent = e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.'; }); }; }
     const zle = m => { blad.textContent = m; };
     const zbierz = () => { const d = { polka: WR.akt ? WR.akt.id : '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim(), zgl: false, czas: Date.now() };
-      if (!d.tekst.trim()) return zle('Najpierw wpisz wiersz.'); if ([d.tytul, d.nick, d.tekst, d.kontakt].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
-      if (d.yt && !wrYt(d.yt)) return zle('To nie jest adres filmu z YouTube.'); if (d.kontakt && !wrLink(d.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.'); return d; };
+      if (!d.tekst.replace(/———————/g, '').trim() && !wrYtMa(d.yt)) return zle('Najpierw wpisz wiersz albo dodaj link do filmu.'); if ([d.tytul, d.nick, d.tekst, d.kontakt].some(wrBrzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
+      if (d.yt && !wrYtLista(d.yt)) return zle('To nie jest adres filmu z YouTube.'); if (d.kontakt && !wrLink(d.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.'); return d; };
     if (doSzuf) doSzuf.onclick = async () => { const d = zbierz(); if (!d) return; doSzuf.disabled = ok.disabled = true; zle('');   // DO SZUFLADY: bez półki i kategorii; widać w szufladzie i na karcie
       d.polka = ''; d.temat = ''; d.szkic = true; if (zrodlo) { d.zrodlo = zrodlo.id; d.poczatek = zrodlo.nick || ''; } const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
       wrZapisz(d, id).then(() => { SZUF.lista = null; szufLicz(); zle('Schowane w szufladzie bibliotekarki.'); setTimeout(wrZamknij, 1500); }).catch(e => { doSzuf.disabled = ok.disabled = false; zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.'); }); };
@@ -1497,13 +1505,12 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
   } else {   // czytanie
     const n0 = P.childNodes.length;   /* od tego miejsca: tytuł, nick, film i tekst — przewijają się razem; na stałe zostają ♥, Ulubione i dół */
     P.appendChild(el('h3', null, w.tytul || 'Bez tytułu')); if (w.nick) P.appendChild(el('div', 'wrNickC', w.nick + (w.poczatek ? ' · początek: ' + w.poczatek : '')));
-    const id = wrYt(w.yt); if (id) {   // film jak w książce Wierszarium: miniaturka z czerwonym ▶, klik — film gra w miejscu miniaturki (ze strony z dysku przez wierszarium.pl/film.html)
-      const d = el('div', 'wrFilm'), im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; d.appendChild(im);
+    const filmEl = id => { const d = el('div', 'wrFilm'), im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; d.appendChild(im);   // film jak w książce Wierszarium: miniaturka z czerwonym ▶, klik — film gra w miejscu miniaturki
       const pr = el('span', 'ytG'); pr.innerHTML = YT_PRZYCISK; pr.title = 'Obejrzyj film'; d.appendChild(pr);
       pr.onclick = e => { e.stopPropagation(); d.querySelectorAll('img, .ytG').forEach(x => x.remove()); const adres = /^https?:$/.test(location.protocol) ? 'https://www.youtube.com/embed/' + id + '?autoplay=1' : 'https://www.wierszarium.pl/film.html?v=' + id;
-        d.insertAdjacentHTML('beforeend', '<iframe src="' + adres + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'); };
-      P.appendChild(d); }
-    P.appendChild(el('div', 'wrCzyt', w.tekst || ''));
+        d.insertAdjacentHTML('beforeend', '<iframe src="' + adres + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'); }; return d; };
+    const KK = wrKartki(w); KK.forEach((q, k) => { if (k) P.appendChild(el('div', 'wrKreska')); if (q.t.trim()) P.appendChild(el('div', 'wrCzyt', q.t)); if (q.id) P.appendChild(filmEl(q.id)); });   /* każda kartka: tekst, pod nim film, potem kreska */
+    if (!KK.length) P.appendChild(el('div', 'wrCzyt', ''));
     { const Z = el('div', 'wrPrz'); Z.append(...[...P.childNodes].slice(n0)); P.appendChild(Z); }
     const r3 = el('div', 'wrDol'); if (w.kontakt && wrLink(w.kontakt)) { const a = el('a', 'wrKon', w.kontakt.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(w.kontakt) && !/^https:/i.test(w.kontakt) ? 'mailto:' + w.kontakt : w.kontakt; a.target = '_blank'; a.rel = 'noopener nofollow'; r3.append(el('span', 'wrLab', 'Kontakt'), a); }
     if (w.szkic && KARTA) { const dk = el('button', 'wrBtn', 'Dokończ'); dk.onclick = () => { WR.akt = null; WR.zKarty = false; wrOtworz(null, true, false, w); }; r3.appendChild(dk); }   // z szuflady: dokończ i odłóż na półkę w wybranej kategorii
@@ -1881,8 +1888,9 @@ if (window.TEL) { document.body.classList.add('tel'); ['bStart', 'bLeg', 'pelny'
   function czytaj(w) { Z.innerHTML = ''; const K2 = el('div', 'tlKartka'), x = el('button', 'tlX', '←'); x.onclick = () => { Z.hidden = true; L.hidden = false; Z.scrollTop = 0; };
     const tyt = el('h2', null, w.tytul), nick = el('div', 'tlNick', w.nick), kr = el('div', 'tlKreska'), tx = el('div', 'tlTekst', 'Wczytuję…'), dol = el('div', 'tlDol'), S = el('button', 'tlSerce'); S.innerHTML = '<span>♡</span><b></b>'; dol.appendChild(S);
     K2.append(x, tyt, nick, kr, tx, dol); Z.appendChild(K2); L.hidden = true; Z.hidden = false; Z.scrollTop = 0;
-    fetch(WR.baza + '/' + WR.kol + '/' + w.id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const f = (o && o.fields) || {}; tx.textContent = wrPole(f.tekst) || ''; const id = wrYt(wrPole(f.yt)); const kon = wrPole(f.kontakt);
-      if (id) { const d = el('div', 'tlFilm'); d.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'; K2.insertBefore(d, tx); }
+    fetch(WR.baza + '/' + WR.kol + '/' + w.id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const f = (o && o.fields) || {}; tx.textContent = ''; const kon = wrPole(f.kontakt);   /* kartki: tekst, film, kreska */
+      wrKartki({ tekst: wrPole(f.tekst), yt: wrPole(f.yt) }).forEach((q, k) => { if (k) tx.appendChild(el('div', 'wrKreska')); if (q.t.trim()) tx.appendChild(el('div', null, q.t));
+        if (q.id) { const d = el('div', 'tlFilm'); d.innerHTML = '<iframe src="https://www.youtube.com/embed/' + q.id + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'; tx.appendChild(d); } });
       if (kon && wrLink(kon)) { const a = el('a', 'tlKon', kon.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(kon) && !/^https:/i.test(kon) ? 'mailto:' + kon : kon; a.target = '_blank'; a.rel = 'noopener nofollow'; dol.appendChild(a); } }).catch(() => { tx.textContent = 'Nie udało się wczytać wiersza.'; });
     wrSerce(S, { id: w.id }); }   // serduszko — ta sama funkcja co na komputerze
 }

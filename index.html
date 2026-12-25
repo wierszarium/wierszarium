@@ -8,6 +8,14 @@
 <script>/* WYGLĄD: dzień (jasne drewno, domyślnie) albo noc (ciemna biblioteka) — wybór z tabliczki na dolnej desce, zapamiętany w przeglądarce */
 (function () { document.documentElement.classList.add('dzien'); })();   /* zawsze dzień — przełącznik dzień/noc usunięty */</script>
 <style>
+.wFilm { position: relative; width: 100%; max-width: 420px; aspect-ratio: 16 / 9; margin: 10px auto 12px; flex: none; overflow: hidden; background: #000; border: 1px solid rgba(216,180,106,.55); border-radius: 6px; }
+.wFilm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wFilm .ytG { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } .wFilm .ytG svg { width: 16%; min-width: 40px; height: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+.kaPzX { z-index: 3; }   /* ✕ zawsze nad przewijanym filmem */
+.wKreska { width: 40%; margin: 16px auto; border-top: 1px solid rgba(216,180,106,.6); flex: none; } .trzySrod .wKreska { border-top-color: rgba(120,80,40,.5); }
+.wFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+<style>
   :root { --drewno1: #4a2a17; --drewno2: #2e190d; --kosc: #f3ead6; --zloto: #d8b46a; --atrament: #2a1a0e; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -449,21 +457,25 @@ body.czyt #prawaKol { display: none !important; }
 /* Jedno pole tekstu, wiele kartek: „+” daje czystą kartkę (pole obraca się), „−” wraca do poprzedniej. Zapisuje się jeden tekst,
    w którym kartki rozdziela linia ——————— — u czytających widać w tym miejscu kreskę. Kod, który czyta tx.value, dostaje cały tekst. */
 const STR_KRESKA = '———————';
-function stronyPola(tx, miejsce, klasa) { const N = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+function stronyPola(tx, miejsce, klasa, yt) { const N = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value'), NI = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');   /* yt: pole linku — każda kartka ma swój link (zapis: linia na kartkę, „-” = bez filmu) */
   const dziel = v => { const L = String(v || '').split(/\n*^[ \t]*———————[ \t]*$\n*/m); return L.length ? L : ['']; };
-  let P = dziel(N.get.call(tx)), i = 0;
+  let P = dziel(N.get.call(tx)), i = 0, Y = yt ? String(NI.get.call(yt) || '').split('\n').map(s => s.trim() === '-' ? '' : s.trim()) : [];
+  const jest = k => !!((P[k] || '').trim() || (Y[k] || '').trim());
   const G = document.createElement('div'); G.className = 'strP'; const minus = document.createElement('button'), nr = document.createElement('span'), plus = document.createElement('button');
   minus.className = plus.className = klasa; minus.type = plus.type = 'button'; minus.textContent = '−'; plus.textContent = '+'; minus.title = 'Poprzednia kartka'; plus.title = 'Nowa kartka — następny wiersz'; nr.className = 'strN';
   G.append(minus, nr, plus); miejsce.appendChild(G);
-  const pokaz = () => { N.set.call(tx, P[i]); nr.textContent = 'strona ' + (i + 1) + '/' + P.length; minus.disabled = i === 0; };
-  const zap = () => { P[i] = N.get.call(tx); };
+  const pokaz = () => { N.set.call(tx, P[i]); if (yt) NI.set.call(yt, Y[i] || ''); nr.textContent = 'strona ' + (i + 1) + '/' + P.length; minus.disabled = i === 0; };
+  const zap = () => { P[i] = N.get.call(tx); if (yt) Y[i] = NI.get.call(yt).trim(); };
   const obroc = f => { const a = tx.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(90deg)' }], { duration: 170, easing: 'ease-in' });
     a.onfinish = () => { f(); tx.animate([{ transform: 'perspective(900px) rotateY(-90deg)' }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 170, easing: 'ease-out' }); tx.focus(); }; };
-  plus.onclick = () => { zap(); if (!P[i].trim()) return tx.focus(); obroc(() => { i++; if (i >= P.length) P.push(''); pokaz(); }); };
-  minus.onclick = () => { zap(); if (i === 0) return; obroc(() => { if (i === P.length - 1 && !P[i].trim()) P.pop(); i--; pokaz(); }); };
+  plus.onclick = () => { zap(); if (!jest(i)) return tx.focus(); obroc(() => { i++; if (i >= P.length) P.push(''); pokaz(); }); };
+  minus.onclick = () => { zap(); if (i === 0) return; obroc(() => { if (i === P.length - 1 && !jest(i)) { P.pop(); Y.length = Math.min(Y.length, P.length); } i--; pokaz(); }); };
   Object.defineProperty(tx, 'value', { configurable: true,
-    get() { zap(); return P.map(s => s.replace(/\s+$/, '')).filter((s, k) => s.trim() || k === 0).join('\n\n' + STR_KRESKA + '\n\n'); },
+    get() { zap(); return P.map(s => s.replace(/\s+$/, '')).filter((s, k) => jest(k) || k === 0).join('\n\n' + STR_KRESKA + '\n\n'); },
     set(v) { P = dziel(v); i = 0; pokaz(); } });
+  if (yt) Object.defineProperty(yt, 'value', { configurable: true,
+    get() { zap(); const L = P.map((s, k) => k).filter(k => jest(k) || k === 0).map(k => Y[k] || '-'); while (L.length && L[L.length - 1] === '-') L.pop(); return L.join('\n'); },
+    set(v) { Y = String(v || '').split('\n').map(s => s.trim() === '-' ? '' : s.trim()); NI.set.call(yt, Y[i] || ''); } });
   tx.maxLength = 60000; pokaz(); return G; }
 </script>
 
@@ -851,7 +863,7 @@ function deskaTrzy() { const D = document.createElement('div'); D.className = 'd
   const W0 = aKatL ? (wierszeKat(aKatL), KAT_W.get(aKatL)) : null, W = W0 && W0.filter((w, i) => W0.findIndex(v => v.id === w.id) === i);   /* każdy wiersz raz */
   function srodek(w) { S.innerHTML = ''; if (!w) return; aWierszL = w.id; PW.l.querySelectorAll('.trzyW').forEach(x => x.classList.toggle('a', x.dataset.id === w.id));
     S.classList.add('trzyNoc'); noc(S, true); const Z = dz('trzyTr'); S.append(Z);   /* wiersz na tle nocy */
-    const T = dz('trzyTekst'); T.append(dz('trzyTyt', w.tytul || 'bez tytułu')); if (w.nick) T.append(dz('trzyNick', w.nick)); T.append(dz('trzyWiersz', w.tekst || '')); Z.append(T);   /* tytuł i nick przewijają się razem z wierszem — na stałe zostaje tylko ♥ i Ulubione */
+    const T = dz('trzyTekst'); T.append(dz('trzyTyt', w.tytul || 'bez tytułu')); if (w.nick) T.append(dz('trzyNick', w.nick)); filmIWiersz(T, w, 'trzyWiersz', dz); Z.append(T);   /* tytuł i nick przewijają się razem z wierszem — na stałe zostaje tylko ♥ i Ulubione */
     const rz = dz('trzyDol'); Z.append(rz); if (window.KARTA_DOL) window.KARTA_DOL(w, rz); }
   if (!aKatL) { PW.l.appendChild(dz('trzyPusto', 'Wybierz kategorię')); S.classList.add('trzyNoc'); noc(S); }   /* nic nie wybrane: na środku nocny widok ze śniegiem */
   else if (!W) { PW.l.appendChild(dz('trzyPusto', 'Szukam wierszy…')); S.classList.add('trzyNoc'); noc(S); }
@@ -1268,6 +1280,13 @@ function polOb() { const P = $('sObW'); if (!K || !gdzieOb(wybO)) wybO = null; P
 /* YOUTUBE: w książce zapisuje się zwykły obrazek (okładka filmu z YouTube, 16:9) z numerem filmu w polu yt — starsze półki pokażą sam obrazek */
 const YT_PRZYCISK = '<svg viewBox="0 0 68 48"><path d="M66.5 7.7c-.8-2.9-3-5.2-5.9-6C55.3.2 34 .2 34 .2s-21.3 0-26.6 1.5c-2.9.8-5.1 3.1-5.9 6C0 13 0 24 0 24s0 11 1.5 16.3c.8 2.9 3 5.2 5.9 6C12.7 47.8 34 47.8 34 47.8s21.3 0 26.6-1.5c2.9-.8 5.1-3.1 5.9-6C68 35 68 24 68 24s0-11-1.5-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>';
 const ytId0 = v => typeof v === 'string' && /^[\w-]{11}$/.test(v) ? v : null;   /* numer filmu z cudzej książki biorę tylko wtedy, gdy wygląda jak numer filmu */
+/* FILM pod wierszem: miniaturka z ▶, klik — film gra w miejscu miniaturki (jak w Bibliotece 3D) */
+function filmWiersza(u) { const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i.exec(String(u || '')); if (!m) return null;
+  const d = document.createElement('div'); d.className = 'wFilm'; const im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg'; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; }; d.appendChild(im); ytNaObraz(d, m[1], false); return d; }
+const filmIWiersz = (P, w, klasa, tw) => { const K = String(w.tekst || '').split(/\n*^[ \t]*———————[ \t]*$\n*/m), Y = String(w.yt || '').split('\n');   /* każda kartka: tekst, pod nim film (jeśli jest), potem kreska */
+  const S = K.map((t, k) => ({ t: t.replace(/\s+$/, ''), f: filmWiersza((Y[k] || '').trim()) })).filter(q => q.t.trim() || q.f);
+  S.forEach((q, k) => { if (k) { const kr = document.createElement('div'); kr.className = 'wKreska'; P.appendChild(kr); } if (q.t.trim()) P.appendChild(tw(klasa, q.t)); if (q.f) P.appendChild(q.f); });
+  if (!S.length) P.appendChild(tw(klasa, '')); };
 function ytNaObraz(d, yt, zywa) { const a = document.createElement('span'); a.className = 'ytG'; a.innerHTML = YT_PRZYCISK; d.appendChild(a); if (zywa) return;
   a.classList.add('gra'); a.title = 'Obejrzyj film'; a.onpointerdown = e => e.stopPropagation();
   a.onclick = e => { e.stopPropagation(); e.preventDefault(); d.querySelectorAll('img, .ytG').forEach(x => x.remove());   /* film gra w miejscu miniaturki; ze strony z dysku — przez wierszarium.pl/film.html */
@@ -3464,11 +3483,11 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     tx.placeholder = 'Wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link';
     tyt.value = w.tytul || ''; nick.value = w.nick || ''; yt.value = w.yt || ''; tx.value = w.tekst || ''; kon.value = w.kontakt || '';
     const r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'), us = el('button', 'kaBtn usun', 'Usuń'), ok = el('button', 'kaBtn', 'Zapisz');
-    r1.append(tyt, nick); r2.append(yt); stronyPola(tx, r2, 'kaBtn'); r3.append(el('span', 'kaLab', 'Kontakt'), kon, us, ok); T.append(r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
+    r1.append(tyt, nick); r2.append(yt); stronyPola(tx, r2, 'kaBtn', yt); r3.append(el('span', 'kaLab', 'Kontakt'), kon, us, ok); T.append(r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
     const zle = m => { blad.textContent = m; }, blk = e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.');
     ok.onclick = () => { const z = { tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim() };
-      if (!z.tekst.trim()) return zle('Wiersz nie może być pusty.'); if ([z.tytul, z.nick, z.tekst, z.kontakt].some(brzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
-      if (z.yt && !ytOk(z.yt)) return zle('To nie jest adres filmu z YouTube.'); if (z.kontakt && !linkOk(z.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.');
+      if (!z.tekst.replace(/———————/g, '').trim() && !ytMa(z.yt)) return zle('Wiersz nie może być pusty.'); if ([z.tytul, z.nick, z.tekst, z.kontakt].some(brzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
+      if (z.yt && !ytLista(z.yt)) return zle('To nie jest adres filmu z YouTube.'); if (z.kontakt && !linkOk(z.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.');
       ok.disabled = us.disabled = true; zle(''); zmien(w, z).then(() => { zle('Zapisane.'); setTimeout(wroc, 700); }).catch(e => { ok.disabled = us.disabled = false; blk(e); }); };
     let pewny = false; us.onclick = () => { if (!pewny) { pewny = true; us.textContent = 'Na pewno usunąć?'; zle('Kliknij jeszcze raz, żeby usunąć wiersz z półki.'); return; }
       ok.disabled = us.disabled = true; zle(''); zmien(w, { usun: true }).then(() => { zle('Wiersz usunięty.'); setTimeout(moje, 900); }).catch(e => { ok.disabled = us.disabled = false; blk(e); }); }; }
@@ -3480,6 +3499,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     WR_LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i' },
     WR_RE = WR_ZLE.map(q => new RegExp([...q].map(ch => '(?:' + ch + '|\\*)').join('[^a-ząćęłńóśźż\\s]{0,2}'), 'i')), WR_DUPA = /(^|[^a-ząćęłńóśźż])dup(a|y|ie|ę|ą|ek|ka|ki|sk|ny)/i;
   const brzydkie = t => { const q = String(t || '').toLowerCase().replace(/[01345786@$!]/g, c => WR_LEET[c] || c); return WR_RE.some(r => r.test(q)) || WR_DUPA.test(q); };
+  const ytLista = s => String(s || '').split('\n').every(l => !l.trim() || l.trim() === '-' || ytOk(l.trim())), ytMa = s => String(s || '').split('\n').some(l => ytOk(l.trim()));   /* kilka linków — po jednym na kartkę */
   const ytOk = u => /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i.test(String(u || ''));
   const linkOk = u => /^https:\/\/[^\s<>"]+$/i.test(u) || /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(u);
   const nowyId = () => [...crypto.getRandomValues(new Uint8Array(15))].map(b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
@@ -3500,14 +3520,14 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     const tyt = el('input'), nick = el('input'), yt = el('input'), tx = el('textarea'), kon = el('input'), blad = el('div', 'kaBlad');
     [tyt, nick, yt, kon].forEach(i => i.type = 'text'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; if (KARTA) nick.value = KARTA.nick;
     yt.placeholder = 'Link do YouTube'; tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link';
-    const r0 = el('div', 'kaPol'), r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'); r0.append(kat); r1.append(tyt, nick); r2.append(yt); stronyPola(tx, r2, 'kaBtn');
+    const r0 = el('div', 'kaPol'), r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'); r0.append(kat); r1.append(tyt, nick); r2.append(yt); stronyPola(tx, r2, 'kaBtn', yt);
     const ok = el('button', 'kaBtn', 'Zapisz do biblioteki'); let doSzuf = null;
     r3.append(el('span', 'kaLab', 'Kontakt'), kon, ok);   /* bez „Do szuflady” — szuflada jest tylko w labiryncie */
     T.append(r0, r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
     const zle = m => { blad.textContent = m; }, wolne = () => { ok.disabled = false; if (doSzuf) doSzuf.disabled = false; };
     const zbierz = () => { const d = { polka: '', tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim(), zgl: false, czas: Date.now() };
-      if (!d.tekst.trim()) return zle('Najpierw wpisz wiersz.'); if ([d.tytul, d.nick, d.tekst, d.kontakt].some(brzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
-      if (d.yt && !ytOk(d.yt)) return zle('To nie jest adres filmu z YouTube.'); if (d.kontakt && !linkOk(d.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.'); return d; };
+      if (!d.tekst.replace(/———————/g, '').trim() && !ytMa(d.yt)) return zle('Najpierw wpisz wiersz albo dodaj link do filmu.'); if ([d.tytul, d.nick, d.tekst, d.kontakt].some(brzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
+      if (d.yt && !ytLista(d.yt)) return zle('To nie jest adres filmu z YouTube.'); if (d.kontakt && !linkOk(d.kontakt)) return zle('Kontakt: link zaczynający się od https:// albo adres e-mail.'); return d; };
     const wlasnosc = async (d, id) => { if (KARTA) { d.kto = await slad('kto|' + KARTA.slad); d.klucz = await slad(await slad('wiersz|' + KARTA.slad + '|' + id + '|1')); d.n = 1; } };   /* z kartą: wiersz da się potem poprawić i usunąć */
     const blk = e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.');
     if (doSzuf) doSzuf.onclick = async () => { const d = zbierz(); if (!d) return; ok.disabled = doSzuf.disabled = true; zle('');
@@ -3562,8 +3582,8 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
         const za = S.children[i]; if (za) za.scrollIntoView({ block: 'center' });
         setTimeout(() => K.addEventListener('click', function zam(ev) { if (S && !S.contains(ev.target) && ev.target !== lc) { S.remove(); S = null; lc.classList.remove('otw'); } K.removeEventListener('click', zam); }), 0); }; }
     const pod = [op.wlasny ? '' : w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) T.appendChild(el('div', 'kaCzNick', pod));
-    T.appendChild(el('div', 'kaCzTekst', w.tekst || ''));
-    const ln = el('div', 'kaCzLinki'); if (w.yt && ytOk(w.yt)) { const a = el('a', null, 'Film na YouTube'); a.href = w.yt; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); }
+    filmIWiersz(T, w, 'kaCzTekst', (k, t) => el('div', k, t));
+    const ln = el('div', 'kaCzLinki');   /* film jest teraz miniaturką nad tekstem */
     if (w.kontakt && linkOk(w.kontakt)) { const a = el('a', null, 'Kontakt z autorem'); a.href = /^https:/i.test(w.kontakt) ? w.kontakt : 'mailto:' + w.kontakt; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); }
     if (ln.children.length && !op.wlasny) T.appendChild(ln);
     const PZ = el('div', 'kaCzPrz'); PZ.append(...T.childNodes); T.appendChild(PZ);   /* tytuł, nick i tekst przewijają się razem — na stałe zostają tylko przyciski na dole */
@@ -3589,7 +3609,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = zamknijPodglad;
     const PZ = el('div', 'kaPzPrz');   /* tytuł, kategoria i tekst przewijają się razem — na stałe zostaje ✕ oraz ♥ i Popraw */
     P.append(zx, PZ); PZ.appendChild(el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [op.wlasny ? '' : w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) PZ.appendChild(el('div', 'kaCzNick', pod));
-    PZ.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, op, () => podglad(L, i, op, R));
+    filmIWiersz(PZ, w, 'kaCzTekst', (k, t) => el('div', k, t)); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, op, () => podglad(L, i, op, R));
     O.nav = d => { const j = i + d; if (j >= 0 && j < L.length) podglad(L, j, op, R); }; }
   function zamknijPodglad() { const T = O.querySelector('.kaTresc'), P = T && T.querySelector('.kaPodg'); if (P) P.remove(); if (T) T.classList.remove('zPodg');
     O.querySelectorAll('.kaW.wyb').forEach(q => q.classList.remove('wyb')); O.nav = null; ROZW = false; osadz(); }
@@ -3623,7 +3643,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
         const zx = el('button', 'kaPzX', '✕'); zx.title = 'Zamknij wiersz'; zx.onclick = () => { P.remove(); T.classList.remove('zPodg'); R.forEach(q => q.classList.remove('wyb')); S.nav = null; };
         const PZ = el('div', 'kaPzPrz');   /* tytuł, nick i tekst przewijają się razem — na stałe ✕ oraz ♥ i Ulubione */
         P.append(zx, PZ); PZ.appendChild(el('div', 'kaPzT', w.tytul || 'bez tytułu')); const pod = [w.nick, nazwaT(w.temat || '')].filter(Boolean).join(' · '); if (pod) PZ.appendChild(el('div', 'kaCzNick', pod));
-        PZ.appendChild(el('div', 'kaCzTekst', w.tekst || '')); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, {}, () => window.SZYBA_SERCA());
+        filmIWiersz(PZ, w, 'kaCzTekst', (k, t) => el('div', k, t)); const r = el('div', 'kaRz'); P.appendChild(r); dolWiersza(w, r, {}, () => window.SZYBA_SERCA());
         S.nav = d => { const j = i + d; if (j >= 0 && j < W.length) pokaz(j); }; }; }); };
   window.KARTA_POLKI = k => k === 'Bez kategorii' ? GLOWNY : (POLKI.polki[k] || []);   /* numery półek kategorii — do szukania wierszy na dolnej desce */
   window.KARTA_OKNO = co => { if (co === 'pisz') return pisz();   /* osobna karta po prawej — lewa zostaje jak była */

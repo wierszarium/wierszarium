@@ -196,6 +196,9 @@
   body.tel .rzad { gap: 46px 24px; padding: 0 10px 46px; min-height: 230px; background: repeating-linear-gradient(180deg, transparent 0 208px, #1c0f07 208px 212px, #5a3520 212px 226px, #2e190d 226px 230px); }
   body.tel .rzad.telTrzy { flex-wrap: nowrap; justify-content: flex-start; gap: 0; padding-left: 0; padding-right: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   body.tel .rzad.telTrzy::-webkit-scrollbar { display: none; }
+  body.tel .telStrz { position: absolute; z-index: 5; transform: translateY(-50%); width: 30px; height: 20px; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: #f6d98e !important; text-shadow: 0 1px 2px rgba(0,0,0,.7); font: 700 24px/18px Georgia, serif; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  body.tel .telStrz.jest { opacity: .9; pointer-events: auto; animation: telStrzPuls 1.6s ease-in-out 3 .4s; } body.tel .telStrzL { left: 6px; } body.tel .telStrzP { right: 6px; }   /* na górnej belce, przy rogach */
+  @keyframes telStrzPuls { 50% { opacity: .45; } }
   body.tel .rzad.telTrzy > .telStr { flex: 0 0 100%; position: relative; scroll-snap-align: start; scroll-snap-stop: always; display: flex; justify-content: center; gap: 24px; min-height: 184px; }
   body.tel .tom { width: 130px; height: 184px; font-size: 4.73px; } body.tel .tom:hover { transform: none; }
   body.tel .tabl { top: 205px; left: 14px; }
@@ -943,7 +946,12 @@ function rysujPolke() { if (CZ && trybA === 'wsz') return rysujAutorow(true); ul
     if (document.body.classList.contains('tel')) {   /* TELEFON: górna deska przewija się palcem — w środku dwie książki, w tył tabliczka „Ulubione”, w przód „Załóż kartę” */
       R.classList.add('telTrzy'); const sL = document.createElement('div'), sM = document.createElement('div'), sR = document.createElement('div');
       sL.className = 'telStr telL'; sM.className = 'telStr telM'; sR.className = 'telStr telR'; sM.append(...R.querySelectorAll(':scope > .tom')); R.prepend(sL, sM, sR);
-      requestAnimationFrame(() => { R.scrollLeft = sM.offsetLeft; }); }
+      let maKarte = false; try { maKarte = !!JSON.parse(localStorage.getItem('labirynt-karta') || 'null'); } catch (e) {}
+      const sL0 = document.createElement('button'), sP0 = document.createElement('button'); sL0.className = 'telStrz telStrzL'; sP0.className = 'telStrz telStrzP'; sL0.textContent = '«'; sP0.textContent = '»'; sL0.type = sP0.type = 'button';   /* małe strzałki na ramce: można przesunąć deskę */
+      const strz = () => { const m = R.scrollWidth - R.clientWidth; sL0.classList.toggle('jest', R.scrollLeft > 8); sP0.classList.toggle('jest', R.scrollLeft < m - 8); const t = R.offsetTop - 8; sL0.style.top = sP0.style.top = t + 'px'; };   /* na górnej belce ramy */
+      sL0.onclick = () => R.scrollBy({ left: -R.clientWidth, behavior: 'smooth' }); sP0.onclick = () => R.scrollBy({ left: R.clientWidth, behavior: 'smooth' });
+      R.addEventListener('scroll', strz, { passive: true });
+      requestAnimationFrame(() => { R.scrollLeft = maKarte ? sM.offsetLeft : sR.offsetLeft; const P0 = R.parentNode; if (P0) { P0.appendChild(sL0); P0.appendChild(sP0); } strz(); });   /* bez karty: start na „Załóż kartę”; z kartą: na książkach */ }
     P.insertBefore(R, P.firstChild);
     const u = P.querySelector('.ulP'); if (u) R.appendChild(u);   /* Ulubione przenosimy na górną deskę */
     P.querySelectorAll('.rzad:not([data-karty]) > .tabl').forEach(t => t.remove()); }   /* bez znaczka YouTube i bez tabliczki „Przykładowe książki” na dolnej desce */

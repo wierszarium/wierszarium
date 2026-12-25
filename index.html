@@ -3658,5 +3658,28 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
 (function () { const b = document.getElementById('pB3d'); if (!b || !document.body.classList.contains('glowna') || document.body.classList.contains('tel')) return;
   b.hidden = false; b.classList.add('jest'); b.onclick = () => { location.href = (/^https?:$/.test(location.protocol) ? 'tajne/' : 'https://www.wierszarium.pl/tajne/') + (typeof aWoj === 'string' && aWoj ? '?woj=' + encodeURIComponent(aWoj) : ''); }; })();
 </script>
+<style>
+/* ŁAPKA: otwarty wiersz przesuwa się przeciągnięciem lewym przyciskiem myszy; tekstu nie da się zaznaczyć ani skopiować */
+.kaPzPrz, .kaCzPrz, .trzyTekst { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body:not(.tel) .kaPzPrz, body:not(.tel) .kaCzPrz, body:not(.tel) .trzyTekst { cursor: grab; }
+body.lapkaCiagnie, body.lapkaCiagnie * { cursor: grabbing !important; }
+</style>
+<script>
+(() => {
+  const SEL = '.kaPzPrz, .kaCzPrz, .trzyTekst';
+  let S = null, I = null, y0 = 0, t0 = 0, v = 0, ruch = 0, raf = 0;   // S — ciągnięty teraz (tylko przy wciśniętym przycisku), I — toczy się po puszczeniu
+  const tocz = () => { if (!I || Math.abs(v) < 0.02) { raf = 0; I = null; return; } I.scrollTop -= v * 16; v *= 0.94; raf = requestAnimationFrame(tocz); };   // po puszczeniu jeszcze chwilę się toczy
+  addEventListener('mousedown', e => { if (e.button !== 0) return; const el = e.target.closest && e.target.closest(SEL); if (!el || e.target.closest('button, a, input, textarea, select, iframe, video')) return;
+    cancelAnimationFrame(raf); raf = 0; I = null; S = el; y0 = e.clientY; t0 = performance.now(); v = 0; ruch = 0; document.body.classList.add('lapkaCiagnie'); e.preventDefault(); }, true);
+  const pusc = () => { if (!S) return; document.body.classList.remove('lapkaCiagnie'); if (performance.now() - t0 > 80) v = 0; if (Math.abs(v) > 0.05) { I = S; raf = requestAnimationFrame(tocz); } S = null; };   // puszczenie zawsze odkleja
+  addEventListener('mousemove', e => { if (!S) return; if (!(e.buttons & 1)) return pusc(); const dy = e.clientY - y0, t = performance.now(), dt = Math.max(1, t - t0);
+    S.scrollTop -= dy; ruch += Math.abs(dy); v = 0.7 * v + 0.3 * (dy / dt); y0 = e.clientY; t0 = t; });
+  addEventListener('mouseup', pusc, true); addEventListener('blur', pusc);
+  addEventListener('click', e => { if (ruch > 5 && e.target.closest && e.target.closest(SEL)) { e.stopPropagation(); e.preventDefault(); } ruch = 0; }, true);   // przeciągnięcie to nie kliknięcie
+  addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(SEL)) e.preventDefault(); }, true);   // bez menu „Kopiuj” na wierszu
+  addEventListener('copy', e => { const z = getSelection(), n = z && z.anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentElement); if (el && el.closest(SEL)) e.preventDefault(); }, true);
+  addEventListener('dragstart', e => { if (e.target.closest && e.target.closest(SEL)) e.preventDefault(); }, true);
+})();
+</script>
 </body>
 </html>

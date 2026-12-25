@@ -364,7 +364,7 @@ body.czyt #prawaKol { display: none !important; }
     background: linear-gradient(160deg, rgba(175,225,240,.20), rgba(80,130,160,.12)); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
     border: 1.5px solid rgba(216,180,106,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 40px 60px -40px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(120,200,230,.18); animation: pzWej .28s ease-out both; }
   #pzSzyba .pzZdj { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 10px; }
-  #pzSzyba .pzOkno.pzWyb, #pzSzyba .pzOkno.pzTyl, #pzSzyba .pzOkno.pzMiara { width: min(820px, 90vw); height: min(560px, 80vh); }   /* życiorys i kontakt: szyba rozsuwa się do dawnej wielkości */
+  #pzSzyba .pzOkno.pzWyb, #pzSzyba .pzOkno.pzMiara { width: min(820px, 90vw); height: min(560px, 80vh); }   /* życiorys i kontakt: szyba rozsuwa się do dawnej wielkości */
   body:not(.tel) #pzSzyba .pzOkno:not(.pzWyb):not(.pzTyl):not(.pzMiara) { padding: 30px 18px 24px; } body:not(.tel) #pzSzyba .pzZdj { gap: 14px; flex-wrap: nowrap; } body:not(.tel) #pzSzyba .pzZdj figcaption { font-size: 15px; }
   #pzSzyba .pzZdj figure { margin: 0; min-width: 128px; text-align: center; white-space: nowrap; }
   #pzSzyba .pzZdj img { width: 128px; height: 158px; margin: 0 auto; object-fit: cover; display: block; border-radius: 10px; border: 2px solid rgba(216,180,106,.85); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
@@ -388,6 +388,7 @@ body.czyt #prawaKol { display: none !important; }
   #pzSzyba .pzZyc::-webkit-scrollbar { width: 6px; } #pzSzyba .pzZyc::-webkit-scrollbar-thumb { background: rgba(216,180,106,.5); border-radius: 3px; }
   #pzSzyba .pzX { position: absolute; top: 12px; right: 14px; z-index: 3; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 18px/1 Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; transition: background .2s, transform .2s; }
   #pzSzyba .pzWroc { position: absolute; top: 12px; left: 14px; z-index: 3; height: 34px; padding: 0 14px; border-radius: 17px; font: italic 700 15px Georgia, serif; color: #f1d48a; background: rgba(36,20,10,.55); border: 1px solid rgba(216,180,106,.7); cursor: pointer; }
+  #pzSzyba .pzWroc { animation: pzWrocIn .4s .25s both; transition: opacity .25s; } #pzSzyba .pzWroc.znika { opacity: 0; pointer-events: none; } @keyframes pzWrocIn { from { opacity: 0; } }
   #pzSzyba .pzWroc:hover { background: rgba(80,50,20,.75); }
   #pzSzyba .pzX:hover { background: rgba(80,50,20,.75); transform: scale(1.08); }
   #pzSzyba .pzOk { cursor: pointer; }
@@ -1082,6 +1083,8 @@ function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz)
     const P = document.createElement('div'); P.className = 'pzPod'; P.textContent = q.podpis || ''; w.appendChild(d); w.appendChild(P); O5.appendChild(w); });   /* opis bibliotekarza dojdzie później — animacja już działa */
   T.appendChild(O5); T.dataset.ok = 1; }
 /* klik w zdjęcie: ramka szyby zostaje, reszta znika, zdjęcie płynnie jedzie w lewy górny róg, obok pojawia się życiorys ze strony książki. Klik w zdjęcie — powrót. */
+/* płynna zmiana wysokości szyby (z „auto” na życiorys i z powrotem) — przeglądarka sama nie animuje „auto” */
+function pzWys(W, zmiana) { const h0 = W.offsetHeight; W.style.transition = 'none'; zmiana(); W.style.height = ''; const h1 = W.offsetHeight; W.style.height = h0 + 'px'; void W.offsetHeight; W.style.transition = ''; W.style.height = h1 + 'px'; clearTimeout(W.tWys); W.tWys = setTimeout(() => { W.style.height = ''; }, 420); }
 function pzWybierz(img, Z, f) { const W = $('pzSzyba').firstChild; if (W.querySelector('.pzKlon')) return; const rw = W.getBoundingClientRect(), r = img.getBoundingClientRect();
   const k = img.cloneNode(true); k.classList.add('pzKlon'); const x0 = r.left - rw.left, y0 = r.top - rw.top; k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; k.style.width = r.width + 'px'; k.style.height = r.height + 'px'; k.style.margin = 0;   /* bez nadpisywania tła — zdjęcie bibliotekarza zostaje */ W.appendChild(k);
   const T = document.body.classList.contains('tel'), X0 = T ? 12 : 40, Y0 = T ? 58 : 34;   /* telefon: mniejszy margines, życiorys pod zdjęciem (body.tel w stylach) */
@@ -1090,9 +1093,10 @@ function pzWybierz(img, Z, f) { const W = $('pzSzyba').firstChild; if (W.querySe
   k.style.opacity = 0; k.style.pointerEvents = 'none'; P.style.display = 'none';
   Z.style.left = (T ? 14 : 40) + 'px'; Z.style.right = (T ? 14 : 40) + 'px'; Z.style.top = (T ? 60 : 62) + 'px';
   const wr = document.createElement('button'); wr.className = 'pzWroc'; wr.textContent = '← wróć'; wr.onclick = () => k.onclick(); W.appendChild(wr);
-  W.appendChild(P); W.appendChild(Z); W.classList.add('pzWyb'); img.style.visibility = 'hidden';
+  W.appendChild(P); W.appendChild(Z); pzWys(W, () => W.classList.add('pzWyb'));   /* zdjęcia gasną, szyba płynnie rośnie, życiorys wyłania się */
   requestAnimationFrame(() => requestAnimationFrame(() => { k.style.left = X0 + 'px'; k.style.top = Y0 + 'px'; }));
-  k.onclick = () => { W.classList.remove('pzWyb'); wr.remove(); k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; setTimeout(() => { k.remove(); P.remove(); Z.remove(); img.style.visibility = ''; }, 520); }; }
+  k.onclick = () => { if (k.wraca) return; k.wraca = 1; wr.classList.add('znika'); Z.style.transitionDelay = '0s'; Z.style.opacity = 0; Z.style.transform = 'translateY(8px)';   /* powrót: życiorys gaśnie od razu, potem zdjęcia */
+    setTimeout(() => { pzWys(W, () => W.classList.remove('pzWyb')); }, 220); setTimeout(() => { k.remove(); P.remove(); Z.remove(); wr.remove(); }, 700); }; }
 /* życiorys ze strony książki; k — powiększenie liter, jedno dla wszystkich: największe, przy którym cały życiorys redaktor naczelnej (najdłuższy) mieści się bez przewijania */
 function pzZyc(S, k) { const Z = document.createElement('div'); Z.className = 'pzZyc'; let start = false;
   (S.d || []).forEach(q => { const t = (q.r || []).map(x => x.t || '').join(''); if (!start && !t.trim()) return; start = true; const L = document.createElement('div'); L.className = 'pzL';
@@ -1103,8 +1107,9 @@ function pzKrok(W, D) { const dl = q => ((q.zyciorys || {}).d || []).reduce((n, 
   let a = 0.8, b = 3; for (let n = 0; n < 14; n++) { const m = (a + b) / 2; if (miesci(m)) a = m; else b = m; } Z.remove(); W.classList.remove('pzMiara'); void W.offsetWidth; W.style.transition = ''; a = Math.floor(a * 100) / 100; return document.body.classList.contains('tel') ? Math.min(a, 1.1) : a; }   /* telefon: litery nie większe niż 1,1 — życiorys się przewija */
 /* KONTAKT: tabliczka w lewym górnym rogu — szyba obraca się jak kartka i pokazuje kontakt; ✕ obraca z powrotem */
 function pzObroc(tyl) { const W = $('pzSzyba').firstChild; if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');
-  setTimeout(() => { W.classList.toggle('pzTyl', tyl); W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
-function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb', 'pzTyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; W.querySelectorAll(':scope > .pzKlon, :scope > .pzFun, :scope > .pzZyc').forEach(e => e.remove());   /* tylko profil — kontakt na tylnej stronie zostaje */ W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
+  if (tyl) { W.style.width = W.offsetWidth + 'px'; W.style.height = W.offsetHeight + 'px'; }   /* odwrót z kontaktem: ta sama wielkość ramki, bez powiększania */
+  setTimeout(() => { W.classList.toggle('pzTyl', tyl); if (!tyl) { W.style.width = ''; W.style.height = ''; } W.classList.remove('pzObr1'); W.classList.add('pzObr2'); setTimeout(() => { W.classList.remove('pzObr2'); delete W.dataset.obr; }, 260); }, 260); }
+function pzReset() { const W = $('pzSzyba') && $('pzSzyba').firstChild; if (!W) return; W.classList.remove('pzWyb', 'pzTyl', 'pzObr1', 'pzObr2'); W.style.width = ''; W.style.height = ''; delete W.dataset.obr; W.querySelectorAll(':scope > .pzKlon, :scope > .pzFun, :scope > .pzZyc').forEach(e => e.remove());   /* tylko profil — kontakt na tylnej stronie zostaje */ W.querySelectorAll('.pzZdj img').forEach(i => i.style.visibility = ''); }
 function szybaZamknij(O, e) { if (!O || O.hidden || O._zamyka) return; const W = O.firstChild; let nast = null;
   if (e) { O.style.pointerEvents = 'none'; const pod = document.elementFromPoint(e.clientX, e.clientY); O.style.pointerEvents = ''; nast = pod && pod.closest('#regal .tom'); }   /* co leży pod szybą w miejscu kliknięcia */
   O._zamyka = true; const a = W.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94) translateY(10px)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
@@ -3189,7 +3194,7 @@ body:not(.glowna) .wygP { display: none; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaCzNick { text-align: center; margin: -6px 0 12px; color: rgba(241,212,138,.85); font: italic 17px Georgia, serif; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaCzTekst { max-height: 52vh; overflow: auto; padding: 4px 8px; white-space: pre-wrap; color: #f5ecd8; font: 18px/1.65 Georgia, serif; user-select: text; text-align: center; }
 :is(#kaSzyba, #kaPisz, #psSzyba) .kaCzLinki { display: flex; gap: 18px; justify-content: center; margin-top: 10px; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaCzLinki a { color: #f1d48a; font: italic 16px Georgia, serif; }
-:is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce { color: #f1d48a; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce.wl { color: #ffb0a0; }
+:is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce { color: #f1d48a; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce.kaMojeS { cursor: default; display: inline-block; opacity: 1; } :is(#kaSzyba, #kaPisz, #psSzyba) .kaSerce.wl { color: #ffb0a0; }
 .wygP, .wygW, .ytP.yt2 { display: none !important; }   /* bez przełącznika dzień/noc i bez YouTube — wszędzie */   /* telefon: znika też krótka deska pod regałem, na której wisiał przełącznik */   /* telefon: bez przełącznika dzień/noc i bez znaczka YouTube na desce */
 body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /* „Szukaj wierszy”: bez wyszukiwarki i bez „Mapy poezji” na dolnej desce */
 :is(#kaSzyba, #kaPisz, #psSzyba) { gap: 18px; }
@@ -3255,7 +3260,7 @@ body.glowna .szukGora, body.glowna .szukLista { display: none !important; }   /*
 #psSzyba .psW:hover { background: rgba(216,180,106,.16); } #psSzyba .psW.wyb { background: rgba(216,180,106,.3); } #psSzyba .psW b { color: #f1d48a; font: italic 700 16px Georgia, serif; min-width: 1.6em; }
 #psSzyba .psW i { margin-left: auto; color: #ff8a7a; font: 15px Georgia, serif; white-space: nowrap; } #psSzyba .psPusto { text-align: center; padding: 30px 0; color: rgba(245,236,216,.7); font: italic 17px Georgia, serif; }
 #psSzyba .psP { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; padding: 12px 18px 10px; border-radius: 10px; background: rgba(20,12,6,.28); border: 1px solid rgba(216,180,106,.45); animation: kaPodgWej .35s ease-out; }
-#psSzyba .psP .kaCzTekst { flex: 1; min-height: 0; overflow: auto; max-height: none; } #psSzyba .psP .kaRz { margin: 8px 0 0; } #psSzyba .psP .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }
+#psSzyba .psP .kaCzTekst { flex: 1; min-height: 0; overflow: auto; max-height: none; } #psSzyba .psP .kaRz { margin: 8px 0 0; } body:not(.tel) #psSzyba .psP .kaBtn { padding: 3px 10px; font-size: 13px; border-radius: 4px; }   /* telefon: pełne przyciski jak w karcie */
 /* TELEFON: Moja karta, Ulubione i czytanie wiersza — duże okno jak w „Najwięcej serduszek” */
 body.tel #kaSzyba:not(.wPolce) .kaOkno:is(.pelne, .szer) { width: 94vw; max-width: none; height: 86vh; max-height: none; padding: 58px 12px 12px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
 body.tel #kaSzyba:not(.wPolce) .kaOkno:is(.pelne, .szer) .kaTresc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -3541,7 +3546,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 58px 12px 12px; 
     const r = el('div', 'kaRz'); T.appendChild(r); dolWiersza(w, r, op, () => czytajNa(L, i, op)); }
   /* dół wiersza: swój — serduszka i „Popraw”; cudzy — serduszko do klikania i „Ulubione”. wroc: dokąd wrócić po poprawce albo zalogowaniu */
   function dolWiersza(w, r, op, wroc) {
-    if (op.wlasny) { const sr = el('span', 'kaS zero', '♥ 0'), pp = el('button', 'kaBtn', 'Popraw'); sr.style.marginRight = '10px'; r.append(sr, pp); serca(w.id, sr); pp.onclick = () => popraw(w, op.poPoprawie ? () => op.poPoprawie(w) : wroc); return; }
+    if (op.wlasny) { const sr = el('span', 'kaS zero kaBtn ciemny kaSerce kaMojeS', '♥ 0'), pp = el('button', 'kaBtn ciemny', 'Popraw');   /* jednakowo wszędzie: ♥ i przycisk jako ciemne ramki (jak ♡ / Ulubione) */ r.append(sr, pp); serca(w.id, sr); pp.onclick = () => popraw(w, op.poPoprawie ? () => op.poPoprawie(w) : wroc); return; }
     const S2 = el('button', 'kaBtn ciemny kaSerce'), U = el('button', 'kaBtn ciemny'); r.append(S2, U);
     const id = 'wiersz-' + w.id, dok = 'projects/' + PRO + '/databases/(default)/documents/liczniki/' + id; let n = null, leci = false;
     const rys = () => { const j = mojeSerca().includes(id); S2.classList.toggle('wl', j); S2.textContent = (j ? '♥' : '♡') + (n > 0 ? ' ' + n.toLocaleString('pl-PL') : ''); S2.title = j ? 'Cofnij polubienie' : 'Lubię to'; };

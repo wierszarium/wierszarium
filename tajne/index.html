@@ -107,6 +107,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120a05; }
 #wrSzyba .wrBlad { min-height: 20px; margin-top: 6px; color: #ffb38a; font: italic 15px Georgia, serif; text-align: center; }
 #wrSzyba .wrNickC { margin: -8px 0 12px; text-align: center; color: rgba(241,212,138,.8); font: italic 16px Georgia, serif; }
 #wrSzyba .wrPrz { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; } #wrSzyba .wrPrz::-webkit-scrollbar { display: none; } #wrSzyba .wrPrz > * { flex-shrink: 0; }
+#wrSzyba .wrCzyt { text-align: center; } #wrSzyba .wLewo .wrCzyt, #wmKartka .wLewo .wmTekst { text-align: left; } #wmKartka .wmTekst { text-align: center; }   /* jak na stronie: domyślnie wyśrodkowany */
 #wrSzyba .wrCzyt { flex: none; overflow: visible; white-space: pre-wrap; color: #f5ecd8; font: 17px/1.6 Georgia, serif; padding-right: 8px; }
 #wrSzyba .wrFilm { width: 100%; max-width: 480px; aspect-ratio: 16 / 9; height: auto; align-self: center; border: 1px solid rgba(216,180,106,.55); border-radius: 6px; margin-bottom: 12px; flex: none; }
 #wrSzyba .wrKon { color: #ffd77a; text-decoration: underline; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -991,7 +992,7 @@ function wmRysuj(c, nr, w) { const x = c.getContext('2d'), W = WM_W, H = WM_H;
     linie0.forEach(l => { if (!l.trim()) { out.push(''); return; } let b = ''; l.split(/(\s+)/).forEach(t => { if (!t) return; if (b && x.measureText(b + t).width > sz) { out.push(b.trimEnd()); b = t.trimStart(); } else b += t; }); out.push(b); });
     if (out.length * f * 1.45 <= dol - top || f === 20) { wynik = out; break; } }
   const lh = f * 1.45, max = Math.floor((dol - top) / lh); let L2 = wynik; if (L2.length > max) { L2 = L2.slice(0, max); L2[max - 1] = L2[max - 1].replace(/\s*\S*$/, '') + ' …'; }
-  x.fillStyle = '#2a1a0e'; x.font = f + "px Georgia, 'Times New Roman', serif"; L2.forEach((l, k) => x.fillText(l, W / 2, top + lh * (k + 0.5))); }
+  x.fillStyle = '#2a1a0e'; x.font = f + "px Georgia, 'Times New Roman', serif"; const lw = w.lewo === true; if (lw) x.textAlign = 'left'; L2.forEach((l, k) => x.fillText(l, lw ? L + 60 : W / 2, top + lh * (k + 0.5))); x.textAlign = 'center'; }   /* od lewej, gdy autor tak ustawił */
 function wmDane() {
   const D = 'projects/' + WR.P + '/databases/(default)/documents/liczniki/';
   return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1002,7 +1003,7 @@ function wmDane() {
     .then(r => r.ok ? r.json() : []).catch(() => []).then(L => {
       const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +wrPole((q.document.fields || {}).count) || 0 })).filter(q => q.id.indexOf('wiersz-') === 0 && q.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);
       return Promise.all(ids.map(q => fetch(WR.baza + '/' + WR.kol + '/' + q.id.slice(7) + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
-        const w = { id: q.id.slice(7), serca: q.n }; ['tytul', 'nick', 'tekst', 'yt', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = wrPole(d.fields[k]));
+        const w = { id: q.id.slice(7), serca: q.n }; ['tytul', 'nick', 'tekst', 'yt', 'szkic', 'zgl', 'usun', 'lewo'].forEach(k => w[k] = wrPole(d.fields[k]));
         return w.usun || w.szkic || (!String(w.tekst || '').replace(/———————/g, '').trim() && !wrYtMa(w.yt)) ? null : w; }).catch(() => null))).then(W => W.filter(Boolean).slice(0, 10)); }); }
 function wierszeMiesiaca() {
   WM_TAB.forEach((sl, i) => { const c = document.createElement('canvas'); c.width = WM_W; c.height = WM_H; wmRysuj(c, i + 1, null);
@@ -1024,7 +1025,7 @@ function wmBlisko() { if (stan === 'wm') return; let n = null, dn = 2.3; if (sta
   /* POWIĘKSZENIE: prawdziwa kartka z tekstem — kółkiem przewija się od razu; E — łapka (mysz wolna, można kliknąć film) */
   const w = WM_DANE[n.i], K = krEl('div', 'wmKart'); O.innerHTML = ''; O.appendChild(K);
   K.append(krEl('div', 'wmNag', 'Najwięcej serduszek'), krEl('div', 'wmNr', (n.i + 1) + '.'));
-  const S = krEl('div', 'wmStr'); K.appendChild(S);
+  const S = krEl('div', 'wmStr'); if (w && w.lewo === true) S.classList.add('wLewo'); K.appendChild(S);
   if (!w) S.appendChild(krEl('div', 'wmPusto', 'Czeka na wiersz'));
   else { S.append(krEl('div', 'wmTyt', w.tytul || 'bez tytułu'), krEl('div', 'wmNick', (w.nick ? w.nick + '   ' : '') + '♥ ' + w.serca));
     wrKartki(w).forEach((q, k) => { if (k) S.appendChild(krEl('div', 'wrKreska')); if (q.t.trim()) S.appendChild(krEl('div', 'wmTekst', q.t));
@@ -1300,7 +1301,7 @@ function szufNapisLiczby(n) { const t = n == null ? '…' : n === 0 ? 'pusto' : 
   const T = tabTex([{ t, r: 100, k: 'italic bold #px Georgia', y: .55 }], 1024, 174, 'mosiadz'); if (SZUF.licz.material.map) SZUF.licz.material.map.dispose(); SZUF.licz.material.map = T; SZUF.licz.material.emissiveMap = T; SZUF.licz.material.needsUpdate = true; }
 function szufWczytaj() { return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'szkic' }, op: 'EQUAL', value: { booleanValue: true } } } } }) })
-  .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { SZUF.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0)); szufNapisLiczby(SZUF.lista.length); return SZUF.lista; }); }
+  .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { SZUF.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek', 'lewo'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0)); szufNapisLiczby(SZUF.lista.length); return SZUF.lista; }); }
 function szufLicz() { szufWczytaj(); }
 function szufPanel() { const P = krOkno(); WR.akt = null; P.appendChild(krEl('h3', null, 'Szuflada'));
   P.appendChild(krEl('div', 'krOpis', 'Wiersze zaczęte i niedokończone. Przeczytaj — może Ty dopiszesz dalszy ciąg.'));
@@ -1435,7 +1436,7 @@ const wrPole = f => f ? (f.stringValue != null ? f.stringValue : f.booleanValue 
 function wrWczytaj(R) { R.lista = []; if (R.gor != null) return polWczytaj(R); return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'polka' }, op: 'EQUAL', value: { stringValue: R.id } } } } }) })
   .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { R.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() };
-      ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).sort((a, b) => (a.czas || 0) - (b.czas || 0)); if (R.G) wrUloz(R); wrSercaPobierz(R); }); }
+      ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek', 'lewo'].forEach(k => o[k] = wrPole(f[k])); return o; }).sort((a, b) => (a.czas || 0) - (b.czas || 0)); if (R.G) wrUloz(R); wrSercaPobierz(R); }); }
 function wrSercaPobierz(R) { (R.lista || []).forEach(w => { const id = 'wiersz-' + w.id;
   fetch('https://firestore.googleapis.com/v1/projects/' + WR.P + '/databases/(default)/documents/liczniki/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; const n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); if (n !== (WR.serca[id] || 0)) { WR.serca[id] = n; if (R.G) wrUloz(R); } }).catch(() => {}); }); }
 /* półki z wierszami budują się tylko blisko (do 14 m), daleko się sprzątają — inaczej setki okładek zjadłyby pamięć */
@@ -1540,7 +1541,7 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
         d.insertAdjacentHTML('beforeend', '<iframe src="' + adres + '" title="Film" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'); }; return d; };
     const KK = wrKartki(w); KK.forEach((q, k) => { if (k) P.appendChild(el('div', 'wrKreska')); if (q.t.trim()) P.appendChild(el('div', 'wrCzyt', q.t)); if (q.id) P.appendChild(filmEl(q.id)); });   /* każda kartka: tekst, pod nim film, potem kreska */
     if (!KK.length) P.appendChild(el('div', 'wrCzyt', ''));
-    { const Z = el('div', 'wrPrz'); Z.append(...[...P.childNodes].slice(n0)); P.appendChild(Z); }
+    { const Z = el('div', 'wrPrz'); if (w.lewo === true) Z.classList.add('wLewo'); Z.append(...[...P.childNodes].slice(n0)); P.appendChild(Z); }   /* wyśrodkowany jak na stronie; od lewej, gdy autor tak ustawił */
     const r3 = el('div', 'wrDol'); if (w.kontakt && wrLink(w.kontakt)) { const a = el('a', 'wrKon', w.kontakt.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(w.kontakt) && !/^https:/i.test(w.kontakt) ? 'mailto:' + w.kontakt : w.kontakt; a.target = '_blank'; a.rel = 'noopener nofollow'; r3.append(el('span', 'wrLab', 'Kontakt'), a); }
     if (w.szkic && KARTA) { const dk = el('button', 'wrBtn', 'Dokończ'); dk.onclick = () => { WR.akt = null; WR.zKarty = false; wrOtworz(null, true, false, w); }; r3.appendChild(dk); }   // z szuflady: dokończ i odłóż na półkę w wybranej kategorii
     const zg = el('button', 'wrZgl', 'Zgłoś'); zg.onclick = () => { if (!zg.dataset.pew) { zg.dataset.pew = 1; zg.textContent = 'Na pewno zgłosić?'; return; } zg.disabled = true;
@@ -1678,7 +1679,7 @@ function krPanel(tyl) { const P = krOkno();
   krKto().then(kto => fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) })
     .then(r => r.ok ? r.json() : []).catch(() => []).then(wrTylkoMoje).then(L => { if (WR.karta.hidden || lista.parentNode !== P) return;
-      const W = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0));
+      const W = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek', 'lewo'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0));
       lista.innerHTML = ''; ile.textContent = odmiana(W.length); if (!W.length) { lista.appendChild(krEl('div', 'krPusto', 'Jeszcze nic nie odłożyłeś na półkę.')); sumuj(W); return; }
       W.forEach(w => { const R = REGALY.find(q => q.id === w.polka), rz = krEl('div', 'krW'), t = krEl('span', 'krWT', w.tytul || 'Bez tytułu'), k = krEl('span', 'krWK', R ? R.temat : ''), s = krEl('span', 'krWS'), ed = krEl('button', 'krEd', 'Edytuj'), idz = krEl('button', 'krIdz', '›');
         s.innerHTML = '<span>♥</span><b></b>'; const licz = () => { const n = WR.serca['wiersz-' + w.id] || 0; s.lastChild.textContent = n; s.classList.toggle('zero', !n); }; licz();
@@ -1701,7 +1702,7 @@ function krPanel(tyl) { const P = krOkno();
   (WR.ulub ? Promise.resolve(WR.ulub) : ulWczytaj()).then(ids => { if (listaU.parentNode !== T) return; listaU.innerHTML = ''; const L = ids.slice().reverse();
     if (!L.length) { listaU.appendChild(krEl('div', 'krPusto', 'Jeszcze nic tu nie ma. Przy czytaniu wiersza kliknij „Ulubione”.')); ileU.textContent = ''; return; }
     let n = 0; L.forEach(id => { const rz = krEl('div', 'krW'); rz.hidden = true; listaU.appendChild(rz);
-      fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => w[k] = wrPole(f[k])); if (w.usun || w.zgl) return;
+      fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek', 'lewo'].forEach(k => w[k] = wrPole(f[k])); if (w.usun || w.zgl) return;
         const R = REGALY.find(q => q.id === w.polka), t = krEl('span', 'krWT', (w.tytul || 'Bez tytułu') + (w.nick ? ' — ' + w.nick : '')), k = krEl('span', 'krWK', R ? R.temat : ''), sr = krEl('span', 'krWS'), x = krEl('button', 'krIdz', '✕');
         sr.innerHTML = '<span>♥</span><b></b>'; const licz = () => { const m = WR.serca['wiersz-' + id] || 0; sr.lastChild.textContent = m; sr.classList.toggle('zero', !m); }; licz();
         fetch('https://firestore.googleapis.com/v1/projects/' + WR.P + '/databases/(default)/documents/liczniki/wiersz-' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { const v = o && o.fields && o.fields.count; WR.serca['wiersz-' + id] = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); licz(); }).catch(() => {});
@@ -1742,7 +1743,7 @@ async function polKopia() { if (!KARTA || !WR.redakcja || (await krKto()) !== WR
   wrBliskoT = 0; }
 let POL = { ids: null, czas: 0 };
 function polWczytaj(R) { const teraz = Date.now(); const p = POL.ids && teraz - POL.czas < 15000 ? Promise.resolve(POL.ids) : fetch(polDok(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => { let L = []; try { L = JSON.parse(o && o.fields && o.fields.lista ? o.fields.lista.stringValue : '[]'); } catch (e) {} POL = { ids: Array.isArray(L) ? L : [], czas: Date.now() }; return POL.ids; }).catch(() => POL.ids || []);
-  return p.then(ids => Promise.all(ids.map(id => fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return null; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => w[k] = wrPole(f[k])); return w.usun || w.zgl ? null : w; }).catch(() => null))))
+  return p.then(ids => Promise.all(ids.map(id => fetch(WR.baza + '/' + WR.kol + '/' + id + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(doc => { if (!doc || !doc.fields) return null; const f = doc.fields, w = { id }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek', 'lewo'].forEach(k => w[k] = wrPole(f[k])); return w.usun || w.zgl ? null : w; }).catch(() => null))))
     .then(W => { REGALY.filter(q => q.gor != null).forEach(q => { q.lista = W.filter(Boolean); if (q.G) wrUloz(q); wrSercaPobierz(q); }); }); }
 function ulPrzycisk(U, w) { let leci = false; const rysuj = () => { const j = !!(WR.ulub && WR.ulub.includes(w.id)); U.classList.toggle('wl', j); U.firstChild.textContent = j ? '★' : '☆'; U.title = j ? 'Zdejmij z ulubionych' : 'Dodaj do ulubionych'; };
   rysuj(); if (!WR.ulub) ulWczytaj().then(rysuj);

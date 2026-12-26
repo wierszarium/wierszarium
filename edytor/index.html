@@ -7,7 +7,7 @@
 <script>/* WYGLĄD: dzień (jasne drewno, domyślnie) albo noc (ciemna biblioteka) — wybór z tabliczki na dolnej desce, zapamiętany w przeglądarce.
    Klasa jest zawsze ustawiana od nowa: zapisane półki są kopią tego pliku i mogą mieć na <html> klasę z chwili zapisu. */
 (function () { var w = 'dzien', H = document.documentElement; try { if (localStorage.getItem('wierszarium-wyglad') === 'noc') w = 'noc'; } catch (e) {} H.classList.remove('dzien', 'noc'); H.classList.add(w); })();</script>
-<script>window.MINI = 1; window.EDY2 = 1; window.OD_POLKI = 1;   /* NOWY EDYTOR WIERSZARIUM: poukładane narzędzia w jednej kolumnie (jak w mini) + półka; na górze Edycja · Drukowanie · Półka */</script>
+<script>window.MINI = 1; window.EDY2 = 1; window.BEZ_POLKI = 1;   /* MINI 2: dokładnie to samo co nowy edytor Wierszarium (Edycja · Drukowanie, kolory, napis), tylko bez półki — jedna książka, zapis do JSON i HTML */</script>
 <style>
   :root { --drewno1: #4a2a17; --drewno2: #2e190d; --kosc: #f3ead6; --zloto: #d8b46a; --atrament: #2a1a0e; }
   * { box-sizing: border-box; }
@@ -22,7 +22,7 @@
   /* ===== PÓŁKA ===== */
   #polka { position: absolute; inset: 0; overflow-y: auto; padding: 34px 5vw 60px; }
   .polkaPasek { display: flex; justify-content: center; align-items: center; gap: 10px; margin: -12px 0 30px; } .polkaPasek input { width: 190px; font: 600 15px 'Outfit', 'Segoe UI', sans-serif; color: var(--atrament); background: var(--kosc); border: 1px solid #3d2a18; border-radius: 8px; padding: 7px 10px; outline: none; user-select: text; }
-  body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki):not(#kSerce):not(#kLubie), body.czyt .dol > :not(#kIle) { display: none !important; }
+  body.czyt #lewy, body.czyt #prawy, body.czyt .polkaPasek > :not(#pDodaj):not(.jest), body.czyt .pasek > :not(#doPolki):not(#kSerce):not(#kLubie), body.czyt #widok > .dol > :not(#kIle) { display: none !important; }   /* tylko dolny pasek narzędzi — nie stopki stron (numer, tytuł działu) */
   button.zm { border-color: var(--zloto); color: var(--zloto); }
   #polka h1 { font: 700 26px Georgia, 'Times New Roman', serif; letter-spacing: .08em; color: var(--zloto); text-align: center; margin: 0 0 30px; }
   #polka h1[contenteditable] { cursor: text; outline: none; border-radius: 6px; } #polka h1[contenteditable]:focus { box-shadow: 0 0 0 1px rgba(216,180,106,.55); }   /* nazwa półki: klik i pisz */
@@ -224,7 +224,7 @@ body.czyt #prawaKol { display: none !important; }
   .oklObW { position: absolute; inset: 0; pointer-events: none; } .oklObW .ob { cursor: default; } .oklObW.zywa .ob { pointer-events: auto; cursor: grab; } .oklObW .ob s { display: none !important; }   /* na okładce nie ma tekstu do opływania */
   .okladka .tyt, .okladka .aut { pointer-events: none; }
   /* MINI, komputer: wszystkie narzędzia w jednej prawej kolumnie, po tematach (Książka · Strony · Tekst · Wstaw · Druk). Lewa kolumna i dolny pasek znikają — to te same przyciski, tylko przeniesione. */
-  body.miniU .dol, body.miniU #lewy { display: none; } body.miniU #prawaKol { align-self: flex-start; margin-top: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
+  body.miniU #widok > .dol, body.miniU #lewy { display: none; }   /* chowamy TYLKO dolny pasek narzędzi, nie stopki stron (.pg.dol) */ body.miniU #prawaKol { align-self: flex-start; margin-top: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; }
   body.miniU #prawaKol::-webkit-scrollbar { width: 0; height: 0; }   /* kolumna przewija się kółkiem myszy, ale bez paska przewijania */
   .mSek { display: flex; flex-direction: column; gap: 5px; } .mSek > b { padding-left: 4px; font: 700 11px 'Outfit', 'Segoe UI', sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #a98a52; }
   .mP { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 6px; align-items: center; padding: 10px; border: 1px solid rgba(216,180,106,.3); border-radius: 12px; background: rgba(0,0,0,.25); }
@@ -419,6 +419,12 @@ html.dzien .tom.nowy { border-color: rgba(74,42,18,.5); color: #6b4226; }
 /* --- edytor i półki pisarzy: bez ramy regału, deski wiszą na tle --- */
 html.dzien #polka h1 { color: #4a2a12; } html.dzien #polka h1[contenteditable]:focus { box-shadow: 0 0 0 1px rgba(74,42,18,.5); }
 .regal { position: relative; }
+  /* POLE TEKSTOWE: ruchoma ramka z tekstem; belka „PRZESUŃ POLE” i podpowiedź „Wpisz tekst…” tylko przy edycji */
+  .ob.poleTekst { min-width: 70px; min-height: 36px; background: rgba(255,250,235,.96); border: 1px solid #9a7445; box-shadow: 0 2px 7px rgba(60,35,15,.18); }
+  .ob.poleTekst .obTekst { display: block; width: 100%; height: 100%; box-sizing: border-box; padding: 7px 9px; overflow: auto; scrollbar-width: none; color: #2a1a0e; font: 14px/1.35 Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; cursor: text; user-select: text; }
+  .ob.poleTekst .poleUchwyt + .obTekst { height: calc(100% - 21px); }
+  .ob.poleTekst .obTekst[contenteditable="true"]:empty::before { content: 'Wpisz tekst…'; color: #987d5d; }
+  .ob.poleTekst .poleUchwyt { height: 21px; box-sizing: border-box; padding: 2px 7px; background: #ead8b8; border-bottom: 1px solid #b99a6b; color: #684b2d; font: bold 10px/16px Arial, sans-serif; letter-spacing: .04em; cursor: grab; user-select: none; }
 </style>
 </head>
 <body>
@@ -441,7 +447,7 @@ html.dzien #polka h1 { color: #4a2a12; } html.dzien #polka h1[contenteditable]:f
     <button id="kDor" title="Tomik dla dorosłych — na okładce staje napis „Dla dorosłych”">Dla dorosłych</button>
     <button id="kCofnij" title="Cofa ostatnią zmianę w tej książce (Ctrl+Z)" disabled>↶ Cofnij</button>
     <select id="kFormat" title="Format kartki całej książki"><option value="pion">A4 pion</option><option value="poziom">A4 poziom</option><option value="a5pion">A5 pion</option><option value="a5poziom">A5 poziom</option></select>
-    <button id="kZapisz" title="Zapisuje tę książkę do pliku .json (do wczytania z powrotem: „Dodaj książkę”)">Zapisz do JSON</button><button id="kWczytaj" title="Wczytuje książkę zapisaną wcześniej przyciskiem „Zapisz do JSON” — w miejsce tej, która jest otwarta" hidden>Wczytaj z JSON</button><input type="file" id="kPlikM" accept=".json,application/json" hidden><button id="kHtml" title="Zapisuje tylko tę książkę jako jeden plik .html — otwiera się od razu jako książka; do wysłania znajomym albo na stronę">Zapisz do HTML</button>
+    <button id="kNowa" title="Nowa, pusta książka">Nowa</button><button id="kZapisz" title="Zapisuje tę książkę do pliku .json (do wczytania z powrotem: „Dodaj książkę”)">Zapisz do JSON</button><button id="kWczytaj" title="Wczytuje książkę zapisaną wcześniej przyciskiem „Zapisz do JSON” — w miejsce tej, która jest otwarta" hidden>Wczytaj z JSON</button><input type="file" id="kPlikM" accept=".json,application/json" hidden><button id="kHtml" title="Zapisuje tylko tę książkę jako jeden plik .html — otwiera się od razu jako książka; do wysłania znajomym albo na stronę">Zapisz do HTML</button>
   </div>
   <div id="scena">
     <div id="lewy"><div id="tab">
@@ -490,6 +496,7 @@ html.dzien #polka h1 { color: #4a2a12; } html.dzien #polka h1[contenteditable]:f
   </div>
   <div class="dol">
     <button id="sDodaj">＋ Strona</button>
+    <button id="sPoleTekst" title="Ruchome pole tekstowe na stronie — tekst strony je opływa">Pole tekstowe</button>
     <button id="sUsun">Usuń stronę</button>
     <span id="kIle"></span>
     <button id="sZdjecie" title="Zdjęcie na stronę albo pieśń z Edytora pieśni (plik .piesn) — można też przeciągnąć plik na książkę">Dodaj zdjęcie lub pieśń</button><input type="file" id="sZdjeciePlik" accept="image/*,.piesn,.json" hidden>
@@ -531,7 +538,7 @@ html.dzien #polka h1 { color: #4a2a12; } html.dzien #polka h1[contenteditable]:f
 const CZ = window.POLKA_CZYTANIE || null, ZRODLO = '<!doctype html>\n' + document.documentElement.outerHTML.replace(/^<html([^>]*?)\sclass="[^"]*"/, '<html$1');   /* bez klasy wyglądu (dzień/noc) z chwili zapisu — zapisana półka sama ustawi wygląd czytelnika */
 if (CZ) document.body.classList.add('czyt');
 /* PÓŁKA GŁÓWNA (Wierszarium): ta sama półka do czytania, tylko pod adresem wierszarium.pl (albo z „glowna” w danych) — napis Wierszarium, bez „Dodaj książkę”, na dole „Pisz książkę” */
-const MINI = !CZ && !!window.MINI; const DWA = MINI && !!window.EDY2;   /* DWA = ten sam układ co mini, ale z półką i wszystkim, co potrzebne do Wierszarium */   /* mini działa tylko w samym edytorze; zapisana z niego książka do czytania (CZ) jest zwykłą książką Wierszarium */
+const MINI = !CZ && !!window.MINI; const DWA = MINI && !!window.EDY2, BEZ = DWA && !!window.BEZ_POLKI;   /* BEZ = mini 2: wszystko z DWA oprócz półki */   /* DWA = ten sam układ co mini, ale z półką i wszystkim, co potrzebne do Wierszarium */   /* mini działa tylko w samym edytorze; zapisana z niego książka do czytania (CZ) jest zwykłą książką Wierszarium */
 const GLOWNA = !!CZ && (!!CZ.glowna || /(^|\.)wierszarium\.pl$/i.test(location.hostname));
 const ADRES_EDYTORA = 'https://www.wierszarium.pl/edytor/';   // gdzie otwiera się edytor z książki „Pisz książkę”
 if (GLOWNA) document.body.classList.add('glowna');
@@ -568,7 +575,7 @@ function norma(B) { if (!FORMATY[B.format]) B.format = 'pion'; const dn = MINM -
 
 // ===== PAMIĘĆ: książki siedzą w przeglądarce (IndexedDB), każda książka to jeden wpis =====
 let baza = null;
-const otworzBaze = () => new Promise(ok => { try { const r = indexedDB.open(MINI && !DWA ? 'moja-ksiazka-mini' : 'moje-ksiazki', 1);
+const otworzBaze = () => new Promise(ok => { try { const r = indexedDB.open(MINI && (!DWA || BEZ) ? 'moja-ksiazka-mini' : 'moje-ksiazki', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('ksiazki', { keyPath: 'id' });
   r.onsuccess = () => { baza = r.result; ok(); }; r.onerror = () => ok(); } catch (e) { ok(); } });
 const bazaRob = (tryb, co) => new Promise(ok => { if (!baza) return ok(null); const t = baza.transaction('ksiazki', tryb), w = co(t.objectStore('ksiazki')); t.oncomplete = () => ok(w && w.result); t.onerror = () => ok(null); });
@@ -583,7 +590,7 @@ const doZapisu = () => CZ ? KS : KS.filter(B => !B.demo);   /* książka-wzór n
 function zmianaP() { if (!CZ) zmiana(true); }   // półka do czytania niczego nie zapisuje
 const zapZmk = () => pam.set('moje-ksiazki-zmk', JSON.stringify([...brudneK]));
 function ramki() { $('kZapisz').classList.toggle('zm', !!K && brudneK.has(K.id)); $('pZapisz').classList.toggle('zm', brudna); }
-function zmiana(jest) { brudna = jest; if (!MINI || DWA) pam.set('moje-ksiazki-zmiany', jest ? '1' : ''); if (jest && K) { brudneK.add(K.id); zapZmk(); } ramki(); }   // złota ramka = są zmiany, których nie ma w pliku
+function zmiana(jest) { brudna = jest; if (!MINI || (DWA && !BEZ)) pam.set('moje-ksiazki-zmiany', jest ? '1' : ''); if (jest && K) { brudneK.add(K.id); zapZmk(); } ramki(); }   // złota ramka = są zmiany, których nie ma w pliku
 /* NAZWA PÓŁKI: osobno od formularza — w edytorze klik w duży napis nad półką i pisz; nic nie wpisane = „Moje książki”. Idzie do zipa (napis nad półką) i do nazw plików */
 let NAZ = ''; try { NAZ = localStorage.getItem('moje-ksiazki-nazwa') || ''; } catch (e) {}
 const zapNaz = () => { try { localStorage.setItem('moje-ksiazki-nazwa', NAZ); } catch (e) {} };
@@ -973,6 +980,7 @@ function rysuj() { const c = coWidac(s); wstaw($('pLewa'), c.l); wstaw($('pPrawa
 function stan() { const n = K.strony.length, zamk = s < 0;
   { const c = coWidac(s), nry = (TEL ? [telCo()] : [c.l, c.p]).map(numerStr).filter(x => typeof x === 'number'), ok = [c.l, c.p].some(jOkl); $('kIle').textContent = zamk ? '' : nry.length ? nry.join('–') + ' z ' + n : ok ? 'okładka' : ''; }
   $('wLewo').disabled = zamk; $('wPocz').disabled = zamk || s === 0; $('wKon').disabled = zamk || s >= maxS(); ['sDodaj', 'sUsun', 'sZdjecie', 'sMniej', 'sWiecej', 'sSrodek'].forEach(id => $(id).disabled = zamk); if (!zamk && aktStr() == null) ['sDodaj', 'sUsun', 'sMniej', 'sWiecej', 'sSrodek'].forEach(id => $(id).disabled = true);
+  $('sPoleTekst').disabled = zamk || aktStr() == null || K.strony[aktStr()].typ !== 'tekst';   /* pole tekstowe tylko na stronie z tekstem */
   if (MINI) { $('sZdjecie').disabled = false; $('sOlowek').disabled = zamk; $('sYT').disabled = zamk; $('sYT').draggable = !zamk; if (zamk) { $('sYTLink').hidden = true; } }   /* mini: na okładkę wolno zdjęcie i naklejkę — ołówek i YouTube tylko w środku */
   const a = zamk ? null : aktStr(), nut = a != null && K.strony[a].typ === 'nuty'; $('narzTekst').hidden = nut; $('narzNuty').hidden = !nut;      // pod stroną z nutami — suwaki nut zamiast liter
   if (nut) { const U = K.piesni[aktPid(a)]; $('sRozm').value = U.rozmiar; $('sOdst').value = U.odstep; }
@@ -1097,7 +1105,9 @@ function gdzieTekst() { if (K && s >= 0 && jOkl(akt) && edytor(akt)) { const S =
   const a0 = K && s >= 0 ? aktStr() : null; if (a0 == null) return null; const a = zazn && parseInt(zazn.i) === a0 && T(zazn.i) && edytor(zazn.i) ? zazn.i : T(a0) && edytor(a0) ? a0 : T(a0 + 'n') && edytor(a0 + 'n') ? a0 + 'n' : null; if (a == null) return null;
   const S = T(a), el = edytor(a); if (!el) return null; const z = zazn && zazn.i === a ? zazn : { a: S.t.length, b: S.t.length }; return { i: a, S, el, a: Math.min(z.a, S.t.length), b: Math.min(z.b, S.t.length) }; }
 const akapitNr = (t, p) => (t.slice(0, p).match(/\n/g) || []).length;
-function przybornik() { const g = gdzieTekst(); ['tx', 'mTxW'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.toggle('wyl', !g); }); if (!g) { $('xF').value = ''; ['xB', 'xI', 'xL', 'xC', 'xR'].forEach(id => $(id).classList.remove('wl')); return; }
+function przybornik() { if (wybO && wybO.pole) { const o = wybO; ['tx', 'mTxW'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('wyl'); });   /* zaznaczone pole tekstowe: Czcionka, B, I i wyrównanie działają na całe pole */
+    if (document.activeElement !== $('xF')) $('xF').value = o.f || 14; $('xB').classList.toggle('wl', !!o.b); $('xI').classList.toggle('wl', !!o.i); const al = o.sr ? 'c' : (o.al || 'l'); $('xL').classList.toggle('wl', al === 'l'); $('xC').classList.toggle('wl', al === 'c'); $('xR').classList.toggle('wl', al === 'r'); return; }
+  const g = gdzieTekst(); ['tx', 'mTxW'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.toggle('wyl', !g); }); if (!g) { $('xF').value = ''; ['xB', 'xI', 'xL', 'xC', 'xR'].forEach(id => $(id).classList.remove('wl')); return; }
   const f = oczek && oczek.i === g.i ? oczek.fmt : fmtW(g.S.d, g.a === g.b ? g.a : g.a + 1), P = g.S.d[akapitNr(g.S.t, g.a)] || {}, al = P.a || (g.S.sr ? 'c' : 'l');
   if (document.activeElement !== $('xF')) $('xF').value = f.f || g.S.f; $('xB').classList.toggle('wl', !!f.b); $('xI').classList.toggle('wl', !!f.i); $('xL').classList.toggle('wl', al === 'l'); $('xC').classList.toggle('wl', al === 'c'); $('xR').classList.toggle('wl', al === 'r'); }
 function formatuj(zm) { const g = gdzieTekst(); if (!g) return; const { i, S, el, a, b } = g;
@@ -1108,26 +1118,36 @@ function formatuj(zm) { const g = gdzieTekst(); if (!g) return; const { i, S, el
   let wszB = true, wszI = true; zakresD(JSON.parse(JSON.stringify(S.d)), a, b, x => { if (!x.b) wszB = false; if (!x.i) wszI = false; });
   ustawD(S, zakresD(S.d, a, b, x => { if (zm.f) x.f = zm.f; if (zm.b) { if (wszB) delete x.b; else x.b = 1; } if (zm.i) { if (wszI) delete x.i; else x.i = 1; } }));
   pokazD(el, S); el.focus(); zaznacz(el, a, b); zazn = { i, a, b }; przybornik(); poWpisie(i, el, true); }
-['xB', 'xI', 'xL', 'xC', 'xR'].forEach(id => { $(id).onpointerdown = e => e.preventDefault(); $(id).onclick = () => formatuj(id === 'xB' ? { b: 1 } : id === 'xI' ? { i: 1 } : { al: id === 'xL' ? 'l' : id === 'xC' ? 'c' : 'r' }); });
-$('xF').onchange = () => { const v = Math.round(+$('xF').value); if (!isFinite(v) || !$('xF').value) return przybornik(); const g = gdzieTekst(), pusta = g && g.a === g.b && !((g.S.d[akapitNr(g.S.t, g.a)] || { r: [1] }).r.length); $('xF').blur(); formatuj({ f: Math.max(pusta ? 1 : 6, Math.min(80, v)) }); };
+['xB', 'xI', 'xL', 'xC', 'xR'].forEach(id => { $(id).onpointerdown = e => e.preventDefault(); $(id).onclick = () => { if (wybO && wybO.pole) { const o = wybO; if (id === 'xB') o.b = !o.b; else if (id === 'xI') o.i = !o.i; else { o.al = id === 'xL' ? 'l' : id === 'xC' ? 'c' : 'r'; o.sr = o.al === 'c'; } zapiszPozniej(); rysuj(); przybornik(); return; }
+    formatuj(id === 'xB' ? { b: 1 } : id === 'xI' ? { i: 1 } : { al: id === 'xL' ? 'l' : id === 'xC' ? 'c' : 'r' }); }; });
+$('xF').onchange = () => { if (wybO && wybO.pole) { const v = Math.round(+$('xF').value); if (isFinite(v) && v > 0) { wybO.f = Math.max(7, Math.min(48, v)); zapiszPozniej(); rysuj(); } $('xF').blur(); przybornik(); return; }
+  const v = Math.round(+$('xF').value); if (!isFinite(v) || !$('xF').value) return przybornik(); const g = gdzieTekst(), pusta = g && g.a === g.b && !((g.S.d[akapitNr(g.S.t, g.a)] || { r: [1] }).r.length); $('xF').blur(); formatuj({ f: Math.max(pusta ? 1 : 6, Math.min(80, v)) }); };
 
 // ===== OBRAZKI na stronie: środek = przesuwanie, róg = rozmiar, ✕ = usuń =====
 /* WYBRANE ZDJĘCIE: ostatnio kliknięte — jego szerokość w milimetrach stoi w polu „Zdjęcie” i da się ją tam wpisać */
 let wybO = null;
 const obMm = o => Math.round(o.w * Q * 25.4 / 300);
 const gdzieOb = o => o ? (K.strony.find(S => S.ob && S.ob.includes(o)) || ((K.okl || {}).s || []).find(S => S.ob && S.ob.includes(o)) || (K.oklOb && K.oklOb.includes(o) ? oklS() : null)) : null;
-function polOb() { const P = $('sObW'); if (!K || !gdzieOb(wybO)) wybO = null; P.disabled = !wybO; $('tUsun').disabled = !wybO; if (document.activeElement !== P) P.value = wybO ? obMm(wybO) : ''; }
+function polOb() { setTimeout(przybornik, 0); const P = $('sObW'); if (!K || !gdzieOb(wybO)) wybO = null; P.disabled = !wybO; $('tUsun').disabled = !wybO; if (document.activeElement !== P) P.value = wybO ? obMm(wybO) : ''; }
 function elObrazu(S, o, oi, zywa) { const d = document.createElement('div'); d.className = 'ob'; d.dataset.oi = oi; if (o.nk) d.dataset.nk = 1; const yt = ytId0(o.yt); if (yt) d.classList.add('yt'); if (zywa && o === wybO) d.classList.add('wyb');
   const ust = () => { d.style.left = o.x + 'px'; d.style.top = o.y + 'px'; d.style.width = o.w + 'px'; d.style.height = o.w * o.r + 'px'; d.style.transform = o.o ? `rotate(${o.o}deg)` : ''; }; ust();
-  const im = document.createElement('img'); im.src = yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : o.src; im.alt = ''; d.appendChild(im); if (yt) { im.onerror = () => { im.style.visibility = 'hidden'; }; ytNaObraz(d, yt, zywa); }   /* bez internetu zostaje ciemna ramka z ▶ */ if (!zywa) return d;
+  let pole = null;
+  if (o.pole) { d.classList.add('poleTekst'); pole = document.createElement('div'); pole.className = 'obTekst'; pole.contentEditable = zywa ? 'true' : 'false'; pole.spellcheck = true; pole.textContent = o.txt || ''; pole.style.fontSize = (o.f || 14) + 'px'; pole.style.textAlign = o.sr ? 'center' : o.al === 'r' ? 'right' : 'left'; if (o.b) pole.style.fontWeight = 'bold'; if (o.i) pole.style.fontStyle = 'italic';   /* pole tekstowe: własna wielkość liter (A−/A+) i środek */
+    if (zywa) { const u = document.createElement('div'); u.className = 'poleUchwyt'; u.textContent = 'PRZESUŃ POLE'; d.appendChild(u); pole.oninput = () => { o.txt = pole.innerText.replace(/\n$/, ''); zapiszPozniej(); }; }   /* belka tylko przy edycji; innerText zachowuje Entery */
+    d.appendChild(pole); }
+  else { const im = document.createElement('img'); im.src = yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : o.src; im.alt = ''; d.appendChild(im); if (yt) { im.onerror = () => { im.style.visibility = 'hidden'; }; ytNaObraz(d, yt, zywa); } }   /* bez internetu zostaje ciemna ramka z ▶ */ if (!zywa) return d;
   const x = document.createElement('u'); x.textContent = '✕'; x.title = 'Usuń zdjęcie'; const r = document.createElement('b');
   const w = document.createElement('s'); w.title = 'Tekst opływa zdjęcie'; w.innerHTML = '<svg viewBox="0 0 12 10"><path d="M1 1h10M1 5h4M1 9h10"/><rect x="7.2" y="3.4" width="3.6" height="3.2" stroke-width="1"/></svg>'; w.classList.toggle('wl', !!o.opl); d.append(x, r, w);
   if (o === nkPop) { nkPop = null; requestAnimationFrame(() => d.animate([{ transform: 'scale(.3) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(6deg)', opacity: 1, offset: .7 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 }], { duration: 380, easing: 'ease-out' })); }
   let q = null; if (o.nk) { q = document.createElement('q'); q.textContent = '⟳'; q.title = 'Obróć naklejkę'; d.appendChild(q); }
   if (S.ob.length > 1) { const m = document.createElement('em'), g = document.createElement('i'), dl = document.createElement('i'); g.textContent = '▲'; g.title = 'Warstwa wyżej — nad sąsiednie zdjęcie'; g.dataset.w = 1; dl.textContent = '▼'; dl.title = 'Warstwa niżej — pod sąsiednie zdjęcie'; dl.dataset.w = -1;
     g.classList.toggle('nie', oi === S.ob.length - 1); dl.classList.toggle('nie', oi === 0); m.append(g, dl); d.appendChild(m); }
-  const ulozTekst = () => { const i = K.strony.indexOf(S); if (i < 0) { zapiszPozniej(); rysuj(); return; } const h = glowa(i); sklej(h); przelej(h); akt = K.strony.indexOf(S); if (akt < 0) akt = h; s = Math.min(maxS(), rozkladowkaStrony(akt)); zapiszPozniej(); rysuj(); };
+  /* Przelewam tekst OD TEJ STRONY w dół, a nie od początku rozdziału: strony przed nią zostają nietknięte, więc zdjęcie czy rysunek
+     zostaje na tej kartce, na której je położyłeś. Najpierw przelej (gdy opływanie zabrało miejsce), potem dociągnij (gdy je oddało). */
+  const ulozTekst = () => { const i = K.strony.indexOf(S); if (i < 0) { zapiszPozniej(); rysuj(); return; }
+    przelej(i); dociagnij(i); akt = K.strony.indexOf(S); if (akt < 0) akt = Math.min(i, K.strony.length - 1); s = Math.min(maxS(), rozkladowkaStrony(akt)); zapiszPozniej(); rysuj(); };
   d.onpointerdown = e => { if (e.target !== x) { wybO = o; document.querySelectorAll('#ksiazka .ob.wyb').forEach(q => q.classList.remove('wyb')); d.classList.add('wyb'); polOb(); }
+    if (pole && pole.contains(e.target)) return;   /* w polu tekstowym: pisanie, przesuwa się za belkę */
     if (e.target === x) { const byl = o.opl; S.ob.splice(oi, 1); if (byl) ulozTekst(); else { zapiszPozniej(); rysuj(); } return; }
     if (q && e.target === q) { e.preventDefault(); const b = d.getBoundingClientRect(), sx = (b.left + b.right) / 2, sy = (b.top + b.bottom) / 2; d.setPointerCapture(e.pointerId);   /* obrót: kąt od środka naklejki do kursora; przy 0°, 90°, 180°, 270° lekko „łapie” */
       d.onpointermove = ev => { let k = Math.round(Math.atan2(ev.clientY - sy, ev.clientX - sx) * 180 / Math.PI + 90); k = ((k + 180) % 360 + 360) % 360 - 180; const n = Math.round(k / 90) * 90; if (Math.abs(k - n) <= 4) k = n; if (k === -180) k = 180; o.o = k; ust(); };
@@ -1136,7 +1156,7 @@ function elObrazu(S, o, oi, zywa) { const d = document.createElement('div'); d.c
     if (e.target === w || w.contains(e.target)) { e.preventDefault(); o.opl = !o.opl; ulozTekst(); return; }
     e.preventDefault(); const k = jakaSkala(), rog = e.target === r, x0 = e.clientX, y0 = e.clientY, p0 = { ...o }, i = K.strony.indexOf(S); d.setPointerCapture(e.pointerId);
     d.onpointermove = ev => { const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k;
-      if (rog) o.w = Math.max(o.yt ? 90 : 40, Math.min(PW - p0.x, p0.w + dx)); else { o.x = Math.max(0, Math.min(PW - o.w, p0.x + dx)); o.y = Math.max(0, Math.min(PH - o.w * o.r, p0.y + dy)); } ust(); if (rog) polOb(); if (o.opl) odswiezOpl(i); };
+      if (rog) { o.w = Math.max(o.pole ? 70 : (o.yt ? 90 : 40), Math.min(PW - p0.x, p0.w + dx)); if (o.pole) o.r = Math.max(.18, Math.min(2.5, (p0.w * p0.r + dy) / o.w)); } else { o.x = Math.max(0, Math.min(PW - o.w, p0.x + dx)); o.y = Math.max(0, Math.min(PH - o.w * o.r, p0.y + dy)); } ust(); if (rog) polOb(); if (o.opl) odswiezOpl(i); };
     d.onpointerup = () => { d.onpointermove = d.onpointerup = null; if (o.opl) ulozTekst(); else zapiszPozniej(); }; };
   return d; }
 /* OŁÓWEK: rysowanie i pisanie po stronie. Kreski zbieram w jednostkach strony; po „Gotowe” każda strona dostaje jeden rysunek (SVG, ostry w druku),
@@ -1171,6 +1191,7 @@ function olSvg(Q2) { const g = Math.max(...Q2.map(q => q.g)), xs = Q2.flatMap(q 
   return { src: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg), x: Math.round(x0), y: Math.round(y0), w: Math.round(w), r: h / w }; }
 function olGotowe() { if (!OL.on) return; OL.on = false; const W = $('olWarstwa'); if (W) W.remove(); removeEventListener('resize', OL.ustaw); removeEventListener('scroll', OL.ustaw, true); $('olPasek').hidden = true; $('olPasek').parentNode.classList.remove('rys');
   const strony = [...new Set(OL.kreski.map(q => q.S))]; strony.forEach(S => { const o = olSvg(OL.kreski.filter(q => q.S === S)); o.opl = false; S.ob.push(o); }); OL.kreski = []; if (strony.length) { zapiszPozniej(); rysuj(); } }
+$('sPoleTekst').onclick = e => { e.currentTarget.blur(); dodajPoleTekstowe(); };
 $('sOlowek').onclick = e => { e.currentTarget.blur(); olWlacz(); };
 const DOR = 'Dla dorosłych';
 function dorPrzycisk() { $('kDor').classList.toggle('wl', !!K && K.napis === DOR); if (K && document.activeElement !== $('kNapis')) $('kNapis').value = K.napis || ''; }
@@ -1210,6 +1231,9 @@ async function obrazZPliku(plik) { let src, r, bezTla = /^image\/(png|webp|avif|
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);                    // duże zdjęcia zmniejszam, żeby książka nie puchła
     src = c.toDataURL('image/jpeg', .88); r = c.height / c.width; }
   return { src, r }; }
+function dodajPoleTekstowe() { const i = aktStr(); if (i == null || K.strony[i].typ !== 'tekst') return;   /* nowe pole na środku strony, tekst je opływa */
+  const w = Math.round(PW * .34), o = { pole: true, txt: '', x: Math.round((PW - w) / 2), y: 90, w, r: .62, opl: true };
+  K.strony[i].ob.push(o); wybO = o; akt = i; zapiszPozniej(); rysuj(); polOb(); }
 async function dodajObraz(i, plik) { const z = await obrazZPliku(plik); if (!z) return; const w = Math.min(PW * .6, (PH - 160) / z.r);
   (jOkl(i) ? T(i) : K.strony[i]).ob.push({ src: z.src, x: Math.round((PW - w) / 2), y: 80, w: Math.round(w), r: z.r }); akt = i; zapiszPozniej(); rysuj(); }
 /* NAKLEJKA (jak w Edytorze stron): przycisk przeciągasz na stronę — staje tam jeden z rysunków; potem przeciągasz na nią własny obrazek bez tła, a ona go przyjmuje (miejsce, wielkość i obrót zostają) */
@@ -1477,15 +1501,17 @@ $('sUsun').onclick = e => { const b = e.currentTarget; b.blur(); const a = aktSt
   if (!K.strony.length) K.strony.push(nowaStr()); akt = null; s = Math.min(s, maxS()); zapiszPozniej(); rysuj(); };
 $('sZdjecie').onclick = e => { e.currentTarget.blur(); if (MINI && K && s < 0) return $('sZdjeciePlik').click(); if (aktStr() != null || (jOkl(akt) && edytor(akt))) $('sZdjeciePlik').click(); };
 $('sZdjeciePlik').onchange = async () => { const f = $('sZdjeciePlik').files[0]; $('sZdjeciePlik').value = ''; await wstawPlik(f); };
-function zmienLitery(d) { const a = aktStr(); if (a == null || K.strony[a].typ !== 'tekst') return; const h = glowa(a); lancuch(h).forEach(j => T(j).f = Math.max(7, Math.min(40, T(j).f + d))); sklej(h); przelej(h); zapiszPozniej(); const L = lancuch(h); akt = Math.min(a, L[L.length - 1]); s = Math.min(maxS(), rozkladowkaStrony(akt)); rysuj(); }
+function zmienLitery(d) { if (wybO && wybO.pole) { wybO.f = Math.max(7, Math.min(48, (wybO.f || 14) + d)); zapiszPozniej(); rysuj(); przybornik(); return; }   /* zaznaczone pole tekstowe: A−/A+ zmieniają tylko jego litery */
+  const a = aktStr(); if (a == null || K.strony[a].typ !== 'tekst') return; const h = glowa(a); lancuch(h).forEach(j => T(j).f = Math.max(7, Math.min(40, T(j).f + d))); sklej(h); przelej(h); zapiszPozniej(); const L = lancuch(h); akt = Math.min(a, L[L.length - 1]); s = Math.min(maxS(), rozkladowkaStrony(akt)); rysuj(); }
 $('sMniej').onclick = e => { e.currentTarget.blur(); zmienLitery(-1); };
 $('sWiecej').onclick = e => { e.currentTarget.blur(); zmienLitery(1); };
 $('sObW').onchange = () => { const o = wybO, S = gdzieOb(o), v = +$('sObW').value; if (!o || !S || !(v > 0)) { polOb(); return; }
   o.w = Math.max(40, Math.min(PW - o.x, v * 300 / 25.4 / Q)); o.y = Math.max(0, Math.min(PH - o.w * o.r, o.y)); $('sObW').blur();
   const i = K.strony.indexOf(S); if (o.opl && i >= 0) { const h = glowa(i); sklej(h); przelej(h); } zapiszPozniej(); rysuj(); };
 $('sObW').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('sObW').onchange(); } };
-addEventListener('pointerdown', e => { if (!wybO || (e.target.closest && (e.target.closest('.ob') || e.target.closest('.obW') || e.target.closest('#tKopiuj') || e.target.closest('#tUsun')))) return; wybO = null; document.querySelectorAll('#ksiazka .ob.wyb').forEach(q => q.classList.remove('wyb')); polOb(); }, true);
-$('sSrodek').onclick = e => { e.currentTarget.blur(); const a = aktStr(); if (a == null || K.strony[a].typ !== 'tekst') return; const v = !K.strony[a].sr; lancuch(a).forEach(j => K.strony[j].sr = v); zapiszPozniej(); akt = a; rysuj(); };
+addEventListener('pointerdown', e => { if (!wybO || (e.target.closest && (e.target.closest('.ob') || e.target.closest('.obW') || e.target.closest('#tKopiuj') || e.target.closest('#tUsun') || e.target.closest('#sMniej, #sWiecej, #sSrodek, #tx, #mTxW')))) return; wybO = null;   /* A−/A+/Wyśrodkuj nie odznaczają pola tekstowego */ document.querySelectorAll('#ksiazka .ob.wyb').forEach(q => q.classList.remove('wyb')); polOb(); }, true);
+$('sSrodek').onclick = e => { e.currentTarget.blur(); if (wybO && wybO.pole) { wybO.sr = !wybO.sr; wybO.al = wybO.sr ? 'c' : 'l'; zapiszPozniej(); rysuj(); przybornik(); return; }   /* zaznaczone pole: Wyśrodkuj tylko jego tekst */
+  const a = aktStr(); if (a == null || K.strony[a].typ !== 'tekst') return; const v = !K.strony[a].sr; lancuch(a).forEach(j => K.strony[j].sr = v); zapiszPozniej(); akt = a; rysuj(); };
 $('kTytul').oninput = () => { K.tytul = $('kTytul').value; if (s < 0) rysuj(); zapiszPozniej(); };
 /* KATEGORIA tomiku (pole za „Nowość”): wolny tekst; podpowiedzi z kategorii już wpisanych na tej półce i w sieci półek */
 /* lista: gotowe kategorie i „Inne” — po „Inne” pokazuje się pole z kursorem do wpisania własnej */
@@ -1531,7 +1557,7 @@ function czytEl(d, co) { if (!('speechSynthesis' in window) || typeof co !== 'nu
   [['🔊', 0, 'Czytaj tę stronę'], ['▸ all', 1, 'Czytaj od tej strony do końca']].forEach(([tx, a, tt]) => { const x = document.createElement('span'); x.textContent = tx; x.title = tt; x.dataset.a = a; x.classList.toggle('on', on && !!a === czyt.all);
     x.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); }; x.onclick = e => { e.stopPropagation(); czytStart(co, !!a); }; b.appendChild(x); }); d.appendChild(b); }
 addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) {} });
-async function naPolke() { czytStop(); $('widok').querySelectorAll('iframe').forEach(f => f.remove());   /* film z YouTube gaśnie razem z wyjściem z książki */
+async function naPolke() { if (BEZ) return;   /* mini 2: półki nie ma */ czytStop(); $('widok').querySelectorAll('iframe').forEach(f => f.remove());   /* film z YouTube gaśnie razem z wyjściem z książki */
   await zapiszTeraz(); K = null; ZW.on = false; document.body.classList.remove('zwojT'); $('widok').hidden = true; $('polka').hidden = false; rysujPolke(); }
 $('doPolki').onclick = naPolke;
 addEventListener('pointerdown', e => { { const b = $('sUsun'); if (e.target !== b && b.classList.contains('pewny')) { b.classList.remove('pewny'); b.textContent = 'Usuń stronę'; } } }, true);
@@ -2303,14 +2329,14 @@ function miniUklad() { if (TEL) return; document.body.classList.add('miniU'); co
   txW.append($('xF').parentNode, rz($('xB'), $('xI')), rz($('xL'), $('xC'), $('xR')));
   $('kHtml').insertAdjacentElement('afterend', $('kCofnij'));   /* mini: Cofnij dopiero za trzema przyciskami zapisu */
   MSEK = {
-    ks: DWA ? sek('Książka', $('kTytul'), $('kAutor'), $('kNapis'), $('kKolory'), $('kFormat'), $('kKatW'), $('kKat')) : sek('Książka', $('kTytul'), $('kAutor'), $('kKolory'), $('kFormat')),
-    str: sek('Strony', rz($('sDodaj'), $('sUsun')), $('kIle'), rz($('tKopiuj'), wask($('tWklej')), wask($('tUsun'))), $('tKs'), $('tTyt'), $('tRozm').parentNode, $('tOdst').parentNode, $('tMP').parentNode, $('tML').parentNode, $('tMG').parentNode, $('uTyp'), $('uOd').parentNode),
+    ks: BEZ ? sek('Książka', $('kTytul'), $('kAutor'), $('kNapis'), $('kKolory'), $('kFormat')) : DWA ? sek('Książka', $('kTytul'), $('kAutor'), $('kNapis'), $('kKolory'), $('kFormat'), $('kKatW'), $('kKat')) : sek('Książka', $('kTytul'), $('kAutor'), $('kKolory'), $('kFormat')),
+    str: sek('Strony', rz($('sDodaj'), $('sUsun')), $('sPoleTekst'), $('kIle'), rz($('tKopiuj'), wask($('tWklej')), wask($('tUsun'))), $('tKs'), $('tTyt'), $('tRozm').parentNode, $('tOdst').parentNode, $('tMP').parentNode, $('tML').parentNode, $('tMG').parentNode, $('uTyp'), $('uOd').parentNode),
     tx: sek('Tekst', txW, $('narzTekst'), $('narzNuty')),
     wst: sek('Wstaw', $('sZdjecie'), document.querySelector('.obW'), $('sNaklejka'), $('ytW'), $('sOlowek'), $('olPasek')),
     druk: sek('Druk', $('oTyp'), $('oMm').parentNode, $('oPokaz'), $('oMiekka'), $('prawy')) };
-  if (DWA) MSEK.wrs = sek('Do Wierszarium', $('kNow'), $('kDor'));   /* na dole kolumny: to, co dotyczy publikacji na Wierszarium */
+  if (DWA && !BEZ) MSEK.wrs = sek('Do Wierszarium', $('kNow'), $('kDor'));   /* na dole kolumny: to, co dotyczy publikacji na Wierszarium */
   if (DWA) $('prawaKol').appendChild(MSEK.druk);   /* Druk zostaje ostatni, bo pokazuje się tylko w trybie Drukowanie */
-  if (DWA) { $('kWczytaj').hidden = false; trybPrzyciski(); polkaPasek(); } }
+  if (DWA) { $('kWczytaj').hidden = false; trybPrzyciski(); if (!BEZ) polkaPasek(); } }
 /* PÓŁKA — porządek w pasku: [Zapisz projekt · Wczytaj projekt] [Zapisz html · Zapisz zip] Info do Wierszarium.
    „Dodaj książkę” schowane — to samo robi teraz „Wczytaj z JSON” przy otwartej książce. */
 function polkaPasek() { const P = document.querySelector('.polkaPasek'); if (!P) return; $('pInfo').textContent = 'Info do Wierszarium'; $('pDodaj').hidden = true;
@@ -2321,8 +2347,8 @@ let TRYB = 'edycja', TRYBY = null;
 function trybPrzyciski() { const p = $('doPolki'); p.textContent = 'Półka'; const g = document.createElement('span'); g.id = 'tryby';
   const b = (t, f) => { const e = document.createElement('button'); e.textContent = t; e.onclick = ev => { ev.currentTarget.blur(); f(); }; g.appendChild(e); return e; };
   TRYBY = { ed: b('Edycja', () => tryb('edycja')), dr: b('Drukowanie', () => tryb('druk')) };
-  const ram = document.createElement('span'); ram.className = 'ramG'; $('kZapisz').insertAdjacentElement('beforebegin', ram); ram.append($('kZapisz'), $('kWczytaj'), $('kHtml'));   /* trzy zapisy w ramce, trzy tryby w drugiej, Cofnij luzem pomiędzy */
-  g.classList.add('ramG'); $('kCofnij').insertAdjacentElement('afterend', g); g.appendChild(p); tryb('edycja'); }
+  const ram = document.createElement('span'); ram.className = 'ramG'; $('kZapisz').insertAdjacentElement('beforebegin', ram); ram.append($('kNowa'), $('kZapisz'), $('kWczytaj'), $('kHtml'));   /* „Nowa” w tej samej ramce, przed zapisem */   /* trzy zapisy w ramce, trzy tryby w drugiej, Cofnij luzem pomiędzy */
+  g.classList.add('ramG'); $('kCofnij').insertAdjacentElement('afterend', g); g.appendChild(p); if (BEZ) p.hidden = true; tryb('edycja'); }   /* mini 2: bez przycisku „Półka” */
 function tryb(t) { TRYB = t; if (TRYBY) { TRYBY.ed.classList.toggle('wl', t === 'edycja'); TRYBY.dr.classList.toggle('wl', t === 'druk'); }
   if (t === 'druk' && $('prawy').classList.contains('zw')) $('dNagl').click();   /* w trybie druku panel od razu rozwinięty */
   miniWidok(); }
@@ -2333,9 +2359,14 @@ function miniWidok() { if (!MSEK) return; const a = K && s >= 0 ? aktStr() : nul
 async function miniWczytajZ(f) { const b = $('kWczytaj'); let o = null; try { o = JSON.parse(await f.text()); } catch (e) {} if (!o || o.format !== 'ksiazka' || !o.ksiazka || typeof o.ksiazka !== 'object') return napisNaChwile(b, 'To nie jest plik książki');
   if (K && brudneK.has(K.id) && !confirm('Otwarta książka ma zmiany, których nie zapisałeś do pliku. Wczytać mimo to?')) return;
   czytStop(); clearTimeout(zapCzas); $('widok').querySelectorAll('iframe').forEach(q => q.remove()); if (K) { brudneK.delete(K.id); zapZmk(); } K = null;
-  const B = o.ksiazka; B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); delete B.demo; delete B.zew; if (!DWA) { delete B.now; delete B.nowData; } const N = norma(B);
-  if (DWA) { KS.push(N); K = N; await zapiszTeraz(); ulozKolej(); rysujPolke(); return otworz(N); }   /* nowy edytor: wczytana książka dochodzi na półkę i otwiera się; reszta półki zostaje */
+  const B = o.ksiazka; B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); delete B.demo; delete B.zew; if (!DWA || BEZ) { delete B.now; delete B.nowData; } const N = norma(B);
+  if (DWA && !BEZ) { KS.push(N); K = N; await zapiszTeraz(); ulozKolej(); rysujPolke(); return otworz(N); }   /* nowy edytor: wczytana książka dochodzi na półkę i otwiera się; reszta półki zostaje */
   KS = [N]; await bazaRob('readwrite', st => { st.clear(); return st.put(JSON.parse(JSON.stringify(N))); }); otworz(N); }
+$('kNowa').onclick = async e => { e.currentTarget.blur();   /* NOWA: pusta książka w miejsce obecnej (najpierw pytanie — obecna znika z edytora) */
+  if (!confirm('Zacząć nową, pustą książkę?\n\nObecna zniknie z edytora — jeśli jej potrzebujesz, najpierw kliknij „Zapisz do JSON”.')) return;
+  czytStop(); clearTimeout(zapCzas); $('widok').querySelectorAll('iframe').forEach(q => q.remove()); if (K) { brudneK.delete(K.id); zapZmk(); } K = null;
+  const B = nowaKsiazka(); B.tytul = 'Moja książka'; delete B.now; delete B.nowData; const N = norma(B);
+  KS = [N]; await bazaRob('readwrite', st => { st.clear(); return st.put(JSON.parse(JSON.stringify(N))); }); otworz(N); };
 $('kWczytaj').onclick = async e => { e.currentTarget.blur(); if (window.showOpenFilePicker) { try { const [h] = await showOpenFilePicker({ types: [{ description: 'Książka', accept: { 'application/json': ['.json'] } }] }); await miniWczytajZ(await h.getFile()); } catch (e) {} return; } $('kPlikM').value = ''; $('kPlikM').click(); };
 $('kPlikM').onchange = () => { const f = $('kPlikM').files[0]; if (f) miniWczytajZ(f); };
 $('kCofnij').onclick = e => { e.currentTarget.blur(); cofnij(); };
@@ -2353,7 +2384,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     listaSieci(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
   await otworzBaze(); KS = ((await bazaRob('readonly', st => st.getAll())) || []).map(norma); try { RZ = JSON.parse(pam.get('moje-ksiazki-rzedy') || '[]'); } catch (e) { RZ = []; }
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
-  if (MINI) { miniUklad(); if (!DWA) { document.body.classList.add('mini'); $('kWczytaj').hidden = false; $('kZapisz').title = 'Zapisuje książkę do pliku .json — do dalszego pisania: „Wczytaj z JSON”'; RZ = []; delete KS[0].now; delete KS[0].nowData; return otworz(KS[0]); } }   /* mini: bez „Nowości” na okładce — to funkcja półki Wierszarium */   /* mini: bez półki, od razu otwarta książka */
+  if (MINI) { miniUklad(); if (!DWA || BEZ) { document.body.classList.add('mini'); $('kWczytaj').hidden = false; $('kZapisz').title = 'Zapisuje książkę do pliku .json — do dalszego pisania: „Wczytaj z JSON”'; RZ = []; delete KS[0].now; delete KS[0].nowData; return otworz(KS[0]); } }   /* mini: bez „Nowości” na okładce — to funkcja półki Wierszarium */   /* mini: bez półki, od razu otwarta książka */
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke();
   })();   /* start od półki: wybierasz książkę albo klikasz „+” po nową */
 

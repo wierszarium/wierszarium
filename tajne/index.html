@@ -1932,5 +1932,15 @@ requestAnimationFrame(petla);
 })();
 
 </script>
+<script>
+/* STRAŻNIK FILMÓW: film z YouTube, który zniknął z ekranu (zamknięte okno, inny wiersz, inna zakładka), od razu przestaje grać */
+(() => { const widac = e => { if (!e.isConnected || !e.getClientRects().length) return false; for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.visibility === 'hidden' || +s.opacity === 0) return false; } return true; };
+  let t = 0;   /* śpi, dopóki nikt nie włączy filmu; budzi się, gdy na stronie pojawi się odtwarzacz, i zasypia, gdy żadnego już nie ma */
+  const tik = () => { const F = document.querySelectorAll('iframe[src*="youtube"], iframe[src*="film.html"], iframe[data-yt-src]'); if (!F.length) { clearInterval(t); t = 0; return; }
+    F.forEach(f => { if (!widac(f)) { if (f.src && f.src !== 'about:blank') { f.dataset.ytSrc = f.src.replace(/([?&])autoplay=1&?/, '$1').replace(/[?&]$/, ''); f.src = 'about:blank'; } }
+      else if (f.dataset.ytSrc && f.src === 'about:blank') { f.src = f.dataset.ytSrc; } }); };
+  new MutationObserver(M => { if (t) return; for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.tagName === 'IFRAME' || n.querySelector && n.querySelector('iframe'))) { t = setInterval(tik, 400); return; } })
+    .observe(document.body, { childList: true, subtree: true }); })();
+</script>
 </body>
 </html>

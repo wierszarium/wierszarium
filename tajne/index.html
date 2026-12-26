@@ -1003,7 +1003,7 @@ function wmDane() {
       const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +wrPole((q.document.fields || {}).count) || 0 })).filter(q => q.id.indexOf('wiersz-') === 0 && q.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);
       return Promise.all(ids.map(q => fetch(WR.baza + '/' + WR.kol + '/' + q.id.slice(7) + '?key=' + WR.K, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
         const w = { id: q.id.slice(7), serca: q.n }; ['tytul', 'nick', 'tekst', 'yt', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = wrPole(d.fields[k]));
-        return w.usun || w.zgl || w.szkic || (!String(w.tekst || '').replace(/———————/g, '').trim() && !wrYtMa(w.yt)) ? null : w; }).catch(() => null))).then(W => W.filter(Boolean).slice(0, 10)); }); }
+        return w.usun || w.szkic || (!String(w.tekst || '').replace(/———————/g, '').trim() && !wrYtMa(w.yt)) ? null : w; }).catch(() => null))).then(W => W.filter(Boolean).slice(0, 10)); }); }
 function wierszeMiesiaca() {
   WM_TAB.forEach((sl, i) => { const c = document.createElement('canvas'); c.width = WM_W; c.height = WM_H; wmRysuj(c, i + 1, null);
     const tex = new THREE.CanvasTexture(c); tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); sl.c = c; sl.tex = tex;
@@ -1229,7 +1229,7 @@ function czPanele() { const Pn = g('czPanele'), L = Pn.querySelector('.czLista')
   szuf.onclick = async () => { const d = zbierz(); if (!d) return; szuf.disabled = ok.disabled = true; zle(''); d.szkic = true; const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
     wrZapisz(d, id).then(() => { zle('Schowane w szufladzie.'); wyczysc(); SZUF.lista = null; szufWczytaj().then(lista); }).catch(e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.')).then(() => { szuf.disabled = ok.disabled = false; }); };
   ok.onclick = async () => { const d = zbierz(); if (!d) return; if (!kat.value) return zle('Wybierz kategorię.'); szuf.disabled = ok.disabled = true; zle('Szukam wolnego miejsca…');
-    const kand = REGALY.filter(q => q.temat === kat.value).sort(() => Math.random() - 0.5); let R = null; for (const q of kand.slice(0, 25)) { if (q.lista === null) await wrWczytaj(q); if ((q.lista || []).filter(x => !x.zgl && !x.usun).length < 4) { R = q; break; } }
+    const kand = REGALY.filter(q => q.temat === kat.value).sort(() => Math.random() - 0.5); let R = null; for (const q of kand.slice(0, 25)) { if (q.lista === null) await wrWczytaj(q); if ((q.lista || []).filter(x => !x.usun).length < 4) { R = q; break; } }
     if (!R) { szuf.disabled = ok.disabled = false; return zle('W tej kategorii nie ma teraz wolnego miejsca — wybierz inną.'); } d.polka = R.id; d.temat = R.temat; const id = wrNowyId(); d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1;
     wrZapisz(d, id).then(() => { d.id = id; (R.lista = R.lista || []).push(d); if (R.G) wrUloz(R); zle('Odłożone na półkę w kategorii ' + kat.value + '.'); wyczysc(); }).catch(e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.')).then(() => { szuf.disabled = ok.disabled = false; }); };
   /* lewa: szuflada */
@@ -1300,7 +1300,7 @@ function szufNapisLiczby(n) { const t = n == null ? '…' : n === 0 ? 'pusto' : 
   const T = tabTex([{ t, r: 100, k: 'italic bold #px Georgia', y: .55 }], 1024, 174, 'mosiadz'); if (SZUF.licz.material.map) SZUF.licz.material.map.dispose(); SZUF.licz.material.map = T; SZUF.licz.material.emissiveMap = T; SZUF.licz.material.needsUpdate = true; }
 function szufWczytaj() { return fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], where: { fieldFilter: { field: { fieldPath: 'szkic' }, op: 'EQUAL', value: { booleanValue: true } } } } }) })
-  .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { SZUF.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.zgl && !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0)); szufNapisLiczby(SZUF.lista.length); return SZUF.lista; }); }
+  .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { SZUF.lista = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, o = { id: q.document.name.split('/').pop() }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'zgl', 'czas', 'kto', 'n', 'usun', 'polka', 'szkic', 'zrodlo', 'poczatek'].forEach(k => o[k] = wrPole(f[k])); return o; }).filter(w => !w.usun).sort((a, b) => (b.czas || 0) - (a.czas || 0)); szufNapisLiczby(SZUF.lista.length); return SZUF.lista; }); }
 function szufLicz() { szufWczytaj(); }
 function szufPanel() { const P = krOkno(); WR.akt = null; P.appendChild(krEl('h3', null, 'Szuflada'));
   P.appendChild(krEl('div', 'krOpis', 'Wiersze zaczęte i niedokończone. Przeczytaj — może Ty dopiszesz dalszy ciąg.'));
@@ -1417,7 +1417,7 @@ const WR_TEMAT_T = new Map(); const wrTematT = t => { if (!WR_TEMAT_T.has(t)) { 
 function wrSprzataj(R) { if (!R.G) return; R.G.parent && R.G.parent.remove(R.G); R.G.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (m.map && !(m.map.userData && m.map.userData.wspolna)) m.map.dispose(); m.dispose(); }); }); R.G = null; R.ks = []; }
 function wrUloz(R) { wrSprzataj(R); const G = new THREE.Group(); G.position.set(R.x, 0, R.z); G.rotation.y = Math.atan2(R.n[0], R.n[1]); STREFY[R.s].add(G); R.G = G;   // lokalne +z = przód regału
   if (R.napis !== '') { const tt = wrTematT(R.napis || (R.temat === 'Główny korytarz' ? (REGALY.filter(q => q.temat === 'Główny korytarz').indexOf(R) % 2 ? 'Bez kategorii' : 'Główny korytarz') : R.temat)), tab = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.28), new THREE.MeshStandardMaterial({ map: tt, roughness: .35, metalness: .35 })); tab.position.set(0, PR_POZ(2) - 0.2, PR_D / 2 + 0.01); tab.userData = { napis: true }; G.add(tab); }   // pod półką z wierszami: nazwa kategorii
-  const widoczne = R.gor != null ? (R.lista || []).slice(R.gor, R.gor + 4) : (R.lista || []).filter(w => !w.zgl && !w.usun).slice(0, 4);
+  const widoczne = R.gor != null ? (R.lista || []).slice(R.gor, R.gor + 4) : (R.lista || []).filter(w => !w.usun).slice(0, 4);
   for (let i = 0; i < 4; i++) { const w = widoczne[i] || null; if (!w && R.gor != null) continue;   // na Gorących puste miejsce zostaje puste
     const kol = w ? KOLORY_K[Math.abs(lbHash(w.id)) % KOLORY_K.length] : null;
     const bok = w ? mat(new THREE.Color(kol).getHex(), { roughness: .6 }) : WR_PUSTA.clone(), front = w ? new THREE.MeshStandardMaterial({ map: okladka(w, kol), roughness: .55 }) : bok, kartki = mat(0xeee3c8);
@@ -1524,7 +1524,7 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
       if (edycja) { const zm = { tytul: d.tytul, nick: d.nick, tekst: d.tekst, yt: d.yt, kontakt: d.kontakt };
         return wrPopraw(w, zm).then(() => { const R = REGALY.find(q => q.id === w.polka); if (R && R.G) wrUloz(R); wrZamknij(); }).catch(e => { ok.disabled = false; zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się zapisać — spróbuj jeszcze raz.'); }); }
       if (kat) { zle('Szukam wolnego miejsca…'); const kand = REGALY.filter(q => q.temat === kat.value).sort(() => Math.random() - 0.5); R = null;   // losowy regał tej kategorii z wolnym miejscem
-        for (const q of kand.slice(0, 25)) { if (q.lista === null) await wrWczytaj(q); if ((q.lista || []).filter(x => !x.zgl && !x.usun).length < 4) { R = q; break; } }
+        for (const q of kand.slice(0, 25)) { if (q.lista === null) await wrWczytaj(q); if ((q.lista || []).filter(x => !x.usun).length < 4) { R = q; break; } }
         if (!R) { ok.disabled = false; if (doSzuf) doSzuf.disabled = false; return zle('W tej kategorii nie ma teraz wolnego miejsca — wybierz inną.'); } d.polka = R.id; }
       d.temat = R.temat; if (zrodlo) { d.zrodlo = zrodlo.id; d.poczatek = zrodlo.nick || ''; } const id = wrNowyId(); if (KARTA) { d.kto = await krKto(); d.klucz = await krSlad(await krHaslo(id, 1)); d.n = 1; }   // z kartą: wiersz da się potem poprawić i usunąć z karty
       wrZapisz(d, id).then(o => { d.id = id; (R.lista = R.lista || []).push(d); if (R.G) wrUloz(R);
@@ -1544,7 +1544,7 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
     const r3 = el('div', 'wrDol'); if (w.kontakt && wrLink(w.kontakt)) { const a = el('a', 'wrKon', w.kontakt.replace(/^https:\/\/(www\.)?/i, '')); a.href = /@/.test(w.kontakt) && !/^https:/i.test(w.kontakt) ? 'mailto:' + w.kontakt : w.kontakt; a.target = '_blank'; a.rel = 'noopener nofollow'; r3.append(el('span', 'wrLab', 'Kontakt'), a); }
     if (w.szkic && KARTA) { const dk = el('button', 'wrBtn', 'Dokończ'); dk.onclick = () => { WR.akt = null; WR.zKarty = false; wrOtworz(null, true, false, w); }; r3.appendChild(dk); }   // z szuflady: dokończ i odłóż na półkę w wybranej kategorii
     const zg = el('button', 'wrZgl', 'Zgłoś'); zg.onclick = () => { if (!zg.dataset.pew) { zg.dataset.pew = 1; zg.textContent = 'Na pewno zgłosić?'; return; } zg.disabled = true;
-      wrZglos(w).then(() => { w.zgl = true; if (WR.akt) wrUloz(WR.akt); wrZamknij(); }).catch(() => { zg.disabled = false; zg.textContent = 'Nie udało się — jeszcze raz'; delete zg.dataset.pew; }); };
+      wrZglos(w).then(() => { w.zgl = true; zg.textContent = 'Dziękujemy — redakcja sprawdzi'; })   /* wiersz NIE znika — redakcja sama decyduje w konsoli Firebase (zgl = true) */.catch(() => { zg.disabled = false; zg.textContent = 'Nie udało się — jeszcze raz'; delete zg.dataset.pew; }); };
     r3.append(zg); P.append(r3); }
   /* SERDUSZKO przy czytaniu (lewy górny róg) — jak polubienia w Wierszarium: licznik w Firebase (liczniki/wiersz-…), kto polubił, pamięta przeglądarka */
   const S = O.querySelector('.wrSerce'); S.hidden = !w || edycja; if (w && !edycja) wrSerce(S, w);
@@ -1618,7 +1618,7 @@ function bibPanel(bezWejscia) { const P = krOkno(); if (bezWejscia) WR.karta.fir
   fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], select: { fields: [{ fieldPath: 'polka' }, { fieldPath: 'zgl' }, { fieldPath: 'usun' }] } } }) })
     .then(r => r.ok ? r.json() : []).catch(() => []).then(L => { if (lista.parentNode !== P) return;
-      const naPolce = new Map(); (Array.isArray(L) ? L : []).filter(q => q.document).forEach(q => { const f = q.document.fields || {}; if (wrPole(f.zgl) || wrPole(f.usun)) return; const p = wrPole(f.polka); naPolce.set(p, (naPolce.get(p) || 0) + 1); });
+      const naPolce = new Map(); (Array.isArray(L) ? L : []).filter(q => q.document).forEach(q => { const f = q.document.fields || {}; if (wrPole(f.usun)) return; const p = wrPole(f.polka); naPolce.set(p, (naPolce.get(p) || 0) + 1); });
       const GK = 'Główny korytarz', kat = REGALY.filter(R => R.napis === undefined && (R.temat === GK || LAB.tematy.some(T => T.nazwa === R.temat)));   // regały w kategoriach i w głównych korytarzach (bez holu, Gorących i Polecanych)
       const licz = temat => { const RR = kat.filter(R => R.temat === temat); let w = 0; RR.forEach(R => w += Math.min(4, naPolce.get(R.id) || 0)); return { w, wolne: RR.length * 4 - w }; };
       let W = 0, Wo = 0; LAB.tematy.map(T => T.nazwa).concat([GK]).forEach(n => { const c = licz(n); W += c.w; Wo += c.wolne; });
@@ -1907,7 +1907,7 @@ if (window.TEL) { document.body.classList.add('tel'); ['bStart', 'bLeg', 'pelny'
   const lad = el('div', 'tlInfo', 'Otwieram bibliotekę…'); L.appendChild(lad);
   fetch(WR.baza + ':runQuery?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: WR.kol }], select: { fields: [{ fieldPath: 'tytul' }, { fieldPath: 'nick' }, { fieldPath: 'temat' }, { fieldPath: 'zgl' }, { fieldPath: 'usun' }, { fieldPath: 'szkic' }] } } }) })
     .then(r => r.ok ? r.json() : []).catch(() => []).then(D => { lad.remove();
-      const W = (Array.isArray(D) ? D : []).filter(q => q.document).map(q => { const f = q.document.fields || {}; return { id: q.document.name.split('/').pop(), tytul: wrPole(f.tytul) || 'Bez tytułu', nick: wrPole(f.nick) || '', temat: wrPole(f.temat) || BEZ, zgl: wrPole(f.zgl), usun: wrPole(f.usun), szkic: wrPole(f.szkic) }; }).filter(w => !w.zgl && !w.usun && !w.szkic);
+      const W = (Array.isArray(D) ? D : []).filter(q => q.document).map(q => { const f = q.document.fields || {}; return { id: q.document.name.split('/').pop(), tytul: wrPole(f.tytul) || 'Bez tytułu', nick: wrPole(f.nick) || '', temat: wrPole(f.temat) || BEZ, zgl: wrPole(f.zgl), usun: wrPole(f.usun), szkic: wrPole(f.szkic) }; }).filter(w => !w.usun && !w.szkic);
       const wK = {}; W.forEach(w => { const k = nazwy.includes(w.temat) ? w.temat : BEZ; (wK[k] = wK[k] || []).push(w); }); Object.values(wK).forEach(a => a.sort((x, y) => x.tytul.localeCompare(y.tytul, 'pl')));
       nazwy.forEach(n => { const lista = wK[n] || [], K1 = el('div', 'tlKat'), g1 = el('div', 'tlKatG'), w1 = el('div', 'tlKatW'); w1.hidden = true;
         g1.append(el('span', 'tlN', n), el('span', 'tlIle', String(lista.length)), el('span', 'tlStrz', '⌄')); K1.append(g1, w1); L.appendChild(K1);

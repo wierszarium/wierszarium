@@ -2372,7 +2372,7 @@ async function drukPrzyjmij() { let d = null, z = '';
   B.tytul = String(d.tytul || 'Mój wiersz').slice(0, 80); B.autor = String(d.nick || '').slice(0, 40); delete B.now; delete B.nowData; const strony = [];
   K0.forEach((t, k) => { t = t.replace(/\s+$/, ''); const id = ytId0(((Y[k] || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1]); if (!t.trim() && !id) return;
     if (!strony.length) t = (d.tytul ? d.tytul + '\n' : '') + (d.nick ? d.nick + '\n' : '') + (d.tytul || d.nick ? '\n' : '') + t;   /* tytuł i nick na początku pierwszej strony */
-    const S = nowaStr({ t, sr: true });
+    const S = nowaStr({ t, sr: d.lewo !== true });   /* autor wybrał „od lewej” na półce — tekst od lewej */
     if (id) { const w = Math.round(Math.min(300, PW * .6)), h = Math.round(w * .5625); S.ob.push({ src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', x: Math.round((PW - w) / 2), y: t.trim() ? Math.round(PH - h - 140) : Math.round((PH - h) / 2), w, r: .5625, yt: id, opl: !!t.trim() }); }
     strony.push(S); });
   if (!strony.length) return false; B.strony = strony; const N = norma(B);

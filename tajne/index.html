@@ -1092,7 +1092,7 @@ function kotTick(C, dt) {
 const KOT = kotNowy();
 /* ===== WINDA I CZYTELNIA. Winda jak w tajnej bibliotece: otwarta szklana tuba bez drzwi w prawym tylnym rogu holu, w środku świecąca platforma; stań na niej — po chwili rusza (ekran ciemnieje).
    Na górze CZYTELNIA: mały przeszklony pokoik (3 ściany i dach ze szkła) na tarasie 80 m nad biblioteką, dookoła zimowa noc 360° (kopuła nieba, księżyc, góry z szumu Tabby, śnieg).
-   Siedzisz przy biurku z lampką, kamera zza głowy; przed Tobą dwie szklane tafle: lewa — Szuflada (szkice, klik rozwija, „Dokończ” przenosi do prawej), prawa — Twój wiersz (kategoria, Do szuflady / Odłóż na półkę).
+   Siedzisz przy biurku z lampką, kamera zza głowy; przed Tobą dwie szklane tafle: lewa — Szuflada (szkice, klik rozwija, „Dokończ” przenosi do prawej), prawa — Twój wiersz (kategoria, Do szuflady / Postaw na półce).
    Klik w nagłówek tafli powiększa ją, ← wraca. ↓ albo Esc — wstajesz, winda zjeżdża. Biblioteka na górze jest wyłączona (nic z niej się nie rysuje), czytelnia na dole też. ===== */
 const WND = { x: KS(3), z: K0(HY) - WT / 2 - 1.55, r: 1.45 },   // pod zabudowaną ścianą Miasta (prawy tylny kąt holu), otwarta do holu (−z)
  WJ = { t: 0, gora: false, zeszla: true, czeka: 0, wCzyt: false }, CZ_Y = KH + 14, KOL_CZ = []; let PODL = 0;   // PODL: wysokość podłogi, po której chodzisz (0 — biblioteka, CZ_Y + 0,2 — pokój na wieży)   // czytelnia na szklanej wieży 14 m nad dachem biblioteki, nad windą — z okien widać labirynt z góry let czYaw = 0, czPitch = 0.3;
@@ -1216,7 +1216,7 @@ function czPanele() { const Pn = g('czPanele'), L = Pn.querySelector('.czLista')
   const tx = krEl('textarea', 'wrTx'); tx.placeholder = 'Pisz…'; stronyPola(tx, r1, 'wrBtn');   /* − / + : kolejne kartki tomiku, jak w pozostałych formularzach (limit 60000) */ const blad = krEl('div', 'wrBlad'), r3 = krEl('div', 'wrDol');
   const kat = krEl('select', 'wrP wrKat'); const o0 = krEl('option', null, 'Kategoria…'); o0.value = ''; kat.appendChild(o0); const grupy = {}; LAB.tematy.forEach(T => (grupy[T.grupa || ''] = grupy[T.grupa || ''] || []).push(T.nazwa));
   Object.keys(grupy).forEach(gn => { const og = document.createElement('optgroup'); og.label = gn || 'Kategorie'; grupy[gn].sort((a, b) => a.localeCompare(b, 'pl')).forEach(n => { const o = krEl('option', null, n); o.value = n; og.appendChild(o); }); kat.appendChild(og); });
-  const szuf = krEl('button', 'wrBtn wrSzuf', 'Do szuflady'), ok = krEl('button', 'wrBtn', 'Odłóż na półkę'), czysc = krEl('button', 'wrBtn wrSzuf', 'Wyczyść'), druk = krEl('button', 'wrBtn wrSzuf wrDruk', '🖨'); r3.append(kat, szuf, ok, czysc, druk); F.append(pocz, r1, tx, blad, r3);
+  const szuf = krEl('button', 'wrBtn wrSzuf', 'Do szuflady'), ok = krEl('button', 'wrBtn', 'Postaw na półce'), czysc = krEl('button', 'wrBtn wrSzuf', 'Wyczyść'), druk = krEl('button', 'wrBtn wrSzuf wrDruk', '🖨'); r3.append(kat, szuf, ok, czysc, druk); F.append(pocz, r1, tx, blad, r3);
   druk.type = 'button'; druk.title = 'Drukuj — otwórz wiersz w edytorze książki';   /* DRUK: wiersz z pokoju do edytora książki (folder edytor) — bez filmów, to pokój pisania z natchnienia */
   druk.onclick = () => { const d = { tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: '', czas: Date.now() }; if (!d.tekst.replace(/———————/g, '').trim()) { blad.textContent = 'Najpierw coś napisz.'; return; }
     const z = JSON.stringify(d), www = /^https?:$/.test(location.protocol); try { if (www) localStorage.setItem('wierszarium-druk', z); } catch (e) {}
@@ -1504,10 +1504,10 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
     const r1 = el('div', 'wrRz'), tyt = el('input', 'wrP wrTyt'), nick = el('input', 'wrP wrNick'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; if (KARTA) nick.value = KARTA.nick; r1.append(tyt, nick);
     const r2 = el('div', 'wrRz'), yt = el('input', 'wrP wrYt'); yt.placeholder = 'Link do YouTube'; r2.append(yt);
     const tx = el('textarea', 'wrTx'); tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; stronyPola(tx, r2, 'wrBtn', yt);   /* pole YouTube należy do kartki, na której jesteś */
-    const r3 = el('div', 'wrDol'), lab = el('span', 'wrLab', 'Kontakt'), kon = el('input', 'wrP'), ok = el('button', 'wrBtn', edycja ? 'Zapisz' : 'Odłóż na półkę'); kon.placeholder = 'link do YouTube, Instagrama albo e-mail (jeśli chcesz)'; r3.append(lab, kon, ok);
+    const r3 = el('div', 'wrDol'), lab = el('span', 'wrLab', 'Kontakt'), kon = el('input', 'wrP'), ok = el('button', 'wrBtn', edycja ? 'Zapisz' : 'Postaw na półce'); kon.placeholder = 'link do YouTube, Instagrama albo e-mail (jeśli chcesz)'; r3.append(lab, kon, ok);
     const blad = el('div', 'wrBlad'); P.append(r1, r2, tx, blad, r3);
     let doSzuf = null; if (!edycja && KARTA) { doSzuf = el('button', 'wrBtn wrSzuf', 'Do szuflady'); doSzuf.title = 'Nie wiesz, jak skończyć? Schowaj — dokończysz później albo zrobi to ktoś inny'; r3.insertBefore(doSzuf, ok); }   // szkic do szuflady bibliotekarki
-    if (zrodlo) { tyt.value = zrodlo.tytul || ''; tx.value = zrodlo.tekst || ''; const pz = el('div', 'krOpis', 'Początek: ' + (zrodlo.nick || 'ktoś') + ' — dopisz dalszy ciąg, a potem odłóż na półkę w wybranej kategorii.'); P.insertBefore(pz, r1); }
+    if (zrodlo) { tyt.value = zrodlo.tytul || ''; tx.value = zrodlo.tekst || ''; const pz = el('div', 'krOpis', 'Początek: ' + (zrodlo.nick || 'ktoś') + ' — dopisz dalszy ciąg, a potem postaw na półce w wybranej kategorii.'); P.insertBefore(pz, r1); }
     if (edycja) { tyt.value = w.tytul || ''; nick.value = w.nick || ''; yt.value = w.yt || ''; tx.value = w.tekst || ''; kon.value = w.kontakt || '';
       const us = el('button', 'wrBtn krUsun', 'Usuń'); r3.appendChild(us);   // usunięcie = poprawka z usun: true; półki i karta pomijają taki wiersz
       us.onclick = () => { if (!us.dataset.pew) { us.dataset.pew = 1; us.textContent = 'Na pewno usunąć?'; return; } us.disabled = ok.disabled = true; blad.textContent = '';

@@ -2362,6 +2362,21 @@ async function miniWczytajZ(f) { const b = $('kWczytaj'); let o = null; try { o 
   const B = o.ksiazka; B.id = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); delete B.demo; delete B.zew; if (!DWA || BEZ) { delete B.now; delete B.nowData; } const N = norma(B);
   if (DWA && !BEZ) { KS.push(N); K = N; await zapiszTeraz(); ulozKolej(); rysujPolke(); return otworz(N); }   /* nowy edytor: wczytana książka dochodzi na półkę i otwiera się; reszta półki zostaje */
   KS = [N]; await bazaRob('readwrite', st => { st.clear(); return st.put(JSON.parse(JSON.stringify(N))); }); otworz(N); }
+/* DRUK Z PÓŁKI WIERSZARIUM: przycisk 🖨 w „Pisz wiersz” przekazuje wiersz (localStorage albo #druk=) — każda kartka tomiku to osobna strona, film jako miniaturka pod tekstem */
+async function drukPrzyjmij() { let d = null, z = '';
+  try { if (/^#druk=/.test(location.hash)) { z = decodeURIComponent(location.hash.slice(6)); history.replaceState(null, '', location.pathname + location.search); } else { z = localStorage.getItem('wierszarium-druk') || ''; } localStorage.removeItem('wierszarium-druk'); d = z ? JSON.parse(z) : null; } catch (e) { d = null; }
+  if (!d || typeof d !== 'object' || Date.now() - (+d.czas || 0) > 10 * 60 * 1000) return false;
+  const st = KS[0], cos = st && st.strony && st.strony.some(S => !pustaStr(S));
+  if (cos && !confirm('Wstawić wiersz „' + (d.tytul || 'bez tytułu') + '” do edytora?\n\nObecna książka zniknie — jeśli jej potrzebujesz, kliknij Anuluj i najpierw „Zapisz do JSON”.')) return false;
+  const K0 = String(d.tekst || '').split(/\n*^[ \t]*———————[ \t]*$\n*/m), Y = String(d.yt || '').split('\n'), B = nowaKsiazka();
+  B.tytul = String(d.tytul || 'Mój wiersz').slice(0, 80); B.autor = String(d.nick || '').slice(0, 40); delete B.now; delete B.nowData; const strony = [];
+  K0.forEach((t, k) => { t = t.replace(/\s+$/, ''); const id = ytId0(((Y[k] || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/) || [])[1]); if (!t.trim() && !id) return;
+    if (!strony.length) t = (d.tytul ? d.tytul + '\n' : '') + (d.nick ? d.nick + '\n' : '') + (d.tytul || d.nick ? '\n' : '') + t;   /* tytuł i nick na początku pierwszej strony */
+    const S = nowaStr({ t, sr: true });
+    if (id) { const w = Math.round(Math.min(300, PW * .6)), h = Math.round(w * .5625); S.ob.push({ src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', x: Math.round((PW - w) / 2), y: t.trim() ? Math.round(PH - h - 140) : Math.round((PH - h) / 2), w, r: .5625, yt: id, opl: !!t.trim() }); }
+    strony.push(S); });
+  if (!strony.length) return false; B.strony = strony; const N = norma(B);
+  KS = [N]; await bazaRob('readwrite', q => { q.clear(); return q.put(JSON.parse(JSON.stringify(N))); }); otworz(N); return true; }
 $('kNowa').onclick = async e => { e.currentTarget.blur();   /* NOWA: pusta książka w miejsce obecnej (najpierw pytanie — obecna znika z edytora) */
   if (!confirm('Zacząć nową, pustą książkę?\n\nObecna zniknie z edytora — jeśli jej potrzebujesz, najpierw kliknij „Zapisz do JSON”.')) return;
   czytStop(); clearTimeout(zapCzas); $('widok').querySelectorAll('iframe').forEach(q => q.remove()); if (K) { brudneK.delete(K.id); zapZmk(); } K = null;
@@ -2384,7 +2399,7 @@ $('pWczytaj').onclick = e => { e.currentTarget.blur(); wczytajPolke(e.currentTar
     listaSieci(); return rysujPolke(); }   // półka do czytania: książki z pliku, bez pamięci przeglądarki
   await otworzBaze(); KS = ((await bazaRob('readonly', st => st.getAll())) || []).map(norma); try { RZ = JSON.parse(pam.get('moje-ksiazki-rzedy') || '[]'); } catch (e) { RZ = []; }
   if (!KS.length) { const B = nowaKsiazka(); B.tytul = 'Moja książka'; KS.push(B); K = B; await bazaRob('readwrite', st => st.put(JSON.parse(JSON.stringify(B)))); K = null; }
-  if (MINI) { miniUklad(); if (!DWA || BEZ) { document.body.classList.add('mini'); $('kWczytaj').hidden = false; $('kZapisz').title = 'Zapisuje książkę do pliku .json — do dalszego pisania: „Wczytaj z JSON”'; RZ = []; delete KS[0].now; delete KS[0].nowData; return otworz(KS[0]); } }   /* mini: bez „Nowości” na okładce — to funkcja półki Wierszarium */   /* mini: bez półki, od razu otwarta książka */
+  if (MINI) { miniUklad(); if (!DWA || BEZ) { document.body.classList.add('mini'); $('kWczytaj').hidden = false; $('kZapisz').title = 'Zapisuje książkę do pliku .json — do dalszego pisania: „Wczytaj z JSON”'; RZ = []; delete KS[0].now; delete KS[0].nowData; if (await drukPrzyjmij()) return; return otworz(KS[0]); } }   /* mini: bez „Nowości” na okładce — to funkcja półki Wierszarium */   /* mini: bez półki, od razu otwarta książka */
   zmiana(pam.get('moje-ksiazki-zmiany') === '1'); await demoNaPolke(); ulozKolej(); rysujPolke();
   })();   /* start od półki: wybierasz książkę albo klikasz „+” po nową */
 

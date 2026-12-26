@@ -814,7 +814,7 @@ function wierszeKat(k) { if (KAT_W.has(k)) return; KAT_W.set(k, null);
     .then(r => r.ok ? r.json() : []).catch(() => []))).then(W => {
       KAT_W.set(k, [].concat(...W.map(L => Array.isArray(L) ? L : [])).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = { id: q.document.name.split('/').pop() };
         ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'szkic', 'zgl', 'usun', 'czas', 'temat', 'polka'].forEach(n => w[n] = pv(f[n])); return w; })
-        .filter(w => !w.szkic && !w.zgl && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (b.czas || 0) - (a.czas || 0)));
+        .filter(w => !w.szkic && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (b.czas || 0) - (a.czas || 0)));
       if (aKatL === k && trybA === 'wsz') rysujAutorow(true); }); }
 function deskaKatW(k) { wierszeKat(k); const L = KAT_W.get(k);
   const tomy = L ? L.map(w => tomA(w.tytul || 'bez tytułu', w.nick || '', kolA(w.id), false, false, () => { if (window.KARTA_CZYTAJ) window.KARTA_CZYTAJ(w); })) : [];
@@ -3438,7 +3438,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
     (ULUB ? Promise.resolve(ULUB) : ulWczytaj()).then(ids => { if (!L.isConnected) return; L.innerHTML = ''; const lista = ids.slice().reverse(); if (!lista.length) return pusto(); let n = 0;
       lista.forEach(id => { const rz = el('div', 'kaW klik'); rz.hidden = true; L.appendChild(rz);
         fetch(BAZA + '/labirynt_wiersze/' + id + '?key=' + KL, { cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(d => { if (!d || !d.fields) return; const f = d.fields;
-          if (pole(f.usun) || pole(f.zgl)) return;
+          if (pole(f.usun)) return;
           const t = el('span', null, (pole(f.tytul) || 'bez tytułu') + (pole(f.nick) ? ' — ' + pole(f.nick) : '')), k = el('i', null, pole(f.szkic) ? 'w szufladzie' : nazwaT(pole(f.temat))), sr = el('span', 'kaS zero', '♥ 0'), x = el('button', 'kaZdejmij', '✕');
           rz._w = { id, tytul: pole(f.tytul), nick: pole(f.nick), tekst: pole(f.tekst), yt: pole(f.yt), kontakt: pole(f.kontakt), temat: pole(f.temat), szkic: pole(f.szkic) };
           rz.append(t, k, sr, x); rz.hidden = false; n++; ile.textContent = odm(n); serca(id, sr); if (fokus === id) { rz.scrollIntoView({ block: 'center' }); rz.classList.add('blysk'); }
@@ -3522,7 +3522,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
   const zapisz = (d, id) => fetch(BAZA + '/labirynt_wiersze/' + id + '?key=' + KL + '&currentDocument.exists=false', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: pola(d) }) }).then(r => { if (!r.ok) throw r.status; return r.json(); });
   const ileNaPolce = id => fetch(BAZA + ':runQuery?key=' + KL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'polka' }, op: 'EQUAL', value: { stringValue: id } } }, select: { fields: [{ fieldPath: 'zgl' }, { fieldPath: 'usun' }] } } }) })
-    .then(r => r.ok ? r.json() : null).then(L => (L || []).filter(q => q.document && !((q.document.fields || {}).zgl || {}).booleanValue && !((q.document.fields || {}).usun || {}).booleanValue).length);
+    .then(r => r.ok ? r.json() : null).then(L => (L || []).filter(q => q.document && !((q.document.fields || {}).usun || {}).booleanValue).length);
   /* PISZ WIERSZ. Na komputerze: osobna karta wysuwa się z książki „Pisz wiersz” w PRAWO (karta „Moje wiersze” wysuwa się w lewo — obie mogą być otwarte naraz).
      Telefon / brak miejsca: okno na środku jak dawniej. Pisać mogą tylko czytelnicy z kartą — po zalogowaniu od razu formularz. */
   function pisz() { if (!KARTA) { W_POLCE = false; return zaloz(pisz); } if (piszPolka()) return;   /* karta „Pisz” po prawej NIE rusza karty „Moje wiersze” po lewej (wcześniej zerowało jej tryb i przy następnym ruchu skakała na środek) */
@@ -3643,7 +3643,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
         const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +pole((q.document.fields || {}).count) || 0 })).filter(x => x.id.indexOf('wiersz-') === 0 && x.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);   /* najwięcej serduszek z góry */
         return Promise.all(ids.map(x => fetch(BAZA + '/labirynt_wiersze/' + x.id.slice(7) + '?key=' + KL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
           const w = { id: x.id.slice(7), serca: x.n }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'zgl', 'usun'].forEach(k => w[k] = pole(d.fields[k]));
-          return w.usun || w.zgl || w.szkic || !String(w.tekst || '').trim() ? null : w; }).catch(() => null)))
+          return w.usun || w.szkic || !String(w.tekst || '').trim() ? null : w; }).catch(() => null)))
           .then(W => { SERCA_PAM = W.filter(Boolean).slice(0, 10); SERCA_CZAS = Date.now(); return SERCA_PAM; }); }); }
   window.SZYBA_SERCA = function () { let S = document.getElementById('psSzyba');
     if (!S) { S = el('div'); S.id = 'psSzyba'; S.innerHTML = '<div class="pzOkno"><button class="pzX" aria-label="Zamknij">✕</button><h3>Najwięcej serduszek</h3><div class="psT"></div></div>'; document.body.appendChild(S);

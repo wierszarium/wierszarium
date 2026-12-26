@@ -361,7 +361,7 @@ body.czyt #prawaKol { display: none !important; }
   html:has(body.tel) { height: auto; }
   body.tel { height: auto; min-height: 100%; overflow: visible; overflow-x: hidden; background: transparent; }
   body.tel::before { content: ''; position: fixed; inset: -60px 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 90% 70% at 50% -8%, #5a3a22 0%, #2a180d 46%, #100905 100%); }
-  body.tel #polka { position: relative; inset: auto; overflow: visible; min-height: 100vh; padding-bottom: calc(48px + env(safe-area-inset-bottom)); padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+  body.tel #polka { position: relative; inset: auto; overflow: visible; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding-bottom: calc(48px + env(safe-area-inset-bottom)); padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
   body.tel #widok { position: fixed; padding-bottom: env(safe-area-inset-bottom); }
   body.tel #mapaP { padding-bottom: env(safe-area-inset-bottom); }
   body.tel .ulInfo { bottom: calc(26px + env(safe-area-inset-bottom)); }
@@ -3319,7 +3319,7 @@ body.tel #kaSzyba:not(.wPolce) .kaOkno:is(.pelne, .szer) h3 { margin: 0 0 8px; f
 body.tel #kaSzyba:not(.wPolce) .kaOkno.pelne .kaLista { flex: 1; min-height: 0; max-height: none; }
 body.tel #kaSzyba:not(.wPolce) .kaOkno.szer .kaCzPrz { flex: 1; min-height: 0; max-height: none; }
 body.tel #kaSzyba:not(.wPolce) .kaOkno .kaRog { top: 12px; left: 12px; }
-body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; border-radius: 14px; } body.tel #psSzyba h3 { margin: 0 44px 12px; font-size: 24px; line-height: 36px; white-space: nowrap; }   /* napis w jednej linijce z ✕ */
+body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; border-radius: 14px; } body.tel #psSzyba h3 { margin: 0 46px 12px; font-size: clamp(16px, 5.3vw, 22px); line-height: 36px; white-space: nowrap; overflow: hidden; }   /* napis w jednej linijce z ✕ */
 </style>
 <script>
 /* Karta czytelnika — wspólna z biblioteką-labiryntem (ta sama przeglądarka, ten sam zapis „labirynt-karta”).
@@ -3715,6 +3715,27 @@ body.lapkaCiagnie, body.lapkaCiagnie * { cursor: grabbing !important; }
   addEventListener('copy', e => { const z = getSelection(), n = z && z.anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentElement); if (el && el.closest(SEL)) e.preventDefault(); }, true);
   addEventListener('dragstart', e => { if (e.target.closest && e.target.closest(SEL)) e.preventDefault(); }, true);
 })();
+</script>
+<style>html.stoiTel, html.stoiTel body { overflow: hidden !important; overscroll-behavior: none; height: 100dvh; }</style>
+<script>
+/* TELEFON: gdy wszystko mieści się na ekranie (Półka), strona stoi w miejscu — bez pływania; gdy lista jest dłuższa (Szukaj wierszy), przewija się normalnie */
+(() => { const H = document.documentElement; let t = 0;
+  const sprawdz = () => { const tel = document.body.classList.contains('tel'), R = document.getElementById('regal');
+    if (!tel || !R) { H.classList.remove('stoiTel'); return; } H.classList.remove('stoiTel'); const dol = R.getBoundingClientRect().bottom + scrollY;
+    if (dol + 16 <= innerHeight) { H.classList.add('stoiTel'); scrollTo(0, 0); } };
+  const pozniej = () => { clearTimeout(t); t = setTimeout(sprawdz, 120); };
+  addEventListener('resize', pozniej); addEventListener('load', pozniej); setTimeout(sprawdz, 800);
+  new MutationObserver(pozniej).observe(document.body, { childList: true, subtree: true }); })();
+</script>
+<script>
+/* STRAŻNIK FILMÓW: film z YouTube, który zniknął z ekranu (zamknięte okno, inny wiersz, inna zakładka), od razu przestaje grać */
+(() => { const widac = e => { if (!e.isConnected || !e.getClientRects().length) return false; for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.visibility === 'hidden' || +s.opacity === 0) return false; } return true; };
+  let t = 0;   /* śpi, dopóki nikt nie włączy filmu; budzi się, gdy na stronie pojawi się odtwarzacz, i zasypia, gdy żadnego już nie ma */
+  const tik = () => { const F = document.querySelectorAll('iframe[src*="youtube"], iframe[src*="film.html"], iframe[data-yt-src]'); if (!F.length) { clearInterval(t); t = 0; return; }
+    F.forEach(f => { if (!widac(f)) { if (f.src && f.src !== 'about:blank') { f.dataset.ytSrc = f.src.replace(/([?&])autoplay=1&?/, '$1').replace(/[?&]$/, ''); f.src = 'about:blank'; } }
+      else if (f.dataset.ytSrc && f.src === 'about:blank') { f.src = f.dataset.ytSrc; } }); };
+  new MutationObserver(M => { if (t) return; for (const m of M) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.tagName === 'IFRAME' || n.querySelector && n.querySelector('iframe'))) { t = setInterval(tik, 400); return; } })
+    .observe(document.body, { childList: true, subtree: true }); })();
 </script>
 </body>
 </html>

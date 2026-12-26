@@ -11,7 +11,7 @@
 .wFilm { position: relative; width: 100%; max-width: 420px; aspect-ratio: 16 / 9; margin: 10px auto 12px; flex: none; overflow: hidden; background: #000; border: 1px solid rgba(216,180,106,.55); border-radius: 6px; }
 .wFilm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .wFilm .ytG { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; } .wFilm .ytG svg { width: 16%; min-width: 40px; height: auto; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
-.kaPzX { z-index: 3; }   /* ✕ zawsze nad przewijanym filmem */
+.kaPzX { z-index: 3; } .kaBtn.kaDruk { font-size: 15px; padding-left: 9px; padding-right: 9px; margin-right: 6px; }   /* ✕ zawsze nad przewijanym filmem */
 .wKreska { width: 40%; margin: 16px auto; border-top: 1px solid rgba(216,180,106,.6); flex: none; } .trzySrod .wKreska { border-top-color: rgba(120,80,40,.5); }
 .wFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
@@ -3491,7 +3491,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
     tx.placeholder = 'Wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link';
     tyt.value = w.tytul || ''; nick.value = w.nick || ''; yt.value = w.yt || ''; tx.value = w.tekst || ''; kon.value = w.kontakt || '';
     const r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'), us = el('button', 'kaBtn usun', 'Usuń'), ok = el('button', 'kaBtn', 'Zapisz');
-    r1.append(tyt, nick); r2.append(yt); stronyPola(tx, r2, 'kaBtn', yt); r3.append(el('span', 'kaLab', 'Kontakt'), kon, us, ok); T.append(r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
+    r1.append(tyt, nick); r2.append(yt); drukBtn(stronyPola(tx, r2, 'kaBtn', yt), tyt, nick, tx, yt, m => { blad.textContent = m; }); r3.append(el('span', 'kaLab', 'Kontakt'), kon, us, ok); T.append(r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);
     const zle = m => { blad.textContent = m; }, blk = e => zle(e === 403 ? 'Firebase nie pozwala — trzeba poprawić reguły.' : 'Nie udało się — spróbuj jeszcze raz.');
     ok.onclick = () => { const z = { tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value.trim(), kontakt: kon.value.trim() };
       if (!z.tekst.replace(/———————/g, '').trim() && !ytMa(z.yt)) return zle('Wiersz nie może być pusty.'); if ([z.tytul, z.nick, z.tekst, z.kontakt].some(brzydkie)) return zle('Jest tu brzydkie słowo — popraw je.');
@@ -3507,6 +3507,13 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
     WR_LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i' },
     WR_RE = WR_ZLE.map(q => new RegExp([...q].map(ch => '(?:' + ch + '|\\*)').join('[^a-ząćęłńóśźż\\s]{0,2}'), 'i')), WR_DUPA = /(^|[^a-ząćęłńóśźż])dup(a|y|ie|ę|ą|ek|ka|ki|sk|ny)/i;
   const brzydkie = t => { const q = String(t || '').toLowerCase().replace(/[01345786@$!]/g, c => WR_LEET[c] || c); return WR_RE.some(r => r.test(q)) || WR_DUPA.test(q); };
+  /* DRUK (tylko komputer): 🖨 obok − / + przenosi wiersz do edytora książki (folder edytor) — tam układasz i drukujesz albo zapisujesz jako HTML */
+  const drukBtn = (G, tyt, nick, tx, yt, zle) => { if (document.body.classList.contains('tel') || !G) return; const b = el('button', 'kaBtn kaDruk', '🖨'); b.type = 'button'; b.title = 'Drukuj — otwórz wiersz w edytorze książki';
+    b.onclick = () => { const d = { tytul: tyt.value.trim(), nick: nick.value.trim(), tekst: tx.value.replace(/\s+$/, ''), yt: yt.value, czas: Date.now() };
+      if (!d.tekst.replace(/———————/g, '').trim() && !ytMa(d.yt)) return zle('Najpierw wpisz wiersz.');
+      const z = JSON.stringify(d), www = /^https?:$/.test(location.protocol); try { if (www) localStorage.setItem('wierszarium-druk', z); } catch (e) {}
+      open(www ? new URL('edytor/', location.href).href : 'https://www.wierszarium.pl/edytor/#druk=' + encodeURIComponent(z), '_blank'); };
+    G.insertBefore(b, G.firstChild); };
   const ytLista = s => String(s || '').split('\n').every(l => !l.trim() || l.trim() === '-' || ytOk(l.trim())), ytMa = s => String(s || '').split('\n').some(l => ytOk(l.trim()));   /* kilka linków — po jednym na kartkę */
   const ytOk = u => /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/i.test(String(u || ''));
   const linkOk = u => /^https:\/\/[^\s<>"]+$/i.test(u) || /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(u);
@@ -3528,7 +3535,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
     const tyt = el('input'), nick = el('input'), yt = el('input'), tx = el('textarea'), kon = el('input'), blad = el('div', 'kaBlad');
     [tyt, nick, yt, kon].forEach(i => i.type = 'text'); tyt.placeholder = 'Tytuł'; tyt.maxLength = 80; nick.placeholder = 'Nick'; nick.maxLength = 40; if (KARTA) nick.value = KARTA.nick;
     yt.placeholder = 'Link do YouTube'; tx.placeholder = 'Wpisz albo wklej tutaj swój wiersz…'; tx.maxLength = 3000; kon.placeholder = 'link';
-    const r0 = el('div', 'kaPol'), r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'); r0.append(kat); r1.append(tyt, nick); r2.append(yt); stronyPola(tx, r2, 'kaBtn', yt);
+    const r0 = el('div', 'kaPol'), r1 = el('div', 'kaPol'), r2 = el('div', 'kaPol'), r3 = el('div', 'kaDol'); r0.append(kat); r1.append(tyt, nick); r2.append(yt); drukBtn(stronyPola(tx, r2, 'kaBtn', yt), tyt, nick, tx, yt, m => { blad.textContent = m; });
     const ok = el('button', 'kaBtn', 'Zapisz do biblioteki'); let doSzuf = null;
     r3.append(el('span', 'kaLab', 'Kontakt'), kon, ok);   /* bez „Do szuflady” — szuflada jest tylko w labiryncie */
     T.append(r0, r1, r2, tx, blad, r3); setTimeout(() => tx.focus(), 50);

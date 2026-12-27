@@ -1595,10 +1595,11 @@ function krZaloz() { const P = krOkno();
         if (await krJest('labirynt_nicki', krNick(n))) { wolne(); return zle('Ten nick jest już zajęty — wybierz inny.'); }
         const sn = await krSlad('numer|' + k); if (await krJest('labirynt_numery', sn)) { wolne(); return zle('Taki numer już ktoś ma — wymyśl inny.'); }
         const nazwa = (kol, id) => 'projects/' + WR.P + '/databases/(default)/documents/' + kol + '/' + id, czas = { integerValue: String(Date.now()) };
+        let nr = 0; try { const q = await fetch(WR.baza + ':commit?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ update: { name: nazwa('liczniki', 'wierszarium-numer') }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] }] }) }); if (q.ok) { const o = await q.json(), t = ((o.writeResults || [])[0] || {}).transformResults || []; nr = Math.max(0, parseInt((t[0] || {}).integerValue, 10) || 0); } } catch (e) {}   /* NUMER KARTY: osobny licznik, który tylko rośnie — „jesteś 124. zarejestrowanym pisarzem” */
         const r = await fetch(WR.baza + ':commit?key=' + WR.K, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [
           { update: { name: nazwa('labirynt_nicki', encodeURIComponent(krNick(n))), fields: { czas } }, currentDocument: { exists: false } },
           { update: { name: nazwa('labirynt_numery', sn), fields: { czas } }, currentDocument: { exists: false } },
-          { update: { name: nazwa('labirynt_karty', slad), fields: { nick: { stringValue: n }, czas } }, currentDocument: { exists: false } },
+          { update: { name: nazwa('labirynt_karty', slad), fields: Object.assign({ nick: { stringValue: n }, czas }, nr ? { nr: { integerValue: String(nr) } } : {}) }, currentDocument: { exists: false } },
           { update: { name: nazwa('liczniki', 'wierszarium-karty') }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }] }] }) });   /* +1 do „Jest już nas” na głównej półce — w tym samym zapisie co karta */
         if (!r.ok) throw r.status; if (window.WIERSZ_KARTY_ODSWIEZ) WIERSZ_KARTY_ODSWIEZ(); }
       krZapamietaj({ nick: n, kod: k, slad }, pam.checked); zle(logowanie ? 'Witaj, ' + n + '!' : 'Karta założona. Witaj, ' + n + '!');

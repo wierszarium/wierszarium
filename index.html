@@ -4064,6 +4064,314 @@ html body .bibKarta { cursor: pointer; }
 .bibKarta .bkTy { font: 700 25px Georgia, serif; letter-spacing: .12em; color: #6b3a14; }
 .bibKarta .bkTx { font: italic 14px Georgia, serif; color: #5a3a1a; line-height: 1.55; margin-top: 2px; } .bibKarta .bkTx b { font-size: 18px; color: #7a1f2a; }
 </style>
+<style>
+/* PŁYTA — odtwarzacz pod regałem (komputer i tablet), wisi na dwóch prętach między tabliczkami */
+#mzP { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 6px; box-sizing: border-box;
+  background: linear-gradient(180deg, #e9c97e, #c99a45); border: 1px solid #8a6224; box-shadow: 0 3px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5); font: italic 700 15px Georgia, serif; color: #3a2410; user-select: none; }
+#mzP::before, #mzP::after { content: ''; position: absolute; top: -30px; width: 3px; height: 30px; background: linear-gradient(90deg, #5b3a1c, #8a5a2c, #5b3a1c); }
+#mzP::before { left: 30px; } #mzP::after { right: 30px; }
+html body #mzP button { cursor: pointer; border: 1px solid #2a1508; background: linear-gradient(180deg, #5a3520, #3a2010); color: #f6dc8e; font: italic 700 14px Georgia, serif; }
+html body #mzP button:hover { background: linear-gradient(180deg, #6e4228, #4a2a14); }
+#mzP .mzW { padding: 5px 12px; border-radius: 4px; }
+#mzP .mzT { width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-weight: 400; }
+html body #mzP .mzB { width: 30px; height: 30px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-style: normal; }
+.deska.trzyD .trzySrod.mzOtw > *:not(canvas):not(.mzL) { visibility: hidden !important; }
+.mzL { position: absolute; left: 26px; right: 26px; top: 22px; bottom: 22px; z-index: 4; overflow-y: auto; scrollbar-width: none; color: #f3ead6; font: 16px Georgia, serif; text-align: center; }
+.mzL::-webkit-scrollbar { display: none; }
+.mzL h3 { margin: 6px 0 14px; font: 700 22px Georgia, serif; color: #f6dc8e; }
+.mzL .mzU { padding: 7px 0; border-bottom: 1px solid rgba(246,220,142,.18); cursor: pointer; } .mzL .mzU:hover { color: #fff; } .mzL .mzU.a { color: #f6dc8e; font-weight: 700; }
+.mzL .mzU i { display: block; font-size: 12px; color: #b9a782; } .mzL .mzPu { color: #b9a782; font-style: italic; }
+</style>
+<script>
+(function () { if (!document.body.classList.contains('glowna') || document.body.classList.contains('tel')) return;   /* PŁYTA: tylko komputer i tablet */
+const SZAFA = (function(){
+const MUZ = /^https?:$/.test(location.protocol) ? new URL('tajne/muzyka/', location.href).href : 'https://www.wierszarium.pl/tajne/muzyka/';   /* ta sama płyta co szafa grająca w bibliotece 3D */   /* labirynt może leżeć gdzie indziej — muzyka zawsze z tajnej biblioteki */
+let audio = null, poFiltrzeAlicji = null, ogrWspolny = null, pogloWl = true; const PRZ = { v: 0 };
+function zbudujPrzestrzen() {
+  const A = audio, g = v => { const n = A.createGain(); n.gain.value = v; return n; };
+  PRZ.przed = g(1);                                    // tu wpada wszystko: czysty dźwięk, pogłos, odbicia, głębia
+  PRZ.sucho = g(1); poFiltrzeAlicji.connect(PRZ.sucho).connect(PRZ.przed);
+  // 1. odbicia
+  PRZ.mono = g(1); PRZ.mono.channelCount = 1; PRZ.mono.channelCountMode = 'explicit'; poFiltrzeAlicji.connect(PRZ.mono);
+  PRZ.odbicia = [0.011, 0.017, 0.023, 0.031, 0.043, 0.059].map((t, i) => {
+    const d = A.createDelay(0.2), gn = g(0), p = A.createStereoPanner(), ton = A.createBiquadFilter();
+    ton.type = 'lowpass'; ton.frequency.value = 6000 - i * 700;            // dalsze odbicie = ciemniejsze
+    d.delayTime.value = t; PRZ.mono.connect(d).connect(ton).connect(gn).connect(p).connect(PRZ.przed);
+    return { d, gn, p, t, sila: [0.5, 0.42, 0.36, 0.3, 0.24, 0.18][i], strona: i % 2 ? 1 : -1 };
+  });
+  // 2. głębia: ciemny ogon sali
+  PRZ.ciemno = A.createBiquadFilter(); PRZ.ciemno.type = 'lowpass'; PRZ.ciemno.frequency.value = 4500;
+  PRZ.sala = A.createConvolver(); PRZ.salaGl = g(0);
+  poFiltrzeAlicji.connect(PRZ.ciemno).connect(PRZ.sala).connect(PRZ.salaGl).connect(PRZ.przed);
+  // 3. szerokość: środek / boki
+  const roz = A.createChannelSplitter(2), zl = A.createChannelMerger(2);
+  PRZ.przed.connect(roz);
+  const srodek = g(1), bok = g(1), ujemny = g(-1);
+  const lP = g(0.5), pP = g(0.5), lB = g(0.5), pB = g(-0.5);
+  roz.connect(lP, 0); roz.connect(pP, 1); lP.connect(srodek); pP.connect(srodek);
+  roz.connect(lB, 0); roz.connect(pB, 1); lB.connect(bok); pB.connect(bok);
+  PRZ.bok = g(1); bok.connect(PRZ.bok);
+  // Haas: ze środka robię trochę „boku” (dwa różne malutkie opóźnienia)
+  const dA = A.createDelay(0.05), dB = A.createDelay(0.05); dA.delayTime.value = 0.007; dB.delayTime.value = 0.013;
+  PRZ.haas = g(0); const minus = g(-1);
+  srodek.connect(dA).connect(PRZ.haas); srodek.connect(dB).connect(minus).connect(PRZ.haas);
+  const boki = g(1); PRZ.bok.connect(boki); PRZ.haas.connect(boki);
+  srodek.connect(zl, 0, 0); srodek.connect(zl, 0, 1);
+  boki.connect(zl, 0, 0); boki.connect(ujemny).connect(zl, 0, 1);
+  zl.connect(ogrWspolny);
+  PRZ.dlSali = -1; ustawPrzestrzen(PRZ.v, true);
+}
+function salaPrzestrzeni(sek) {                         // ogon sali: szum, który gaśnie i ciemnieje (jak pogłos barw Alicji)
+  const sr = audio.sampleRate, dl = Math.floor(sr * sek), imp = audio.createBuffer(2, dl, sr);
+  for (let k = 0; k < 2; k++) { const d = imp.getChannelData(k); let c = 0;
+    for (let i = 0; i < dl; i++) { const t = i / sr, gas = Math.pow(1 - i / dl, 1.9) * Math.exp(-t * .45), j = Math.max(.04, .55 * Math.exp(-t * .6));
+      c += ((Math.random() * 2 - 1) - c) * j; d[i] = t < .03 ? 0 : c * gas; } }
+  PRZ.sala.buffer = imp;
+}
+function ustawPrzestrzen(v, liczSale) {
+  PRZ.v = v; if (!audio || !PRZ.przed) return;
+  const zapamietane = v; v = pogloWl ? v : 0;                       // panel wyłączony: przestrzeń nic nie dodaje
+  const t = audio.currentTime, gl = (a, x) => a.setTargetAtTime(x, t, 0.04);
+  gl(PRZ.sucho.gain, 1 - v * 0.25);                                 // czysty dźwięk lekko się oddala
+  PRZ.odbicia.forEach(o => { gl(o.d.delayTime, o.t * (0.6 + v * 1.6)); gl(o.gn.gain, o.sila * v * 0.6); gl(o.p.pan, o.strona * (0.25 + v * 0.65)); });
+  gl(PRZ.salaGl.gain, v * 0.38);
+  gl(PRZ.bok.gain, 1 + v * 0.55);                                   // boki głośniej = szerzej (z umiarem, żeby nie brzmiało pusto)
+  gl(PRZ.haas.gain, v * 0.18);
+  if (liczSale && pogloWl) { const dl = 1.2 + zapamietane * 8.8; if (Math.abs(dl - PRZ.dlSali) > 0.2) { PRZ.dlSali = dl; salaPrzestrzeni(dl); } }
+}
+function czytajSf2(ab) {
+  const v = new DataView(ab), u8 = new Uint8Array(ab), id = o => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+  if (u8.length < 12 || id(0) !== 'RIFF' || id(8) !== 'sfbk') throw new Error('to nie jest bank SF2');
+  const C = {};
+  const przejdz = (o, kon) => { while (o + 8 <= kon) { const i = id(o), n = v.getUint32(o + 4, true);
+    if (i === 'LIST') przejdz(o + 12, Math.min(kon, o + 8 + n)); else if (!(i in C)) C[i] = { o: o + 8, n }; o += 8 + n + (n & 1); } };
+  przejdz(12, u8.length);
+  for (const k of ['phdr', 'pbag', 'pgen', 'inst', 'ibag', 'igen', 'shdr', 'smpl']) if (!C[k]) throw new Error('w pliku brakuje części „' + k + '”');
+  // modulatory stref instrumentu: tylko źródło „siła uderzenia” → cel 48 (tłumienie) albo 8 (filtr)
+  const modyStref = (b0, b1) => { if (!C.imod) return [];
+    const lista = []; for (let b = b0; b < b1; b++) { const m0 = v.getUint16(C.ibag.o + b * 4 + 2, true), m1 = v.getUint16(C.ibag.o + (b + 1) * 4 + 2, true), L = [];
+      for (let m = m0; m < m1; m++) { const o = C.imod.o + m * 10; if (o + 10 > C.imod.o + C.imod.n) break;
+        const zr = v.getUint16(o, true), cel = v.getUint16(o + 2, true), ile = v.getInt16(o + 4, true), zr2 = v.getUint16(o + 6, true);
+        if ((zr & 127) !== 2 || zr & 128 || (zr2 & 127) || (cel !== 48 && cel !== 8)) continue;
+        if (ile) L.push({ cel, ile, D: zr >> 8 & 1, P: zr >> 9 & 1, typ: zr >> 10 & 63 }); }   // wartość 0 — zostaje krzywa domyślna (tak gra SpessaSynth w Alicji MIDI)
+      lista.push(L); }
+    return lista; };
+  const tekst = (o, l) => { let s = ''; for (let i = 0; i < l; i++) { const c = u8[o + i]; if (!c) break; s += String.fromCharCode(c); } return s.trim(); };
+  const SH = [];
+  for (let o = C.shdr.o; o + 46 <= C.shdr.o + C.shdr.n; o += 46)
+    SH.push({ start: v.getUint32(o + 20, true), end: v.getUint32(o + 24, true), sl: v.getUint32(o + 28, true), el: v.getUint32(o + 32, true),
+      fr: v.getUint32(o + 36, true), root: u8[o + 40], korekta: v.getInt8(o + 41), typ: v.getUint16(o + 44, true) });
+  if (SH.some(s => s.typ & 0x10)) throw new Error('to bank SF3 (ściśnięty) — Alicja czyta SF2');
+  const gen = (G, i) => { const o = G.o + i * 4; return { op: v.getUint16(o, true), v: v.getInt16(o + 2, true), lo: u8[o + 2], hi: u8[o + 3] }; };
+  const strefy = (bag, G, b0, b1) => { const lista = [];
+    for (let b = b0; b < b1; b++) { const g0 = v.getUint16(bag.o + b * 4, true), g1 = v.getUint16(bag.o + (b + 1) * 4, true), m = new Map();
+      for (let g = g0; g < g1; g++) { const x = gen(G, g); m.set(x.op, x); } lista.push(m); }
+    return lista; };
+  const INST = []; for (let o = C.inst.o; o + 44 <= C.inst.o + C.inst.n; o += 22) INST.push({ b0: v.getUint16(o + 20, true), b1: v.getUint16(o + 42, true) });
+  const DOM = { 33: -12000, 34: -12000, 35: -12000, 36: -12000, 37: 0, 38: -12000, 48: 0, 17: 0, 56: 100, 8: 13500, 9: 0 };
+  const DODAJ = [33, 34, 35, 36, 37, 38, 48, 17, 56, 8, 9];
+  const presety = [];
+  for (let o = C.phdr.o; o + 76 <= C.phdr.o + C.phdr.n; o += 38) {
+    const P = { nazwa: tekst(o, 20), program: v.getUint16(o + 20, true), bank: v.getUint16(o + 22, true), strefy: [] };
+    const pS = strefy(C.pbag, C.pgen, v.getUint16(o + 24, true), v.getUint16(o + 38 + 24, true));
+    const pGlob = pS.length && !pS[0].has(41) ? pS[0] : new Map();
+    for (const pz of pS) {
+      const ins = pz.get(41); if (!ins || !INST[ins.v]) continue;
+      const pg = k => pz.has(k) ? pz.get(k) : pGlob.get(k), pkr = pg(43), pvr = pg(44);
+      const iS = strefy(C.ibag, C.igen, INST[ins.v].b0, INST[ins.v].b1), iGlob = iS.length && !iS[0].has(53) ? iS[0] : new Map();
+      const iM = modyStref(INST[ins.v].b0, INST[ins.v].b1), mGlob = iS.length && !iS[0].has(53) ? iM[0] || [] : [];
+      for (const [izi, iz] of iS.entries()) {
+        const sid = iz.get(53); if (!sid || !SH[sid.v] || SH[sid.v].typ & 0x8000) continue;
+        const g = k => iz.has(k) ? iz.get(k) : iGlob.get(k), sh = SH[sid.v];
+        const kr = g(43), vr = g(44);
+        const lo = Math.max(kr ? kr.lo : 0, pkr ? pkr.lo : 0), hi = Math.min(kr ? kr.hi : 127, pkr ? pkr.hi : 127);
+        const vlo = Math.max(vr ? vr.lo : 0, pvr ? pvr.lo : 0), vhi = Math.min(vr ? vr.hi : 127, pvr ? pvr.hi : 127);
+        if (lo > hi || vlo > vhi) continue;                                  // preset nie używa tej strefy instrumentu
+        const tc = k => { const a = g(k), b = pg(k); return (a ? a.v : DOM[k] ?? 0) + (b ? b.v : 0); };
+        const off = (a, b) => (g(a) ? g(a).v : 0) + (g(b) ? g(b).v * 32768 : 0);
+        const z = { sid: sid.v, lo, hi, vlo, vhi, s: sh.start + off(0, 4), e: sh.end + off(1, 12), ls: sh.sl + off(2, 45), le: sh.el + off(3, 50), fr: sh.fr || 44100,
+          root: g(58) && g(58).v >= 0 ? g(58).v : sh.root, tryb: g(54) ? g(54).v & 3 : 0, klasa: g(57) ? g(57).v : 0,
+          fine: (g(52) ? g(52).v : 0) + (g(51) ? g(51).v * 100 : 0) + (pg(52) ? pg(52).v : 0) + (pg(51) ? pg(51).v * 100 : 0) + sh.korekta };
+        DODAJ.forEach(k => z['g' + k] = tc(k));
+        { const M = [...mGlob]; (iM[izi] || []).forEach(m => { const j = M.findIndex(x => x.cel === m.cel); if (j >= 0) M[j] = m; else M.push(m); });   // strefa nadpisuje globalny
+          z.mAtt = M.filter(m => m.cel === 48); z.mFc = M.filter(m => m.cel === 8); }
+        if (z.e > z.s) P.strefy.push(z);
+      }
+    }
+    if (P.strefy.length) presety.push(P);
+  }
+  presety.sort((a, b) => a.bank - b.bank || a.program - b.program);
+  return { presety, v, S: C.smpl.o, nazwa: C.INAM ? tekst(C.INAM.o, C.INAM.n) : '' };
+}
+function buforStrefy(B, z) {                                 // nagranie strefy → dźwięk (raz, potem z pamięci)
+  const kl = z.s + ':' + z.e; if (B.bufory.has(kl)) return B.bufory.get(kl);
+  const n = z.e - z.s, b = audio.createBuffer(1, n, z.fr), d = b.getChannelData(0), S = B.S + 2 * z.s, v = B.v;
+  for (let j = 0; j < n; j++) d[j] = v.getInt16(S + 2 * j, true) / 32768;
+  B.bufory.set(kl, b); return b;
+}
+const trzymajWartosc = (p, k) => { try { p.cancelAndHoldAtTime(k); } catch (e) { const x = p.value; p.cancelScheduledValues(k); p.setValueAtTime(x, k); } };
+const tcSek = c => Math.pow(2, c / 1200);
+function krzywaMod(m, vel) {                                // wartość źródła modulatora (siła uderzenia) wg standardu SF2
+  let x = vel / 127; if (m.D) x = 1 - x;
+  const wkl = x => x >= 1 ? 1 : Math.min(1, -(20 / 96) * Math.log10((1 - x) * (1 - x)));
+  let y = m.typ === 1 ? wkl(x) : m.typ === 2 ? 1 - wkl(1 - x) : m.typ === 3 ? (x >= 0.5 ? 1 : 0) : x;
+  return m.P ? y * 2 - 1 : y;
+}
+function silaStrefy(z, vel) {                               // głośność od siły: krzywa z banku, a bez niej — domyślna z SF2 (amplituda = (siła/127)²)
+  if (!z.mAtt || !z.mAtt.length) return Math.pow(vel / 127, 2);
+  const cb = z.mAtt.reduce((s, m) => s + m.ile * krzywaMod(m, vel), 0); return Math.pow(10, -Math.max(0, cb) / 200);
+}
+function grajStrefe(B, z, n, sila, cel, kiedy, bend) {         // jedna strefa SF2 → funkcja „puść” (puść(true) = szybko; puść(czas) = szybko o tym czasie)
+  const t = kiedy && kiedy > audio.currentTime ? kiedy : audio.currentTime, s = audio.createBufferSource(); s.buffer = buforStrefy(B, z);
+  if (bend) { bend.connect(s.detune); s.onended = () => { try { bend.disconnect(s.detune); } catch (e) {} }; }
+  s.playbackRate.value = Math.pow(2, ((n - z.root) * z.g56 + z.fine) / 1200);
+  const petla = (z.tryb === 1 || z.tryb === 3) && z.le > z.ls + 2 && z.le <= z.e;
+  if (petla) { s.loop = true; s.loopStart = (z.ls - z.s) / z.fr; s.loopEnd = (z.le - z.s) / z.fr; }
+  let x = s;
+  const fc = z.g8 + (z.mFc ? z.mFc.reduce((s, m) => s + m.ile * krzywaMod(m, sila), 0) : 0);
+  if (fc < 13500) { const f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(20, Math.min(20000, 8.176 * tcSek(fc))); f.Q.value = z.g9 / 10; x.connect(f); x = f; }
+  const env = audio.createGain(); x.connect(env); let wy = env;
+  { const p = audio.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, z.g17 / 500)); env.connect(p); wy = p; }   // także środek: 0,7 na stronę, jak w SpessaSynth
+  wy.connect(cel);
+  const szczyt = silaStrefy(z, sila) * Math.pow(10, -0.4 * Math.max(0, z.g48) / 200);   // siła i tłumienie — jak w SF2 (i w Alicji MIDI)
+  const g = env.gain, t0 = t + (z.g33 > -12000 ? tcSek(z.g33) : 0), tA = t0 + Math.max(0.001, tcSek(z.g34)), tH = tA + (z.g35 > -12000 ? tcSek(z.g35) : 0);
+  g.setValueAtTime(0, t); g.setValueAtTime(0, t0); g.linearRampToValueAtTime(szczyt, tA); g.setValueAtTime(szczyt, tH);
+  const poz = z.g37 >= 1000 ? 0 : Math.pow(10, -Math.max(0, z.g37) / 200);
+  if (poz < 1) g.setTargetAtTime(szczyt * poz, tH, Math.max(0.002, tcSek(z.g36)) / 11.5);
+  s.start(t0);
+  let puszczona = false;
+  return (szybko, kiedyPusc) => {
+    const k = typeof szybko === 'number' ? Math.max(audio.currentTime, szybko) : Math.max(audio.currentTime, kiedyPusc || 0);
+    if (szybko) { trzymajWartosc(g, k); g.linearRampToValueAtTime(0, k + 0.03); try { s.stop(k + 0.05); } catch (e) {} return; }
+    if (puszczona) return; puszczona = true;
+    const wyg = Math.min(12, Math.max(0.01, tcSek(z.g38)));
+    trzymajWartosc(g, k); g.setTargetAtTime(0, k, wyg / 11.5);
+    if (z.tryb === 3) s.loop = false;                         // pętla do puszczenia klawisza, potem reszta nagrania
+    try { s.stop(k + wyg + 0.1); } catch (e) {}
+  };
+}
+function nowyGlosSf2(B, P, wyjscie) {
+  const kompresor = audio.createDynamicsCompressor(); kompresor.threshold.value = -14; kompresor.ratio.value = 4;
+  const gl = audio.createGain(); gl.gain.value = 70 / 100 * 0.9;
+  const ogr = audio.createDynamicsCompressor(); ogr.threshold.value = -4; ogr.knee.value = 0; ogr.ratio.value = 20; ogr.attack.value = 0.001; ogr.release.value = 0.15;
+  kompresor.connect(gl).connect(ogr).connect(wyjscie);
+  const klasy = new Map();                                    // grupa wyłączająca: nowy hi-hat gasi poprzedni
+  function dzwiek(n, sila = .8, kiedy) {
+    const vel = Math.max(1, Math.min(127, Math.round(sila * 127)));
+    const naKl = P.strefy.filter(z => n >= z.lo && n <= z.hi); if (!naKl.length) return () => {};
+    let st = naKl.filter(z => vel >= z.vlo && vel <= z.vhi);
+    if (!st.length) { const odl = z => vel < z.vlo ? z.vlo - vel : vel - z.vhi, m = Math.min(...naKl.map(odl)); st = naKl.filter(z => odl(z) === m); }
+    const kl = st[0].klasa;
+    if (kl && klasy.has(kl)) { klasy.get(kl).forEach(f => f(kiedy || true)); klasy.get(kl).length = 0; }
+    const stopy = st.map(z => grajStrefe(B, z, n, vel, kompresor, kiedy)), stop = (szybko, kp) => stopy.forEach(f => f(szybko, kp));
+    if (kl) { if (!klasy.has(kl)) klasy.set(kl, []); klasy.get(kl).push(stop); }
+    return stop;
+  }
+  return { dzwiek, organy: false, zniszcz() { setTimeout(() => { try { ogr.disconnect(); } catch (e) {} }, 600); } };
+}
+function czytajMidi(ab) {                                    // plik .mid → zdarzenia z czasem w sekundach (tempo z pliku)
+  const u = new Uint8Array(ab), v = new DataView(ab), id = o => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]);
+  if (u.length < 14 || id(0) !== 'MThd') throw new Error('to nie jest plik MIDI');
+  const hl = v.getUint32(4), sciezek = v.getUint16(10), dz = v.getUint16(12);
+  if (dz & 0x8000) throw new Error('ten plik liczy czas w ramkach SMPTE — takich nie czytam');
+  const zd = []; let o = 8 + hl, nr = 0;
+  for (let s = 0; s < sciezek && o + 8 <= u.length; s++) {
+    const nazwa = id(o), dl = v.getUint32(o + 4); o += 8; const kon = Math.min(u.length, o + dl);
+    if (nazwa !== 'MTrk') { o = kon; continue; }
+    let tick = 0, st = 0;
+    const vlq = () => { let x = 0, b; do { b = u[o++]; x = x * 128 + (b & 127); } while (b & 128 && o < kon); return x; };
+    while (o < kon) {
+      tick += vlq(); if (o >= kon) break;
+      if (u[o] & 0x80) st = u[o++]; else if (!st) break;                           // „running status”
+      if (st === 0xFF) { const typ = u[o++], l = vlq();
+        if (typ === 0x51 && l >= 3) zd.push({ tick, nr: nr++, typ: 'tempo', us: u[o] << 16 | u[o + 1] << 8 | u[o + 2] });
+        if (typ === 0x2F) { o = kon; break; }
+        o += l; st = 0; continue; }
+      if (st === 0xF0 || st === 0xF7) { o += vlq(); st = 0; continue; }
+      const typ = st & 0xF0, ch = st & 15, a = u[o++], b = typ === 0xC0 || typ === 0xD0 ? 0 : u[o++];
+      zd.push({ tick, nr: nr++, typ: typ === 0x90 && b === 0 ? 0x80 : typ, ch, a, b });
+    }
+    o = kon;
+  }
+  zd.sort((x, y) => x.tick - y.tick || x.nr - y.nr);
+  let tempo = 500000, ost = 0, sek = 0; const ev = [];
+  for (const e of zd) { sek += (e.tick - ost) * tempo / 1e6 / dz; ost = e.tick;
+    if (e.typ === 'tempo') { tempo = e.us || 500000; continue; }
+    if (e.typ === 0x90 || e.typ === 0x80 || e.typ === 0xB0 || e.typ === 0xC0 || e.typ === 0xE0) ev.push({ t: sek, typ: e.typ, ch: e.ch, a: e.a, b: e.b }); }
+  return { ev, koniec: ev.length ? ev[ev.length - 1].t : 0 };
+}
+
+let bank = null, bankObiet = null, glos = null, glosnoscOdl = null, pan = null, lista = null, listaObiet = null;
+const GR = { nr: -1, song: null, start: 0, idx: 0, zegar: null, nuty: new Map(), pedal: false, trzymane: [], laduje: false };
+function zbudujTor() { audio = new (window.AudioContext || window.webkitAudioContext)();
+  poFiltrzeAlicji = audio.createGain();
+  ogrWspolny = audio.createDynamicsCompressor(); ogrWspolny.threshold.value = -4; ogrWspolny.knee.value = 0; ogrWspolny.ratio.value = 20; ogrWspolny.attack.value = 0.001; ogrWspolny.release.value = 0.15;
+  const wyj = audio.createGain(); wyj.gain.value = 0.85 * 0.85;   // głośność wyjścia jak w Alicji SF2 (gałka 0,85)
+  glosnoscOdl = audio.createGain(); glosnoscOdl.gain.value = 1; pan = audio.createStereoPanner();
+  ogrWspolny.connect(wyj).connect(glosnoscOdl).connect(pan).connect(audio.destination);
+  zbudujPrzestrzen(); ustawPrzestrzen(0.25, true);   /* przestrzeń (rozszerzenie dźwięku): 25 % */
+  /* pogłos programu Alicji SF2 („kaplica–katedra na 33”), gałka pogłos: 40 % */
+  const wysl = audio.createGain(); wysl.gain.value = 0.4 * 1.4; const splot = audio.createConvolver();
+  { const p = 0.33, sek = 1.2 + p * 5.3, sr = audio.sampleRate, dl = Math.floor(sr * sek), imp = audio.createBuffer(2, dl, sr);
+    for (let k = 0; k < 2; k++) { const d = imp.getChannelData(k); let c = 0;
+      for (let i = 0; i < dl; i++) { const t = i / sr, g = Math.pow(1 - i / dl, 2.2) * Math.exp(-t * 1.1);
+        c += ((Math.random() * 2 - 1) - c) * Math.max(0.04, 0.55 * Math.exp(-t * 0.9)); d[i] = t < 0.018 ? 0 : c * g; } }
+    splot.buffer = imp; }
+  poFiltrzeAlicji.connect(wysl).connect(splot).connect(PRZ.przed); }
+function wczytajBank() { return bankObiet || (bankObiet = fetch(MUZ + 'pianino.sf2').then(r => { if (!r.ok) throw new Error('brak pianina'); return r.arrayBuffer(); })
+  .then(ab => { const w = czytajSf2(ab); if (!w.presety.length) throw new Error('w banku nie ma barwy'); bank = { presety: w.presety, v: w.v, S: w.S, bufory: new Map() }; glos = nowyGlosSf2(bank, bank.presety[0], poFiltrzeAlicji); })
+  .catch(e => { bankObiet = null; throw e; })); }
+function wczytajListe() { return listaObiet || (listaObiet = fetch(MUZ + 'lista.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t =>
+  lista = t.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => { const [p, ...r] = l.split('|'), plik = p.trim(); return { plik, tytul: plik.replace(/\.midi?$/i, ''), podpis: r.join('|').trim() }; }))
+  .catch(() => { listaObiet = null; return lista = []; })); }
+/* granie: zdarzenia z czytajMidi planuję 0,15 s naprzód; wszystkie kanały jednym pianinem, perkusja (kanał 10) pominięta; pedał (CC 64) trzyma puszczone nuty */
+function cisza() { clearInterval(GR.zegar); GR.zegar = null; for (const l of GR.nuty.values()) l.forEach(f => f(true)); GR.nuty.clear(); GR.trzymane.forEach(f => f(true)); GR.trzymane = []; GR.pedal = false; GR.song = null; }
+function krok() { const S = GR.song; if (!S) return; const teraz = audio.currentTime, do_ = teraz + 0.15;
+  while (GR.idx < S.ev.length && GR.start + S.ev[GR.idx].t <= do_) { const e = S.ev[GR.idx++], kiedy = Math.max(teraz, GR.start + e.t);
+    if (e.ch === 9) continue; const kl = e.ch * 128 + e.a;
+    if (e.typ === 0x90) { const stop = glos.dzwiek(e.a, e.b / 127, kiedy); if (!GR.nuty.has(kl)) GR.nuty.set(kl, []); GR.nuty.get(kl).push(stop); }
+    else if (e.typ === 0x80) { const l = GR.nuty.get(kl); if (!l || !l.length) continue; const f = l.shift(); if (!l.length) GR.nuty.delete(kl); if (GR.pedal) GR.trzymane.push(f); else f(false, kiedy); }
+    else if (e.typ === 0xB0 && e.a === 64) { const p = e.b >= 64; if (GR.pedal && !p) { GR.trzymane.forEach(f => f(false, kiedy)); GR.trzymane = []; } GR.pedal = p; } }
+  if (GR.idx >= S.ev.length && teraz > GR.start + S.koniec + 1.5) { const n = GR.nr; cisza(); graj((n + 1) % lista.length); } }   /* po piosence — następna z listy */
+async function graj(nr) { if (!audio) zbudujTor(); if (audio.state === 'suspended') audio.resume(); cisza(); GR.nr = nr; GR.laduje = true; SZAFA.odswiez();
+  try { await wczytajBank(); const p = lista[nr], r = await fetch(MUZ + encodeURIComponent(p.plik)); if (!r.ok) throw new Error('brak pliku');
+    const S = czytajMidi(await r.arrayBuffer()); if (GR.nr !== nr) return; GR.song = S; GR.idx = 0; GR.start = audio.currentTime + 0.2; GR.zegar = setInterval(krok, 25); GR.blad = ''; }
+  catch (e) { if (GR.nr === nr) { GR.blad = e.message || 'błąd'; GR.nr = -1; } }
+  GR.laduje = false; SZAFA.odswiez(); }
+function stop() { cisza(); GR.nr = -1; SZAFA.odswiez(); }
+/* dźwięk idzie z szafy: dalej — ciszej, z boku — bardziej w jedno ucho */
+function sluchacz(d, p) { if (!audio) return; const t = audio.currentTime; glosnoscOdl.gain.setTargetAtTime(1 / (1 + Math.max(0, d - 2.5) / 7), t, 0.15); pan.pan.setTargetAtTime(Math.max(-0.6, Math.min(0.6, p * 0.6)), t, 0.15); }
+return { graj, stop, wczytajListe, sluchacz, GR, get lista() { return lista; }, gra: () => GR.nr >= 0 && !!GR.song, odswiez: () => {},
+  pauza: () => audio && audio.state === 'running' ? audio.suspend() : Promise.resolve(), wznow: () => audio ? audio.resume() : Promise.resolve(), get wstrzymana() { return !!audio && audio.state === 'suspended' && GR.nr >= 0; } };   /* pauza: zegar dźwięku staje, nuty czekają */
+})();
+let otw = false;
+const P = document.createElement('div'); P.id = 'mzP';
+P.innerHTML = '<button class="mzW" type="button">♫ Wczytaj płytę</button><span class="mzT">—</span><button class="mzB mzG" type="button" title="Graj / pauza">▶</button><button class="mzB mzS" type="button" title="Stop">■</button>';
+const T = P.querySelector('.mzT');
+function srodek() { return document.querySelector('#regal > .deska.trzyD .trzySrod'); }
+function lista() { const M = srodek(); if (!M) return; let L = M.querySelector(':scope > .mzL');
+  M.classList.toggle('mzOtw', otw); if (!otw) { if (L) L.remove(); return; }
+  if (!L) { L = document.createElement('div'); L.className = 'mzL'; M.appendChild(L); }
+  const W = SZAFA.lista || [], nr = SZAFA.GR.nr;
+  L.innerHTML = '<h3>Płyta — Szafa grająca</h3>' + (W.length ? '' : '<div class="mzPu">Wczytuję płytę…</div>');
+  W.forEach((u, i) => { const d = document.createElement('div'); d.className = 'mzU' + (i === nr ? ' a' : ''); d.textContent = u.tytul;
+    if (u.podpis) { const p = document.createElement('i'); p.textContent = u.podpis; d.appendChild(p); }
+    d.onclick = () => SZAFA.graj(i); L.appendChild(d); }); }
+SZAFA.odswiez = () => { const G = SZAFA.GR, W = SZAFA.lista || [];
+  const pz = SZAFA.wstrzymana; T.textContent = G.laduje ? 'Wczytuję…' : G.blad ? 'Nie udało się zagrać' : G.nr >= 0 && W[G.nr] ? (pz ? '❚❚ ' : '▶ ') + W[G.nr].tytul : '—'; T.title = T.textContent;
+  P.querySelector('.mzG').textContent = G.nr >= 0 && !pz && !G.blad ? '❚❚' : '▶';   /* gra → przycisk pauzy, stoi → przycisk grania */
+  if (otw) lista(); };
+P.querySelector('.mzW').onclick = e => { e.currentTarget.blur(); otw = !otw; lista(); if (otw) SZAFA.wczytajListe().then(() => SZAFA.odswiez()); };
+P.querySelector('.mzG').onclick = e => { e.currentTarget.blur(); if (SZAFA.GR.laduje) return;
+  if (SZAFA.wstrzymana) { SZAFA.wznow().then(() => SZAFA.odswiez()); return; }                 /* pauza → gra dalej od tego miejsca */
+  if (SZAFA.GR.nr >= 0) { SZAFA.pauza().then(() => SZAFA.odswiez()); return; }                   /* gra → pauza */
+  SZAFA.wczytajListe().then(W => { if (W && W.length) SZAFA.graj(Math.max(0, Math.min(W.length - 1, SZAFA.GR.ost || 0))); }); };   /* stoi → gra od ostatniego utworu */
+P.querySelector('.mzS').onclick = e => { e.currentTarget.blur(); if (SZAFA.GR.nr >= 0) SZAFA.GR.ost = SZAFA.GR.nr; SZAFA.stop(); SZAFA.wznow(); };
+document.addEventListener('click', e => { if (otw && e.target.closest && e.target.closest('.polkaPasek button, .infoP button, .infoP img')) { otw = false; lista(); } }, true);   /* inna książka albo Info — lista płyty się chowa */
+function wstaw() { const S = document.getElementById('tabPod'); if (S && P.parentNode !== S) S.appendChild(P); if (otw) { const M = srodek(); if (M && !M.querySelector(':scope > .mzL')) lista(); } }
+new MutationObserver(wstaw).observe(document.getElementById('regal').parentNode, { childList: true, subtree: true }); wstaw();
+})();
+</script>
 <div id="tabPion"><svg viewBox="0 0 120 120"><g class="tf" fill="none" stroke="#7a4a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="12" width="52" height="96" rx="8"/><path d="M54 98h12"/></g><path d="M14 40a46 46 0 0 1 22-24M10 30l4 10 10-3" fill="none" stroke="#7a4a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg><b>Obróć tablet poziomo</b><i>Wierszarium na tablecie działa w poziomie</i></div>
 <script>
 (function () { if (!document.body.classList.contains('glowna') || document.body.classList.contains('tel')) return;

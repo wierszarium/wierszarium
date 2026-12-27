@@ -1,3 +1,7 @@
 Beethoven - Dla Elizy.mid
 Chopin - Nokturn Es-dur op. 9 nr 2.mid
 Chopin - Polonez As-dur op. 53.mid
+Contra_Beethoven_Ksiezycowa_cz_1.mid
+Contra_Beethoven_Ksiezycowa_cz_2.mid
+Contra_Beethoven_Ksiezycowa_cz_3.mid
+Contra_Grieg_Taniec_Anitry.mid

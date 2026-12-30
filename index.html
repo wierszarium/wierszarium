@@ -1125,8 +1125,10 @@ function idz(cel, potem) {
 /* POZNAJMY SIĘ (pierwsza książka, na razie z folderu propozycje): klik nie otwiera książki, tylko szybę jak u bibliotekarki w tajnej bibliotece. Klik obok albo Esc zamyka. */
 /* trzy zdjęcia redakcji brane ze stron książki demo-poznajmy (bez kopiowania), od lewej, podpisane funkcją */
 /* INFO — tekst o projekcie (zakładka Info w książce „Poznajmy się”). Każda linijka to jeden akapit; '' = pusta linia. */
-const PZ_INFO_TEKST = ['Wierszarium', '', 'Miejsce, w którym każdy może czytać i pisać wiersze.', '', 'Załóż kartę czytelnika — wystarczy nick. Potem kliknij „Pisz wiersz” i postaw swój wiersz na półce.', '', 'W „Szukaj wierszy” znajdziesz wiersze według kategorii, a w „Najwięcej serduszek” te, które czytelnicy polubili najbardziej.', '', 'Wiersze, które Ci się spodobały, odkładasz do „Ulubionych”.', '', 'Na komputerze czeka też Biblioteka 3D — można po niej chodzić jak po prawdziwej bibliotece.', '', 'A gdy wiersz jest gotowy — jednym przyciskiem przeniesiesz go do edytora. Tam ułożysz go jak prawdziwy tomik: strona po stronie, z ozdobami, i wydrukujesz albo zapiszesz jako książkę.'];
-const PZ_INFO = { f: 13, d: PZ_INFO_TEKST.map((t, i) => ({ r: t ? [{ t, f: i ? 13 : 18, b: i ? 0 : 1 }] : [], a: 'c' })) };
+const PZ_INFO_TEKST = ["Witaj w naszej społeczności wierszopisarzy!", "", "Wierszarium to miejsce, w którym każdy może czytać i pisać wiersze.", "", "# Karta czytelnika", "Aby w pełni korzystać z Wierszarium, zachęcamy do założenia karty czytelnika. To nie jest chwyt marketingowy — po prostu dbamy o to, żeby każdy czuł się tu bezpiecznie i miał pełną kontrolę nad swoją twórczością.", "Po założeniu karty dostajesz swój numer — znajdziesz go pod kółkiem z literą w prawym górnym rogu. Podaj go komuś, a ta osoba wpisze go w „Szukaj” i od razu cię znajdzie.", "", "# Czytanie", "Wiersze możesz przeglądać w „Kategoriach” albo przeczytać te, które zebrały najwięcej serduszek. Przy każdym wierszu możesz odwiedzić profil autora i zaprosić go do znajomych.", "", "# Twój pokój", "Swój profil otwierasz kliknięciem w swój nick na górnym pasku, po lewej stronie. Poczuj się jak u siebie.", "Po prawej jest „Moja tablica” — przypinasz do niej ciekawe linki, najczęściej swoje strony albo nagrania z YouTube. Strzałkami w rogu dokładasz kolejne tablice: pierwszą widzą goście, którzy wejdą z twojego wiersza, a kolejne — tylko twoi znajomi.", "Po lewej jest „Moje biurko” z szufladkami, w których piszesz swoją poezję. Szuflady są tylko twoje — nikt inny do nich nie zajrzy.", "Gotowy wiersz możesz postawić na półce. Przeniesie cię to do zakładki „Pisz wiersz”, gdzie możesz go dopracować, pisać na kilku stronach — kilka wierszy razem to już twój tomik — wybrać kategorię i zapisać go w bibliotece. Od tej chwili każdy może go przeczytać, dodać serduszko albo nawiązać z tobą kontakt.", "", "# Co jeszcze", "Poczta — listy od znajomych. Są szyfrowane, więc przeczytać je może tylko adresat.", "Szafa grająca pod półką — wczytaj płytę i pisz przy muzyce.", "Biblioteka 3D, która działa wyłącznie na komputerze. Poruszasz się po niej jak w tradycyjnych grach 3D — możesz zwiedzać całą bibliotekę na piechotę, między półkami stylowej czytelni. Jeśli uda ci się odnaleźć windę na górę, trafisz do pokoiku, gdzie w nastrojowym klimacie usiądziesz przy biurku i będziesz dalej tworzyć. Masz rozpoczęty wiersz i chcesz, żeby stał się dla kogoś inspiracją? Wrzuć go do szuflady przy bibliotekarce.", "", "Pokój, poczta i szafa grająca działają na komputerze i tablecie."];   /* O STRONIE — linijka z „# ” to śródtytuł */
+const PZ_REG_TEKST = ["Każdy może tu odłożyć swój wiersz. Żeby półka była miejscem dla wszystkich:", "", "1. Wpisuj swoje teksty albo takie, które masz prawo pokazać — przy cudzym wierszu podaj autora.", "", "2. Nie obrażaj nikogo i nie używaj wulgaryzmów — wiersz z brzydkim słowem się nie zapisze.", "", "3. Zakazane są treści, które grożą komuś, nawołują do przemocy albo nienawiści, opisują lub pochwalają przestępstwa, seksualizują dzieci, a także pornografia.", "", "4. Nie podawaj cudzych danych: nazwisk, adresów, telefonów — bez zgody tej osoby.", "", "5. Linki tylko do własnego filmu i własnych profili. Bez reklam i spamu.", "", "6. Każdy wiersz można zgłosić. Redakcja sprawdzi zgłoszenie i usunie wiersz, jeśli łamie regulamin.", "", "7. Redakcja może usunąć wpis, który łamie regulamin.", "", "8. Odkładając wiersz na półkę, zgadzasz się, że będzie publicznie widoczny w Bibliotece Wierszarium."];   /* REGULAMIN — na razie ten z biblioteki 3D */
+const PZ_REG = { f: 13, d: PZ_REG_TEKST.map(t => ({ r: t ? [{ t, f: 13, b: 0 }] : [], a: 'c' })) };
+const PZ_INFO = { f: 13, d: PZ_INFO_TEKST.map((t, i) => { const sr = /^# /.test(t); t = t.replace(/^# /, ''); return { r: t ? [{ t, f: !i ? 18 : sr ? 15 : 13, b: !i || sr ? 1 : 0 }] : [], a: 'c' }; }) };
 function pzZdjecia(B) { const T = $('pzTresc'); if (T.dataset.ok || !B || !B.pz) return; const D = B.pz, R = document.createElement('div'); R.className = 'pzZdj'; $('pzSzyba').querySelector('h3').textContent = D.tytul || 'Poznajmy się'; $('pzSzyba').querySelector('h3').textContent = 'Poznajmy się';   /* tytuł zakładki — okładka książki może się nazywać inaczej (np. Info) */
   const KT = $('pzKontakt'), KB = $('pzSzyba').querySelector('.pzZak [data-z="kontakt"]'); KT.innerHTML = ''; if (D.kontakt && Array.isArray(D.kontakt.d)) { KT.appendChild(pzZyc(D.kontakt, 1.4)); KB.hidden = false; } else KB.hidden = true;
   const IT = $('pzInfo'), IB = $('pzSzyba').querySelector('.pzZak [data-z="info"]'); IT.innerHTML = ''; IT.appendChild(pzZyc(D.info && Array.isArray(D.info.d) ? D.info : PZ_INFO, 1.3)); IB.hidden = false;   /* INFO: tekst w kodzie (PZ_INFO); gdyby kiedyś w poznajmy.json było „info” — ma pierwszeństwo */   /* INFO: tekst o projekcie z poznajmy.json */
@@ -3853,7 +3855,8 @@ html body.glowna:not(.tel) .polkaPasek button.jest, html body.glowna:not(.tel) .
 html body .bkDol button { padding: 2px 4px; border: 0 !important; background: none !important; cursor: pointer; color: #8a5f2a; font: italic 13px Georgia, serif; } html body .bkDol button:hover { color: #3a2410; text-decoration: underline; background: none; }
 html body.glowna:not(.tel) .polkaPasek #pKKarta { --k: #7a5a22; } html body.glowna:not(.tel) .polkaPasek #pKKat { --k: #44502a; }
 body.katZ .deska.trzyD .trzyKol:first-child > :not(.infoP) { display: none; } body:not(.katZ) .infoP { display: none; }   /* „Moja karta”: w lewym panelu Info zamiast kategorii */
-.infoP { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 4px; overflow-y: auto; scrollbar-width: none; } .infoP::-webkit-scrollbar { display: none; }
+.infoP { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 0; overflow: hidden; }   /* panel stoi — nie przewija się */
+.infoP > .trzyKat { margin-top: 0; margin-bottom: 0; }
 .infoP .trzyKat { text-align: center; font-style: italic; }
 .ipRama { padding: 10px 10px 12px; border: 1.5px solid rgba(138,95,42,.45); border-radius: 10px; background: rgba(255,250,235,.35); }
 .ipNag { text-align: center; font: italic 700 19px Georgia, serif; color: #8a5f2a; margin: 0 0 10px; }
@@ -3905,12 +3908,14 @@ body.mojeM .deska.trzyD .trzyKol:last-child > .bibK { margin-top: auto; }
       if (D) (D.redakcja || []).forEach((q, i) => { if (!q.zdjecie) return; const f = document.createElement('figure'); f.dataset.w = 'r' + i; f.innerHTML = '<img alt=""><figcaption></figcaption>'; f.firstChild.src = X.baza + q.zdjecie; f.lastChild.textContent = q.funkcja || ''; f.onclick = () => { wybI = 'r' + i; info(); }; Z.appendChild(f); });
       else { const b = document.createElement('div'); b.className = 'ipBrak'; b.textContent = 'Wczytuję…'; Z.appendChild(b); }
       if (D && D.kontakt && Array.isArray(D.kontakt.d)) P.appendChild(kl('Kontakt', 'kontakt'));
+      P.appendChild(kl('Regulamin', 'regulamin'));
       L.appendChild(P); }
-    { const Z = window.ZEGAR_EL; if (Z && Z.parentNode !== P) { Z.hidden = false; P.appendChild(Z); } }   /* zegar na dole lewego panelu */
+    { const Z = window.ZEGAR_EL; if (Z && Z.parentNode !== P) P.appendChild(Z); if (Z) { Z.hidden = false; requestAnimationFrame(() => { if (Z.parentNode === P) Z.hidden = P.scrollHeight > P.clientHeight + 1; }); } }   /* zegar na dole lewego panelu — chowa się, gdy brak miejsca */
     P.querySelectorAll('[data-w]').forEach(e => e.classList.toggle('a', e.dataset.w === wybI));
     if (S.dataset.ip === stan && S.querySelector('.ipTr')) return; S.dataset.ip = stan; S.querySelectorAll('.trzyTr').forEach(e => e.remove());
     let tyt = '', tekst = null;
     if (wybI === 'kontakt' && D && D.kontakt) { tyt = 'Kontakt'; tekst = D.kontakt; }
+    else if (wybI === 'regulamin') { tyt = 'Regulamin'; tekst = PZ_REG; }
     else if (/^r\d+$/.test(wybI) && D && D.redakcja && D.redakcja[+wybI.slice(1)]) { const q = D.redakcja[+wybI.slice(1)]; tyt = q.funkcja || ''; tekst = q.zyciorys || { d: [] }; }
     else { tyt = ''; tekst = D && D.info && Array.isArray(D.info.d) ? D.info : PZ_INFO; }
     const T = document.createElement('div'); T.className = 'trzyTr ipTr'; const W = document.createElement('div'); W.className = 'trzyTekst';
@@ -4526,6 +4531,8 @@ html body .pkSzuf .pkZap { position: absolute; right: 6px; top: 50%; transform: 
 .pkSzuf.pkCz { cursor: default; background: rgba(255,248,232,.55); color: #8a6a44; font-style: italic; font-size: 12.5px; }
 .pkPusto { color: #f3e6cb; font: italic 13.5px Georgia, serif; text-align: center; line-height: 1.5; padding: 10px 4px; }
 .pkKorek .pkPusto { color: #5a3a1e; width: 100%; }
+.pkKorek.pkWsz { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; padding: 12px; }   /* spis wierszy znajomego */
+.pkKorek.pkWsz .pkWr { white-space: nowrap; }
 .pkR > h4 { padding: 0 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* długi napis kończy się „…”, nie wchodzi pod strzałki */
 .pkStrz { position: absolute; top: 13px; right: 12px; display: flex; gap: 4px; }   /* strzałki w kąciku panelu */
 html body .pkR .pkStrz button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid #c99a45; background: #fff8e6; color: #6b4423; font: 700 15px/1 Georgia, serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -4663,10 +4670,10 @@ html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
   async function publikuj() { const K = KP(); if (!K || !D || !D.adr) return; const M = p => ({ k: p.k, y: p.y, u: p.u, t: p.t, x: p.x, s: p.s || 0 });
     const j = JSON.stringify(D.tab.map(M)); if (j !== D._tabJ && await wystaw(D.adr.tabl, 'tablica-klucz', j)) D._tabJ = j;   /* wszystkie tablice — dla znajomych */
     if (D.adr.tp) { const jp = JSON.stringify(D.tab.filter(p => !p.s).map(M)); if (jp !== D._tabPJ && await wystaw(D.adr.tp, 'tablica-pub-klucz', jp)) D._tabPJ = jp; } }   /* pierwsza tablica — dla gości z wiersza */
-  async function wystaw(id, kl, j) { const K = KP();
+  async function wystaw(id, kl, j) { const K = KP(); if (!D._kto) D._kto = await H('kto|' + K.slad);   /* ślad wierszy — znajomi i goście widzą stronę „Wiersze” */
     const adr = K.baza + '/labirynt_tablice/' + id + '?key=' + K.kl, sek = n => H(kl + '|' + K.slad + '|' + n), r0 = await fetch(adr, { cache: 'no-store' }); let url = adr, f;
-    if (r0.status === 404) { url += '&currentDocument.exists=false'; f = { dane: j, nick: K.nick, klucz: await H(await sek(1)), n: 1, zmiana: Date.now() }; }
-    else if (r0.ok) { const n = +(rf((await r0.json()).fields).n) || 1; f = { dane: j, nick: K.nick, klucz: await H(await sek(n + 1)), n: n + 1, zmiana: Date.now(), dowod: await sek(n) }; } else throw r0.status;
+    if (r0.status === 404) { url += '&currentDocument.exists=false'; f = { dane: j, nick: K.nick, kto: D._kto, klucz: await H(await sek(1)), n: 1, zmiana: Date.now() }; }
+    else if (r0.ok) { const n = +(rf((await r0.json()).fields).n) || 1; f = { dane: j, nick: K.nick, kto: D._kto, klucz: await H(await sek(n + 1)), n: n + 1, zmiana: Date.now(), dowod: await sek(n) }; } else throw r0.status;
     const r = await fetch(url, { method: 'PATCH', headers: JS, body: JSON.stringify({ fields: pf(f) }) }); return r.ok; }
   /* --- skrzynka --- */
   const nowe = () => LISTY.filter(m => !D.przecz.includes(m.id)).length;
@@ -4759,15 +4766,32 @@ html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
       wyslij(z.nr, { typ: 'list', nick: KP().nick, x: X.value }).then(() => { k.innerHTML = '<div class="pkNota" style="text-align:center;padding-top:40px">List do ' + esc(z.nick) + ' wysłany ✓</div>'; setTimeout(() => { if (k.isConnected) kartkaZamknij(); }, 1600); })
         .catch(() => { ev.target.disabled = false; Z.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; }); }; }
   /* --- prawy panel: tablica znajomego (tylko oglądanie) --- */
-  async function tablicaZn(z, nr, kier) { nr = nr || 0; R.innerHTML = '<h4>Tablica</h4>'; const K0 = document.createElement('div'); K0.className = 'pkKorek' + (kier ? ' ' + kier : ''); R.appendChild(K0); kartkaZamknij();
-    let tab = null; try { const K = KP(), r = await fetch(K.baza + '/labirynt_tablice/' + z.tabl + '?key=' + K.kl, { cache: 'no-store' }); tab = r.status === 404 ? [] : r.ok ? JSON.parse(rf((await r.json()).fields).dane || '[]') : null; } catch (e) {}
+  /* tablica znajomego (i gościa): przed tablicami strona „Wiersze” — strzałka ‹ z „Tablica”; domyślnie otwiera się Tablica */
+  async function tablicaZn(z, nr, kier) { nr = nr == null ? 0 : nr; const tyt = n => n < 0 ? 'Wiersze' : n ? 'Tablica ' + (n + 1) : 'Tablica';
+    R.innerHTML = '<h4>' + tyt(nr) + '</h4>'; const K0 = document.createElement('div'); K0.className = 'pkKorek' + (kier ? ' ' + kier : ''); R.appendChild(K0); kartkaZamknij();
+    let o = null; try { const K = KP(), r = await fetch(K.baza + '/labirynt_tablice/' + z.tabl + '?key=' + K.kl, { cache: 'no-store' }); o = r.status === 404 ? {} : r.ok ? rf((await r.json()).fields) : null; } catch (e) {}
     if (zWybr !== z.nr || tryb !== 'znajomi') return;
-    if (!tab) { K0.innerHTML = '<div class="pkPusto">Nie udało się otworzyć tablicy.</div>'; return; } if (!tab.length) { K0.innerHTML = '<div class="pkPusto">Tablica jest jeszcze pusta.</div>'; return; }
+    let tab = []; try { tab = o ? JSON.parse(o.dane || '[]') : []; } catch (e) {}
     const ile = tab.reduce((m, p) => Math.max(m, (+p.s || 0) + 1), 1); nr = Math.min(nr, ile - 1);
-    if (ile > 1) { R.firstChild.remove(); R.prepend(naglowek(nr ? 'Tablica ' + (nr + 1) : 'Tablica', ile, nr, d => tablicaZn(z, nr + d, d < 0 ? 'zL' : 'zP'), false)); }
+    R.firstChild.remove(); R.prepend(naglowek(tyt(nr), ile + 1, nr + 1, d => tablicaZn(z, nr + d, d < 0 ? 'zL' : 'zP'), false));
+    if (nr < 0) return wierszeZn(z, K0, o && o.kto);
+    if (!o) { K0.innerHTML = '<div class="pkPusto">Nie udało się otworzyć tablicy.</div>'; return; } if (!tab.length) { K0.innerHTML = '<div class="pkPusto">Tablica jest jeszcze pusta.</div>'; return; }
     tab.filter(p => (+p.s || 0) === nr).forEach((p, i) => { const e = document.createElement('div'); e.className = 'pkPin'; e.style.background = KOL[i % KOL.length]; e.style.transform = 'rotate(' + [-4, 3, 2, -3, 1][i % 5] + 'deg)';
       e.innerHTML = '<b>' + (p.k === 'film' ? 'FILM' : p.k === 'link' ? 'LINK' : 'NOTATKA') + '</b>' + (p.k === 'film' ? '<div class="pkYt" style="background-image:url(https://i.ytimg.com/vi/' + esc(p.y) + '/mqdefault.jpg)">▶</div>' : '') + esc(p.t || (p.k === 'nota' ? String(p.x || '').slice(0, 60) : p.u));
       e.onclick = () => { if (p.k === 'link') { if (/^https?:\/\//i.test(p.u || '')) window.open(p.u, '_blank', 'noopener'); } else pokazPin(p); }; K0.appendChild(e); }); }
+  /* wiersze znajomego, które postawił na półce (po śladzie „kto” zapisanym przy jego tablicy) — czyta się w środkowym oknie */
+  async function wierszeZn(z, K0, kto) { K0.className += ' pkWsz';
+    if (!kto) { K0.innerHTML = '<div class="pkPusto">Wiersze pokażą się, gdy ' + esc(z.nick) + ' zajrzy do Wierszarium.</div>'; return; }
+    K0.innerHTML = '<div class="pkPusto">Szukam wierszy…</div>'; let L = null;
+    try { const K = KP(), r = await fetch(K.baza + ':runQuery?key=' + K.kl, { method: 'POST', headers: JS, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) });
+      const j = r.ok ? await r.json() : null; if (j) L = (Array.isArray(j) ? j : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = rf(f); w.szkic = f.szkic && f.szkic.booleanValue; w.usun = f.usun && f.usun.booleanValue; w.lewo = f.lewo && f.lewo.booleanValue; return w; })
+        .filter(w => !w.szkic && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (+b.czas || 0) - (+a.czas || 0)); } catch (e) {}
+    if (zWybr !== z.nr || tryb !== 'znajomi') return;
+    if (!L) { K0.innerHTML = '<div class="pkPusto">Nie udało się wczytać wierszy.</div>'; return; } if (!L.length) { K0.innerHTML = '<div class="pkPusto">Na półce nie ma jeszcze wierszy.</div>'; return; }
+    K0.innerHTML = ''; L.forEach(w => { const e = document.createElement('div'); e.className = 'pkSzuf pkWr'; e.innerHTML = esc(w.tytul || 'Bez tytułu') + '<i>' + esc(w.nick || z.nick) + '</i>';
+      e.onclick = () => { K0.querySelectorAll('.pkWr').forEach(x => x.classList.toggle('a', x === e)); const k = kartka();
+        k.innerHTML = '<div class="pkOd">' + esc(w.nick || z.nick) + '</div><div class="pkNota" style="flex:none;font-weight:700;text-align:center">' + esc(w.tytul || 'Bez tytułu') + '</div><div class="pkNota"' + (w.lewo ? '' : ' style="text-align:center"') + '>' + esc(String(w.tekst).replace(/\s+$/, '')) + '</div><div class="pkPrz"><button class="z" type="button">Zamknij</button></div>';
+        k.querySelector('.z').onclick = () => { kartkaZamknij(); K0.querySelectorAll('.pkWr').forEach(x => x.classList.remove('a')); }; }; K0.appendChild(e); }); }
 })();
 </script>
 <div id="tabPion"><svg viewBox="0 0 120 120"><g class="tf" fill="none" stroke="#7a4a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="12" width="52" height="96" rx="8"/><path d="M54 98h12"/></g><path d="M14 40a46 46 0 0 1 22-24M10 30l4 10 10-3" fill="none" stroke="#7a4a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg><b>Obróć tablet poziomo</b><i>Wierszarium na tablecie działa w poziomie</i></div>

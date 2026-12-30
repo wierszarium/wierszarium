@@ -1485,7 +1485,7 @@ const WR_REG = ['Każdy może tu odłożyć swój wiersz. Żeby półka była mi
   '8. Odkładając wiersz na półkę, zgadzasz się, że będzie publicznie widoczny w Bibliotece Wierszarium.'];
 function wrTylRegulamin(O) { const T = O.querySelector('.wrTyl'); T.innerHTML = '<h3>Regulamin</h3><div class="wrReg"></div>'; const R = T.querySelector('.wrReg'); WR_REG.forEach(t => { const p = document.createElement('p'); p.textContent = t; R.appendChild(p); }); }   // tył kartki: regulamin
 function wrKarta() { if (WR.karta) return WR.karta; const O = document.createElement('div'); O.id = 'wrSzyba'; O.hidden = true;
-  O.innerHTML = '<div class="wrOkno"><button class="wrX" aria-label="Zamknij">✕</button><button class="wrObr" title="Obróć kartkę">↻</button><div class="wrLewo"><button class="wrSerce" hidden><span>♡</span><b></b></button><button class="wrUlub" hidden><span>☆</span><b>Ulubione</b></button></div><div class="wrPrzod"></div><div class="wrTyl"><h3>Regulamin</h3><div class="wrReg"></div></div></div>';
+  O.innerHTML = '<div class="wrOkno"><button class="wrX" aria-label="Zamknij">✕</button><button class="wrObr" title="Obróć kartkę">↻</button><div class="wrLewo"><button class="wrSerce" hidden><span>♡</span><b></b></button><button class="wrUlub" hidden><span>☆</span><b>Ulubione</b></button><button class="wrUlub wrProf" hidden><b>Odwiedź profil</b></button></div><div class="wrPrzod"></div><div class="wrTyl"><h3>Regulamin</h3><div class="wrReg"></div></div></div>';
   wrTylRegulamin(O);
   O.onpointerdown = e => { if (e.target === O) wrZamknij(); }; O.querySelector('.wrX').onclick = wrZamknij;
   O.querySelector('.wrObr').onclick = () => { const W = O.firstChild; if (W.dataset.wroc) { krPanel(true); return; } if (W.dataset.obr) return; W.dataset.obr = 1; W.style.animation = 'none'; W.classList.add('pzObr1');   // bez animacji wejścia — inaczej po obrocie kartka „wczytuje się” od nowa
@@ -1549,7 +1549,10 @@ function wrOtworz(w, uBibl, edycja, zrodlo) { stan = 'karta'; zwolnijMysz(); g('
     r3.append(zg); P.append(r3); }
   /* SERDUSZKO przy czytaniu (lewy górny róg) — jak polubienia w Wierszarium: licznik w Firebase (liczniki/wiersz-…), kto polubił, pamięta przeglądarka */
   const S = O.querySelector('.wrSerce'); S.hidden = !w || edycja; if (w && !edycja) wrSerce(S, w);
-  const U = O.querySelector('.wrUlub'); U.hidden = !(w && !edycja && KARTA); if (w && !edycja && KARTA) ulPrzycisk(U, w);   // z kartą: „Ulubione” obok serduszka
+  const U = O.querySelector('.wrUlub:not(.wrProf)'); U.hidden = !(w && !edycja && KARTA); if (w && !edycja && KARTA) ulPrzycisk(U, w);   // z kartą: „Ulubione” obok serduszka
+  const PR = O.querySelector('.wrProf'); PR.hidden = true; PR.onclick = null;   /* ODWIEDŹ PROFIL: otwiera Wierszarium na profilu autora (gość w zakładce Znajomi) */
+  if (w && !edycja && w.kto) { const kto = w.kto; fetch(krDok('labirynt_profile', kto)).then(r => r.ok ? r.json() : null).then(async o => { if (!o || !o.fields) return; if (KARTA && kto === await krKto()) return; if (O.querySelector('.wrProf') !== PR) return; PR.hidden = false; }).catch(() => {});
+    PR.onclick = () => { try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {} window.open('../?profil=' + kto, '_blank', 'noopener'); }; }
   O.hidden = false; }
 const wrMoje = () => { try { const L = JSON.parse(localStorage.getItem('labirynt-polubione') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
 const wrZapMoje = L => { try { localStorage.setItem('labirynt-polubione', JSON.stringify(L.slice(-2000))); } catch (e) {} };
@@ -1571,7 +1574,7 @@ const krJest = (kol, id) => fetch(krDok(kol, id), { cache: 'no-store' }).then(r 
 function krZapamietaj(k, pamietaj) { KARTA = k; WR.ulub = null; ulWczytaj(); try { localStorage.removeItem('labirynt-karta'); sessionStorage.removeItem('labirynt-karta'); (pamietaj ? localStorage : sessionStorage).setItem('labirynt-karta', JSON.stringify(k)); } catch (e) {} }
 function krWyloguj() { KARTA = null; WR.ulub = null; try { localStorage.removeItem('labirynt-karta'); sessionStorage.removeItem('labirynt-karta'); } catch (e) {} }
 function krOkno() { stan = 'karta'; WR.akt = null; zwolnijMysz(); g('bPodp').hidden = true; const O = wrKarta(), W = O.firstChild, P = O.querySelector('.wrPrzod');
-  W.classList.remove('tyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; delete W.dataset.bibl; delete W.dataset.wroc; delete W.dataset.karta; W.style.animation = ''; void W.offsetWidth; P.innerHTML = ''; O.querySelector('.wrUlub').hidden = true; const ob = O.querySelector('.wrObr'); ob.hidden = true; ob.textContent = '↻'; ob.title = 'Obróć kartkę'; O.querySelector('.wrSerce').hidden = true; O.hidden = false; return P; }
+  W.classList.remove('tyl', 'pzObr1', 'pzObr2'); delete W.dataset.obr; delete W.dataset.bibl; delete W.dataset.wroc; delete W.dataset.karta; W.style.animation = ''; void W.offsetWidth; P.innerHTML = ''; O.querySelector('.wrUlub').hidden = true; O.querySelector('.wrProf').hidden = true; const ob = O.querySelector('.wrObr'); ob.hidden = true; ob.textContent = '↻'; ob.title = 'Obróć kartkę'; O.querySelector('.wrSerce').hidden = true; O.hidden = false; return P; }
 const krEl = (t, k, txt) => { const e = document.createElement(t); if (k) e.className = k; if (txt != null) e.textContent = txt; return e; };
 /* u bibliotekarki (i z panelu K bez karty): jeden formularz — nick i numer, pod nim obok siebie „Mam już kartę — zaloguj się” i „Załóż kartę” */
 function krZaloz() { const P = krOkno();

@@ -1480,7 +1480,7 @@ const WR_REG = ['Każdy może tu odłożyć swój wiersz. Żeby półka była mi
   '3. Zakazane są treści, które grożą komuś, nawołują do przemocy albo nienawiści, opisują lub pochwalają przestępstwa, seksualizują dzieci, a także pornografia.',
   '4. Nie podawaj cudzych danych: nazwisk, adresów, telefonów — bez zgody tej osoby.',
   '5. Linki tylko do własnego filmu i własnych profili. Bez reklam i spamu.',
-  '6. Każdy wiersz można zgłosić. Zgłoszony znika z półki, dopóki redakcja go nie sprawdzi.',
+  '6. Każdy wiersz można zgłosić. Redakcja sprawdzi zgłoszenie i usunie wiersz, jeśli łamie regulamin.',
   '7. Redakcja może usunąć wpis, który łamie regulamin.',
   '8. Odkładając wiersz na półkę, zgadzasz się, że będzie publicznie widoczny w Bibliotece Wierszarium.'];
 function wrTylRegulamin(O) { const T = O.querySelector('.wrTyl'); T.innerHTML = '<h3>Regulamin</h3><div class="wrReg"></div>'; const R = T.querySelector('.wrReg'); WR_REG.forEach(t => { const p = document.createElement('p'); p.textContent = t; R.appendChild(p); }); }   // tył kartki: regulamin

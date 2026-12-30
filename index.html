@@ -813,7 +813,7 @@ function wierszeKat(k) { if (KAT_W.has(k)) return; KAT_W.set(k, null);
       body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'polka' }, op: 'IN', value: { arrayValue: { values: P.map(x => ({ stringValue: x })) } } } } } }) })
     .then(r => r.ok ? r.json() : []).catch(() => []))).then(W => {
       KAT_W.set(k, [].concat(...W.map(L => Array.isArray(L) ? L : [])).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = { id: q.document.name.split('/').pop() };
-        ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'szkic', 'zgl', 'usun', 'czas', 'temat', 'polka', 'lewo'].forEach(n => w[n] = pv(f[n])); return w; })
+        ['tytul', 'nick', 'kto', 'tekst', 'yt', 'kontakt', 'szkic', 'zgl', 'usun', 'czas', 'temat', 'polka', 'lewo'].forEach(n => w[n] = pv(f[n])); return w; })
         .filter(w => !w.szkic && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (b.czas || 0) - (a.czas || 0)));
       if (aKatL === k && trybA === 'wsz') rysujAutorow(true); }); }
 function deskaKatW(k) { wierszeKat(k); const L = KAT_W.get(k);
@@ -836,7 +836,7 @@ function sercaRanking() { if (SERCA_R && Date.now() - SERCA_RC < 60000) return P
       if (!ids.length) return [];
       return fetch(B + ':batchGet?key=' + UL.klucz, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documents: ids.map(x => DOC + 'labirynt_wiersze/' + x.id) }) }).then(x => x.ok ? x.json() : []).catch(() => []).then(D => {
         const M = new Map(); (Array.isArray(D) ? D : []).forEach(d => { if (d.found && d.found.fields) M.set(d.found.name.split('/').pop(), d.found.fields); });
-        return ids.map(x => { const f = M.get(x.id); if (!f) return null; const w = { id: x.id, serca: x.n }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'polka', 'szkic', 'usun', 'lewo'].forEach(k => w[k] = pl(f[k]));
+        return ids.map(x => { const f = M.get(x.id); if (!f) return null; const w = { id: x.id, serca: x.n }; ['tytul', 'nick', 'kto', 'tekst', 'yt', 'kontakt', 'temat', 'polka', 'szkic', 'usun', 'lewo'].forEach(k => w[k] = pl(f[k]));
           SERCA_L.set(x.id, x.n); return w.usun || w.szkic || !String(w.tekst || '').trim() ? null : w; }).filter(Boolean); }); })
     .then(W => { SERCA_R = W; SERCA_RC = Date.now(); SERCA_RW = false; return W; });
   return SERCA_RW; }
@@ -3521,7 +3521,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
       .then(x => x.ok ? x.json() : null).then(tylkoMoje).then(o => { L.innerHTML = '';
         /* tylko wiersze z półek — szkice z szuflady zostają w labiryncie */
         const W = (o || []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = { id: q.document.name.split('/').pop() };
-          ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'usun', 'n', 'czas', 'lewo'].forEach(k => w[k] = pole(f[k])); w.n = +w.n || 1; return w; })
+          ['tytul', 'nick', 'kto', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'usun', 'n', 'czas', 'lewo'].forEach(k => w[k] = pole(f[k])); w.n = +w.n || 1; return w; })
           .filter(w => !w.usun && !w.szkic).sort((a, b) => (b.czas || 0) - (a.czas || 0));
         if (!W.length) { L.appendChild(el('div', 'kaPusto', 'Nie masz jeszcze wierszy na półkach.')); return; } const RZ = [];
         W.forEach(w => { const rz = el('div', 'kaW klik'), sr = el('span', 'kaS zero', '♥ 0'); rz.append(el('span', null, w.tytul || 'bez tytułu'), el('i', null, nazwaT(w.temat)), sr); L.appendChild(rz);
@@ -3655,6 +3655,9 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
   function dolWiersza(w, r, op, wroc) {
     if (op.wlasny) { const sr = el('span', 'kaS zero kaBtn ciemny kaSerce kaMojeS', '♥ 0'), pp = el('button', 'kaBtn ciemny', 'Popraw');   /* jednakowo wszędzie: ♥ i przycisk jako ciemne ramki (jak ♡ / Ulubione) */ r.append(sr, pp); serca(w.id, sr); pp.onclick = () => popraw(w, op.poPoprawie ? () => op.poPoprawie(w) : wroc); return; }
     const S2 = el('button', 'kaBtn ciemny kaSerce'), U = el('button', 'kaBtn ciemny'); r.append(S2, U);
+    if (w.kto && window.POKOJ_GOSC && !document.body.classList.contains('tel')) { const PR = el('button', 'kaBtn ciemny', 'Odwiedź profil'); PR.hidden = true; r.appendChild(PR);   /* profil autora — tylko gdy autor ma już profil */
+      fetch(BAZA + '/labirynt_profile/' + w.kto + '?key=' + KL).then(x => x.ok ? x.json() : null).then(async o => { if (!o || !o.fields) return; const nr = pole(o.fields.nr); if (KARTA && window.ZNAJ_NUMER && nr === await window.ZNAJ_NUMER().catch(() => '')) return; PR.hidden = false; }).catch(() => {});
+      PR.onclick = () => { const idz = () => window.POKOJ_GOSC(w.kto); if (!KARTA) return zaloz(() => { if (window.KARTA_ZAMKNIJ) window.KARTA_ZAMKNIJ(); setTimeout(idz, 200); }); idz(); }; }
     const id = 'wiersz-' + w.id, dok = 'projects/' + PRO + '/databases/(default)/documents/liczniki/' + id; let n = null, leci = false;
     const rys = () => { const j = mojeSerca().includes(id); S2.classList.toggle('wl', j); S2.textContent = (j ? '♥' : '♡') + (n > 0 ? ' ' + n.toLocaleString('pl-PL') : ''); S2.title = j ? 'Cofnij polubienie' : 'Lubię to'; };
     rys(); fetch(BAZA + '/liczniki/' + id + '?key=' + KL, { cache: 'no-store' }).then(x => x.status === 404 ? { fields: {} } : x.ok ? x.json() : null).then(o => { if (!o) return; const v = o.fields && o.fields.count; n = Math.max(0, +(v && (v.integerValue || v.doubleValue)) || 0); rys(); }).catch(() => {});
@@ -3690,7 +3693,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
       .then(r => r.ok ? r.json() : []).catch(() => []).then(L => {
         const ids = (Array.isArray(L) ? L : []).filter(q => q.document).map(q => ({ id: q.document.name.split('/').pop(), n: +pole((q.document.fields || {}).count) || 0 })).filter(x => x.id.indexOf('wiersz-') === 0 && x.n > 0).sort((a, b) => b.n - a.n).slice(0, 15);   /* najwięcej serduszek z góry */
         return Promise.all(ids.map(x => fetch(BAZA + '/labirynt_wiersze/' + x.id.slice(7) + '?key=' + KL, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.fields) return null;
-          const w = { id: x.id.slice(7), serca: x.n }; ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'zgl', 'usun', 'lewo'].forEach(k => w[k] = pole(d.fields[k]));
+          const w = { id: x.id.slice(7), serca: x.n }; ['tytul', 'nick', 'kto', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'zgl', 'usun', 'lewo'].forEach(k => w[k] = pole(d.fields[k]));
           return w.usun || w.szkic || !String(w.tekst || '').trim() ? null : w; }).catch(() => null)))
           .then(W => { SERCA_PAM = W.filter(Boolean).slice(0, 10); SERCA_CZAS = Date.now(); return SERCA_PAM; }); }); }
   window.SZYBA_SERCA = function () { let S = document.getElementById('psSzyba');
@@ -3730,9 +3733,10 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
       .filter(w => !w.usun && !w.szkic).sort((a, b) => (b.czas || 0) - (a.czas || 0)); };
   window.KARTA_ULUB_LISTA = async () => { if (!KARTA) return []; const ids = await ulWczytaj();   /* ulubione wiersze karty, ostatnio dodane z góry */
     const W = await Promise.all(ids.slice().reverse().map(id => fetch(BAZA + '/labirynt_wiersze/' + id + '?key=' + KL, { cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(d => { if (!d || !d.fields) return null; const f = d.fields, w = { id };
-      ['tytul', 'nick', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'usun', 'lewo', 'polka'].forEach(k => w[k] = pole(f[k])); return w.usun ? null : w; }).catch(() => null))); return W.filter(Boolean); };
+      ['tytul', 'nick', 'kto', 'tekst', 'yt', 'kontakt', 'temat', 'szkic', 'usun', 'lewo', 'polka'].forEach(k => w[k] = pole(f[k])); return w.usun ? null : w; }).catch(() => null))); return W.filter(Boolean); };
   window.KARTA_KAT = w => { const t = w && w.temat; if (t) return t === 'Główny korytarz' ? 'Bez kategorii' : t; const p = w && w.polka; if (!p) return ''; if (GLOWNY.includes(p)) return 'Bez kategorii'; for (const k in POLKI.polki) if (POLKI.polki[k].includes(p)) return k; return ''; };   /* starsze wiersze nie mają pola temat — kategoria z numeru półki */
   window.KARTA_ZMIEN = (w, z) => zmien(w, z); window.KARTA_DRUK = (G, tyt, nick, tx, yt, zle) => drukBtn(G, tyt, nick, tx, yt, zle);
+window.KARTA_POKOJ = () => KARTA ? { adr: BAZA + '/labirynt_pokoje/' + KARTA.slad + '?key=' + KL, nick: KARTA.nick, slad: KARTA.slad, baza: BAZA, kl: KL } : null;   /* MÓJ POKÓJ: dokument pod śladem karty — adres zna tylko właściciel */
 const NR_P = new Map(); window.KARTA_NR = () => { if (!KARTA) return Promise.resolve(0); const sl = KARTA.slad; if (!NR_P.has(sl)) NR_P.set(sl, fetch(BAZA + '/labirynt_karty/' + sl + '?key=' + KL).then(x => x.ok ? x.json() : {}).then(o => +pole(((o || {}).fields || {}).nr) || 0).catch(() => 0)); return NR_P.get(sl); };   /* numer karty z bazy — na odwrót karty */
   window.KARTA_SPR = z => { if (!z.tekst.replace(/———————/g, '').trim() && !ytMa(z.yt)) return 'Wiersz nie może być pusty.'; if ([z.tytul, z.nick, z.tekst, z.kontakt].some(brzydkie)) return 'Jest tu brzydkie słowo — popraw je.';
     if (z.yt && !ytLista(z.yt)) return 'To nie jest adres filmu z YouTube.'; if (z.kontakt && !linkOk(z.kontakt)) return 'Kontakt: link zaczynający się od https:// albo adres e-mail.'; return ''; };
@@ -3748,8 +3752,8 @@ const NR_P = new Map(); window.KARTA_NR = () => { if (!KARTA) return Promise.res
 (function () { if (document.body.classList.contains('tel')) return; const P = document.getElementById('polka'); if (!P) return; let k = 1, czeka = 0;
   const G = document.body.classList.contains('glowna');
   function srodek(z) { if (!G) return; let d = 0; [...P.children].forEach(e => { if (e.offsetParent !== null || e.offsetHeight) d = Math.max(d, e.offsetTop + e.offsetHeight); });   /* dół treści półki (#polka ma wysokość całego okna) */
-    const m = Math.max(0, (innerHeight - d * z) / 2 - 4); P.style.translate = m > 1 ? '0 ' + m.toFixed(1) + 'px' : ''; P.style.height = m > 1 ? ((innerHeight - m) / z).toFixed(1) + 'px' : ''; }   /* niższa o przesunięcie — nic nie wystaje poza okno */   /* WYŚRODKOWANIE w pionie: wolne miejsce po równo nad i pod półką, bez powiększania */
-  function dopasujPolke() { cancelAnimationFrame(czeka); czeka = requestAnimationFrame(() => { P.style.zoom = 1; P.style.translate = ''; P.style.height = ''; const h = P.scrollHeight, nk = Math.min(1, Math.max(0.6, innerHeight / h));
+    const WH = innerHeight - (window.PASEK_H || 0), m = Math.max(0, (WH - d * z) / 2 - 4); P.style.translate = m > 1 ? '0 ' + m.toFixed(1) + 'px' : ''; P.style.height = m > 1 ? ((WH - m) / z).toFixed(1) + 'px' : ''; }   /* PASEK_H: górny pasek zabiera wysokość */   /* niższa o przesunięcie — nic nie wystaje poza okno */   /* WYŚRODKOWANIE w pionie: wolne miejsce po równo nad i pod półką, bez powiększania */
+  function dopasujPolke() { cancelAnimationFrame(czeka); czeka = requestAnimationFrame(() => { P.style.zoom = 1; P.style.translate = ''; P.style.height = ''; const h = P.scrollHeight, nk = Math.min(1, Math.max(0.6, (innerHeight - (window.PASEK_H || 0)) / h));
     P.style.zoom = nk < 0.995 ? nk.toFixed(3) : ''; srodek(nk); if (Math.abs(nk - k) > 0.004) { k = nk; dispatchEvent(new Event('resize')); } }); }
   addEventListener('resize', () => { if (!dopasujPolke.trwa) { dopasujPolke.trwa = true; dopasujPolke(); setTimeout(() => { dopasujPolke.trwa = false; }, 50); } });
   new MutationObserver(dopasujPolke).observe(document.getElementById('regal') || P, { childList: true }); dopasujPolke(); setTimeout(dopasujPolke, 800); })();
@@ -4370,6 +4374,400 @@ P.querySelector('.mzS').onclick = e => { e.currentTarget.blur(); if (SZAFA.GR.nr
 document.addEventListener('click', e => { if (otw && e.target.closest && e.target.closest('.polkaPasek button, .infoP button, .infoP img')) { otw = false; lista(); } }, true);   /* inna książka albo Info — lista płyty się chowa */
 function wstaw() { const S = document.getElementById('tabPod'); if (S && P.parentNode !== S) S.appendChild(P); if (otw) { const M = srodek(); if (M && !M.querySelector(':scope > .mzL')) lista(); } }
 new MutationObserver(wstaw).observe(document.getElementById('regal').parentNode, { childList: true, subtree: true }); wstaw();
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,650;0,9..144,750;1,9..144,750&family=Inter:wght@500;600;700&display=swap">
+<style>
+/* GÓRNY PASEK — taki sam jak w Mojej półce (komputer i tablet) */
+#mpBar { display: none; }
+html body.glowna:not(.tel) #mpBar { position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 0 18px; box-sizing: border-box;
+  background: linear-gradient(180deg, #3d2413, #241206 82%); box-shadow: 0 3px 14px rgba(30,16,6,.45), inset 0 -1px 0 rgba(242,167,27,.25); font-family: "Inter", system-ui, "Segoe UI", Roboto, sans-serif; }
+html body.glowna:not(.tel) #polka { top: 64px; }
+#mpBar button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+#mpBar #mpBrand { display: flex; align-items: baseline; gap: 7px; color: #f6edda; font-family: "Fraunces", Georgia, serif; font-size: 23px; font-weight: 650; padding: 6px 8px; border-radius: 10px; }
+#mpBar #mpBrand em { color: #f2a71b; font-style: italic; font-weight: 750; }
+#mpBar #mpWho { font-family: "Inter", system-ui, sans-serif; font-size: 17px; font-weight: 700; color: #fff; margin-left: 6px; cursor: pointer; padding: 4px 11px; border-radius: 8px; border: 1.5px solid rgba(242,167,27,.55); background: rgba(242,167,27,.1); } #mpBar #mpWho small { font-size: 14px; font-weight: 500; color: #e8d9c4; } #mpBar #mpWho:hover { background: rgba(242,167,27,.24); color: #fff; } #mpBar #mpWho.wl { background: rgba(242,167,27,.28); color: #fff; } #mpBar #mpWho:empty { display: none; }
+#mpBar #mpSzukaj { display: flex; align-items: center; gap: 9px; padding: 9px 18px; border-radius: 999px; color: #f6edda; border: 1.5px solid rgba(242,167,27,.55); background: rgba(242,167,27,.08); font-weight: 600; font-size: 14.5px; transition: background .2s, border-color .2s; }
+#mpBar #mpSzukaj:hover { background: rgba(242,167,27,.2); border-color: #f2a71b; }
+#mpBar #mpSzukaj svg { width: 18px; height: 18px; }
+#mpBar .mpSp { flex: 1; }
+#mpBar .mpTb { color: #f6edda; font-size: 14px; font-weight: 500; padding: 8px 12px; border-radius: 10px; transition: background .15s; } #mpBar .mpTb:hover { background: rgba(242,167,27,.14); }
+#mpBar #mpLogin { color: #2e1a0e; background: linear-gradient(180deg, #f2a71b, #d97f06); font-weight: 700; padding: 9px 18px; border-radius: 999px; font-size: 14px; }
+#mpBar #mpAv { width: 42px; height: 42px; border-radius: 50%; padding: 0; border: 2.5px solid #f2a71b; display: none; align-items: center; justify-content: center; }
+html body #mpBar #pelny { position: static; width: 38px; height: 38px; border-radius: 10px; opacity: 1; background: rgba(242,167,27,.08); border: 1.5px solid rgba(242,167,27,.55); color: #f6edda; margin-left: 4px; } html body #mpBar #pelny:hover { background: rgba(242,167,27,.2); border-color: #f2a71b; } html body #mpBar #pelny svg { width: 18px; height: 18px; }   /* pełny ekran na pasku */
+#mpBar #mpPoczta { display: none; position: relative; } #mpBar #mpPoczta i { display: none; position: absolute; top: 1px; right: 0; min-width: 17px; height: 17px; border-radius: 9px; background: #e5432f; color: #fff; font: 700 11px/17px Inter, sans-serif; font-style: normal; text-align: center; padding: 0 4px; box-sizing: border-box; }
+#mpBar #mpPoczta.nw { animation: mpMiga 1.4s ease-in-out infinite; } #mpBar #mpPoczta.nw i { display: block; }
+@keyframes mpMiga { 50% { background: rgba(242,167,27,.32); } }
+#mpBar .mpOkn { display: none; position: fixed; top: 70px; z-index: 70; background: #2e1a0e; border: 1.5px solid rgba(242,167,27,.55); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.45); padding: 14px; color: #f6edda; font: 14px Inter, system-ui, sans-serif; box-sizing: border-box; }
+#mpBar .mpOkn.wid { display: block; }
+#mpBar #mpSzP { width: 300px; } #mpBar #mpSzP input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(242,167,27,.55); background: rgba(255,255,255,.06); color: #fff; font: 600 16px Inter, sans-serif; letter-spacing: .06em; outline: none; } #mpBar #mpSzP input:focus { border-color: #f2a71b; }
+#mpBar .mpWyn { margin-top: 10px; min-height: 1em; line-height: 1.45; } #mpBar .mpWyn:empty { display: none; } #mpBar .mpWyn b { color: #f2a71b; }
+#mpBar .mpOkn button { margin-top: 10px; display: block; width: 100%; color: #2e1a0e; background: linear-gradient(180deg, #f2a71b, #d97f06); font-weight: 700; padding: 9px; border-radius: 999px; font-size: 14px; }
+#mpBar #mpNrP { right: 64px; width: 230px; text-align: center; } #mpBar #mpNrP span { display: block; color: #e8d9c4; font-size: 13px; } #mpBar #mpNrP b { display: block; margin-top: 6px; font: 700 26px Inter, sans-serif; letter-spacing: .08em; color: #f2a71b; }
+#mpBar #mpAv span { width: 37px; height: 37px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; background: linear-gradient(150deg, #c0392b, #772319); }
+</style>
+<header id="mpBar">
+  <button id="mpBrand" type="button">Moja <em>półka</em><span id="mpWho"></span></button>
+  <button id="mpSzukaj" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Szukaj</button>
+  <div class="mpSp"></div>
+  <button class="mpTb" id="mpPoczta" type="button">Poczta<i></i></button>
+  <button class="mpTb" id="mpOStronie" type="button">O stronie</button>
+  <button id="mpLogin" type="button">Zaloguj</button>
+  <button id="mpAv" type="button"><span></span></button>
+  <div class="mpOkn" id="mpSzP"><input maxlength="12" placeholder="Wklej numer znajomego"><div class="mpWyn"></div></div>
+  <div class="mpOkn" id="mpNrP"><span>Twój numer</span><b>…</b><button type="button">Kopiuj</button></div>
+</header>
+<script>
+(function () { if (!document.body.classList.contains('glowna') || document.body.classList.contains('tel')) return;   /* telefon bez paska */
+  window.PASEK_H = 64; dispatchEvent(new Event('resize'));
+  const pe = document.getElementById('pelny'); if (pe) document.getElementById('mpBar').appendChild(pe);   /* przycisk pełnego ekranu przenosi się na pasek (działa jak dotąd) */
+  const kto = () => { try { const k = JSON.parse(localStorage.getItem('labirynt-karta') || sessionStorage.getItem('labirynt-karta') || 'null');   /* karta zapamiętana albo tylko na tę sesję */ return k && k.nick ? k.nick : ''; } catch (e) { return ''; } };
+  function pokaz() { const n = kto(); document.getElementById('mpWho').innerHTML = n ? n.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) + '<small> – profil</small>' : '';
+    document.getElementById('mpLogin').style.display = n ? 'none' : '';
+    const A = document.getElementById('mpAv'); A.style.display = n ? 'flex' : 'none'; A.querySelector('span').textContent = n ? n[0].toUpperCase() : ''; document.getElementById('mpPoczta').style.display = n ? 'block' : 'none'; if (!n) zamk(); }
+  addEventListener('karta-zmiana', () => setTimeout(pokaz, 0)); addEventListener('storage', pokaz); pokaz();
+  document.getElementById('mpWho').onclick = e => { e.stopPropagation(); zamk(); if (window.POKOJ_OTWORZ) window.POKOJ_OTWORZ('biurko'); };   /* klik w nick → Mój pokój */
+  document.getElementById('mpLogin').onclick = () => window.KARTA_ZALOZ && window.KARTA_ZALOZ(() => window.KARTA_ZAMKNIJ && window.KARTA_ZAMKNIJ());
+  /* okienka pod paskiem: numer (kółko z literą) i Szukaj (wklej numer → zaproszenie) */
+  const SZ = document.getElementById('mpSzP'), NR = document.getElementById('mpNrP'), WY = SZ.querySelector('.mpWyn'), IN = SZ.querySelector('input');
+  function zamk() { ['mpSzP', 'mpNrP'].forEach(i => { const o = document.getElementById(i); if (o) o.classList.remove('wid'); }); }   /* bezpieczne też przed startem paska */
+  const fNr = n => n ? n.slice(0, 4) + '-' + n.slice(4) : '…';
+  document.getElementById('mpAv').onclick = e => { e.stopPropagation(); const w = !NR.classList.contains('wid'); zamk(); if (!w) return; NR.classList.add('wid'); const B = NR.querySelector('b'); B.textContent = '…';
+    if (window.ZNAJ_NUMER) window.ZNAJ_NUMER().then(n => B.textContent = fNr(n)).catch(() => B.textContent = '—'); };
+  NR.querySelector('button').onclick = () => { const t = NR.querySelector('b').textContent, b = NR.querySelector('button'); if (!/\d/.test(t)) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Skopiowane ✓'; setTimeout(() => b.textContent = 'Kopiuj', 1500); }).catch(() => {}); };
+  document.getElementById('mpSzukaj').onclick = e => { e.stopPropagation(); if (!kto()) { window.KARTA_ZALOZ && window.KARTA_ZALOZ(() => window.KARTA_ZAMKNIJ && window.KARTA_ZAMKNIJ()); return; }
+    const w = !SZ.classList.contains('wid'); zamk(); if (!w) return; const r = document.getElementById('mpSzukaj').getBoundingClientRect(); SZ.style.left = r.left + 'px'; SZ.classList.add('wid'); IN.value = ''; WY.innerHTML = ''; IN.focus(); };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function szukaj() { const n = IN.value.replace(/\D/g, ''); if (n.length !== 8) { WY.textContent = 'Numer ma 8 cyfr.'; return; } WY.textContent = 'Szukam…';
+    try { const o = await window.ZNAJ_SZUKAJ(n); if (o.blad) { WY.textContent = o.blad; return; }
+      WY.innerHTML = 'Znaleziono: <b>' + esc(o.nick) + '</b><button type="button">Wyślij zaproszenie</button>'; WY.querySelector('button').onclick = async ev => { ev.target.disabled = true; try { WY.textContent = await window.ZNAJ_ZAPROS(n); } catch (er) { WY.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; } }; }
+    catch (er) { WY.textContent = 'Nie udało się sprawdzić — spróbuj jeszcze raz.'; } }
+  IN.onkeydown = e => { if (e.key === 'Enter') szukaj(); }; IN.addEventListener('paste', () => setTimeout(() => { if (IN.value.replace(/\D/g, '').length === 8) szukaj(); }, 30));
+  [SZ, NR].forEach(o => o.addEventListener('click', e => e.stopPropagation())); document.addEventListener('click', zamk); addEventListener('keydown', e => { if (e.key === 'Escape') zamk(); });
+  document.getElementById('mpPoczta').onclick = e => { e.stopPropagation(); zamk(); if (window.POKOJ_OTWORZ) window.POKOJ_OTWORZ('poczta'); };   /* Poczta → pokój z listami w lewym panelu */
+  addEventListener('poczta-nowe', e => { const P = document.getElementById('mpPoczta'), n = +e.detail || 0; P.classList.toggle('nw', n > 0); P.querySelector('i').textContent = n > 9 ? '9+' : n || ''; });
+  document.getElementById('mpOStronie').onclick = () => { const b = document.getElementById('pKKarta'); if (b) b.click(); setTimeout(() => { const i = [...document.querySelectorAll('.infoP button')].find(x => /Info/.test(x.textContent)); if (i) i.click(); }, 60); };   /* O stronie → Info */
+})();
+</script>
+<style>
+/* ===== MÓJ POKÓJ (po zalogowaniu, wejście: klik w nick na pasku) — biurko, okno, tablica ===== */
+.pkW { position: absolute; z-index: 30; box-sizing: border-box; font-family: Georgia, serif; color: #3a2410; }
+.pkW h4 { margin: 0 0 10px; text-align: center; font: italic 700 19px Georgia, serif; color: #6b4423; }
+.pkL, .pkR { display: flex; flex-direction: column; padding: 14px; background: linear-gradient(180deg, #fbf3e2, #f3e6cb); border-radius: 4px; }
+.pkBiurko { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; border-radius: 8px; background: linear-gradient(180deg, #8a5a33, #6b4220); box-shadow: inset 0 2px 0 rgba(255,220,170,.35), 0 4px 10px rgba(0,0,0,.3); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pkBiurko::-webkit-scrollbar, .pkKorek::-webkit-scrollbar, .pkSr .pkKartka::-webkit-scrollbar { display: none; }
+.pkSzuf { flex: none; background: linear-gradient(180deg, #f8efdc, #efe1c4); border-radius: 4px; padding: 8px 30px 8px 10px; box-shadow: 0 2px 3px rgba(0,0,0,.3); font-size: 14px; position: relative; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkSzuf i { display: block; font-size: 11.5px; color: #8a6a44; }
+.pkSzuf::after { content: ''; position: absolute; right: 10px; top: 50%; width: 16px; height: 4px; margin-top: -2px; border-radius: 2px; background: #b98a32; }
+.pkSzuf.a { outline: 2px solid #f2a71b; }
+.pkSzuf.nowy { border: 2px dashed #c99a45; background: rgba(255,248,232,.6); text-align: center; color: #8a6a44; font-style: italic; padding: 8px 10px; }
+.pkSzuf { transition: transform .35s ease-out, box-shadow .35s ease-out; } .pkSzuf.nowy { padding: 7px 10px 24px; }
+.pkSzuf.nowy::after { display: block; left: 50%; right: auto; top: auto; bottom: 6px; width: 15px; height: 15px; margin: 0 0 0 -7.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6dc8e, #b98a32 60%, #7a5418); box-shadow: 0 1px 2px rgba(0,0,0,.45); }   /* gałka szuflady */
+.pkSzuf.wysun { transform: translateY(7px) scale(1.05); box-shadow: 0 9px 14px rgba(0,0,0,.4); position: relative; z-index: 2; }   /* szuflada wysunięta, dopóki piszesz */
+.pkSerca { flex: none; align-self: center; margin-top: 10px; background: #fffaf0; border: 1px solid #d9b97c; border-radius: 6px; padding: 6px 12px; font: italic 13px Georgia, serif; color: #7a1f2a; transform: rotate(-2deg); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+.pkKorek { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; border-radius: 8px; border: 7px solid #8a5a33; background: #c9a06a radial-gradient(#b88a55 1px, transparent 1.5px) 0 0 / 7px 7px; box-shadow: inset 0 0 8px rgba(0,0,0,.3); padding: 14px 8px; display: flex; flex-wrap: wrap; gap: 16px 10px; justify-content: space-around; align-content: flex-start; }
+.pkPin { position: relative; width: 118px; padding: 17px 8px 9px; font-size: 12.5px; line-height: 1.3; box-shadow: 2px 3px 5px rgba(0,0,0,.35); text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.pkPin::before { content: ''; position: absolute; left: 50%; top: 5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a8a, #b3261e); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.pkPin b { display: block; font-size: 10.5px; color: #7a5a36; margin-bottom: 3px; letter-spacing: .06em; }
+.pkPin .pkYt { height: 50px; margin-bottom: 5px; background: #222 center / cover no-repeat; border-radius: 2px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; text-shadow: 0 1px 3px #000; }
+.pkPin .pkX { position: absolute; right: 2px; top: 1px; width: 18px; height: 18px; border: none; background: none; color: #8a5a33; font-size: 14px; cursor: pointer; opacity: 0; padding: 0; }
+.pkPin:hover .pkX { opacity: 1; }
+.pkPin.nowy { width: 74px; padding: 15px 6px 7px; background: rgba(255,255,255,.7); color: #8a6a44; }
+.pkSr { pointer-events: none; }
+.pkSr > * { pointer-events: auto; }
+.deska.trzyD .trzySrod.pkOtw > *:not(canvas):not(.mzL) { visibility: hidden !important; }
+.pkOkno { position: absolute; left: 0; right: 0; top: 12px; display: flex; justify-content: center; gap: 8px; z-index: 3; }
+html body .pkOkno button { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid rgba(246,220,142,.55); background: rgba(0,0,0,.28); color: #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+html body .pkOkno button.a { border-color: #f6dc8e; background: rgba(246,220,142,.28); }
+.pkNiebo { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none !important; z-index: 1; }
+.pkNiebo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pkNiebo .chm { animation: pkChm linear infinite; }
+@keyframes pkChm { from { transform: translateX(-190px); } to { transform: translateX(590px); } }
+.pkNiebo .gw { animation: pkGw 3.5s ease-in-out infinite alternate; } @keyframes pkGw { to { opacity: .25; } }
+.pkNiebo.zachod { background: radial-gradient(circle at 50% 74%, #ffe29a 0 34px, rgba(255,190,110,.5) 36px 90px, transparent 160px), linear-gradient(180deg, #3b2a5c, #a8507a 45%, #f08a4b 70%, #f6c47a); }
+.pkNiebo.zachod::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, #4a2a3a, #24141e); }
+.pkWit { position: absolute; left: 28px; right: 28px; bottom: 26%; z-index: 4; background: #fffaf0; border: 1px solid #d9b97c; border-radius: 12px; padding: 12px 14px; font: italic 15px Georgia, serif; color: #3a2410; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); opacity: 0; transition: opacity .6s; }
+.pkWit.wid { opacity: 1; } .pkWit b { font-style: normal; }
+.pkKartka { position: absolute; left: 22px; right: 22px; top: 50px; bottom: 22px; z-index: 5; background: #fffaf0; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.45); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scrollbar-width: none; }
+.pkKartka input, .pkKartka textarea { width: 100%; box-sizing: border-box; border: 1.5px solid #e4d5ba; border-radius: 8px; background: #fff; padding: 9px 11px; font: 15px Georgia, serif; color: #3a2410; outline: none; }
+.pkKartka input:focus, .pkKartka textarea:focus { border-color: #f2a71b; }
+.pkKartka textarea { flex: 1; min-height: 120px; resize: none; line-height: 1.6; }
+.pkKartka .pkPrz { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+html body .pkKartka .pkPrz button { padding: 8px 14px; border-radius: 9px; border: 1.5px solid #e4d5ba; background: #fff; color: #3a2410; font: 14px Georgia, serif; cursor: pointer; }
+html body .pkKartka .pkPrz button.g { background: linear-gradient(180deg, #e9c97e, #c99a45); border-color: #8a6224; font-weight: 700; }
+html body .pkKartka .pkPrz button.u { color: #b3261e; margin-right: auto; }
+.pkKartka .pkFilm { position: relative; width: 100%; padding-top: 56.25%; border-radius: 8px; overflow: hidden; background: #000; }
+.pkKartka .pkFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pkKartka .pkNota { flex: 1; white-space: pre-wrap; font: 16px Georgia, serif; line-height: 1.6; }
+.pkKartka .pkZle { color: #b3261e; font-size: 13px; min-height: 1em; }
+.pkZak { flex: none; display: flex; gap: 6px; margin: 0 0 10px; }
+html body .pkZak button { flex: 1; padding: 6px 4px; border: 1.5px solid #e4d5ba; border-radius: 9px; background: rgba(255,255,255,.45); box-shadow: none; font: italic 700 17px Georgia, serif; color: #a8865e; cursor: pointer; }
+html body .pkZak button.a { color: #3a2410; background: linear-gradient(180deg, #f1d896, #d9b062); border-color: #a87a2e; }
+.pkPisz { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; border-radius: 8px; background: #e4cc9c radial-gradient(rgba(140,100,50,.18) 1px, transparent 1.4px) 0 0 / 5px 5px; border: 1px solid #c9a66a; box-shadow: inset 0 1px 6px rgba(90,60,20,.25); padding: 12px; }
+.pkPisz select, html body .pkPisz textarea { background: #f6e8c8; border-color: #d2b27a; }
+.pkKop { flex: none; position: relative; height: 50px; border-radius: 4px; background: linear-gradient(180deg, #fbf3e2, #efe1c4); box-shadow: 0 2px 4px rgba(0,0,0,.3); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 44px; overflow: hidden; }
+.pkKop::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 62%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L50 100 L100 0 Z' fill='%23e9d6b0' stroke='%23b08a5a' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.pkKop b { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px Georgia, serif; color: #3a2410; text-shadow: 0 0 4px #fbf3e2, 0 0 2px #fbf3e2; }
+.pkKop i { position: absolute; left: 7px; bottom: 5px; transform: rotate(-9deg); border: 1.5px solid #9a7a52; border-radius: 6px; padding: 0 5px; font: italic 700 9.5px/14px Georgia, serif; color: #9a7a52; opacity: .85; }   /* data jak pieczątka */
+.pkKop.nw i { border-color: #b3261e; color: #b3261e; }
+.pkKop:not(.nw)::before { opacity: .55; }
+.pkPisz select, .pkPisz textarea { width: 100%; box-sizing: border-box; border: 1.5px solid #e4d5ba; border-radius: 8px; background: #fff; padding: 8px 10px; font: 15px Georgia, serif; color: #3a2410; outline: none; }
+.pkPisz select:focus, .pkPisz textarea:focus { border-color: #f2a71b; }
+.pkPisz textarea { flex: 1; min-height: 80px; resize: none; line-height: 1.6; scrollbar-width: none; }
+.pkPisz .pkZle { color: #b3261e; font-size: 13px; min-height: 1em; }
+html body .pkPisz button { align-self: flex-end; padding: 8px 18px; border-radius: 9px; border: 1.5px solid #8a6224; background: linear-gradient(180deg, #e9c97e, #c99a45); color: #3a2410; font: 700 14px Georgia, serif; cursor: pointer; }
+.pkPisz .pkPusto { color: #8a6a44; }
+.pkSzuf.nw { font-weight: 700; } .pkSzuf.nw::before { content: ''; position: absolute; left: 3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #e5432f; }
+.pkSzuf.pkZn { padding-right: 58px; } .pkSzuf.pkZn::after { display: none; }
+html body .pkSzuf .pkLs, html body .pkSzuf .pkUs { position: absolute; top: 50%; transform: translateY(-50%); border: none; background: none; cursor: pointer; padding: 2px 4px; color: #8a5a33; font-size: 17px; }
+html body .pkSzuf .pkLs { right: 6px; } html body .pkSzuf .pkUs { right: 32px; font-size: 14px; opacity: 0; } .pkSzuf:hover .pkUs { opacity: 1; }
+.pkSzuf.pkGosc { border: 2px dashed #c99a45; padding-right: 78px; }
+html body .pkSzuf .pkZap { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 4px 9px; border-radius: 8px; border: 1.5px solid #8a6224; background: linear-gradient(180deg, #e9c97e, #c99a45); color: #3a2410; font: 700 12.5px Georgia, serif; cursor: pointer; }
+.pkSzuf.pkCz { cursor: default; background: rgba(255,248,232,.55); color: #8a6a44; font-style: italic; font-size: 12.5px; }
+.pkPusto { color: #f3e6cb; font: italic 13.5px Georgia, serif; text-align: center; line-height: 1.5; padding: 10px 4px; }
+.pkKorek .pkPusto { color: #5a3a1e; width: 100%; }
+.pkR > h4 { padding: 0 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* długi napis kończy się „…”, nie wchodzi pod strzałki */
+.pkStrz { position: absolute; top: 13px; right: 12px; display: flex; gap: 4px; }   /* strzałki w kąciku panelu */
+html body .pkR .pkStrz button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid #c99a45; background: #fff8e6; color: #6b4423; font: 700 15px/1 Georgia, serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
+.pkKorek.zL { animation: pkZL .35s ease-out; } .pkKorek.zP { animation: pkZP .35s ease-out; }
+@keyframes pkZL { from { opacity: 0; transform: translateX(-40px); } } @keyframes pkZP { from { opacity: 0; transform: translateX(40px); } }
+.pkKartka .pkOd { font: italic 13px Georgia, serif; color: #8a6a44; }
+</style>
+<script>
+(function () { if (!document.body.classList.contains('glowna') || document.body.classList.contains('tel')) return;   /* MÓJ POKÓJ: komputer i tablet */
+  let otw = false, D = null, wybr = null, nowyOtw = false, zapT = 0, petla = 0, witT = 0, tryb = 'biurko', zWybr = null, gosc = null, LISTY = [], adrP = null, polT = 0;
+  const DEK = new Map(), adrC = new Map(), klC = new Map();
+  const L = document.createElement('div'), S = document.createElement('div'), R = document.createElement('div');
+  L.className = 'pkW pkL'; S.className = 'pkW pkSr'; R.className = 'pkW pkR';
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const kiedy = t => { const d = Math.floor((Date.now() - (t || 0)) / 864e5); return d <= 0 ? 'dziś' : d === 1 ? 'wczoraj' : d + ' dni temu'; };
+  const ytId = u => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i); return m ? m[1] : null; };
+  const KOL = ['#fff7c9', '#dff1ff', '#ffe3e3', '#e6f7df', '#f1e6ff'];
+  /* --- baza: jeden dokument pokoju, pole „dane” (JSON) --- */
+  function wczytaj() { const K = window.KARTA_POKOJ && window.KARTA_POKOJ(); if (!K) return Promise.resolve(null);
+    return fetch(K.adr, { cache: 'no-store' }).then(r => r.status === 404 ? {} : r.ok ? r.json() : null).then(o => { if (!o) throw 0; let d = {}; try { d = JSON.parse(o.fields && o.fields.dane ? o.fields.dane.stringValue : '{}'); } catch (e) {}
+      const A = x => Array.isArray(x) ? x : []; D = Object.assign({}, d, { widok: d.widok || 'snieg', szuf: A(d.szuf), tab: A(d.tab), serca: +d.serca || 0, zn: A(d.zn), wysl: A(d.wysl), przecz: A(d.przecz), usun: A(d.usun) }); D._adr = K.adr; return D; }); }
+  function zapisz(teraz) { clearTimeout(zapT); const f = () => { const K = window.KARTA_POKOJ && window.KARTA_POKOJ(); if (!K || !D) return Promise.resolve();
+      return fetch(K.adr, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { dane: { stringValue: JSON.stringify(D, (k, v) => k && k[0] === '_' ? undefined : v) }, zmiana: { integerValue: String(Date.now()) } } }) }).then(r => { if (!r.ok) throw r.status; publikuj().catch(() => {}); }); };
+    if (teraz) return f(); zapT = setTimeout(() => f().catch(() => {}), 700); return Promise.resolve(); }
+  /* --- serduszka od ostatniej wizyty: suma liczników moich wierszy --- */
+  async function serca() { try { const K = window.KARTA_POKOJ(); const M = window.KARTA_MOJE_LISTA ? await window.KARTA_MOJE_LISTA() : []; if (!M.length) return 0;
+      const DOC = 'projects/' + K.baza.split('/projects/')[1].split('/')[0] + '/databases/(default)/documents/';
+      const r = await fetch(K.baza + ':batchGet?key=' + K.kl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documents: M.map(w => DOC + 'liczniki/wiersz-' + w.id) }) });
+      const L2 = r.ok ? await r.json() : []; let n = 0; (Array.isArray(L2) ? L2 : []).forEach(d => { const c = d.found && d.found.fields && d.found.fields.count; if (c) n += +(c.integerValue || c.doubleValue || 0); }); return n; } catch (e) { return -1; } }
+  /* --- ułożenie nad trzema częściami regału --- */
+  function czesci() { const d = document.querySelector('#regal > .deska.trzyD'); if (!d) return null; const G = d.querySelector('.trzyG') || d; const k = [...G.children].filter(e => !e.classList.contains('trzyPrzeg')); return k.length >= 3 ? { d, l: k[0], m: d.querySelector('.trzySrod'), r: k[k.length - 1] } : null; }
+  function poloz() { if (!otw) return; const C = czesci(), Rg = document.getElementById('regal'); if (!C || !Rg) return; const z = parseFloat(getComputedStyle(document.getElementById('polka')).zoom) || 1, rr = Rg.getBoundingClientRect();
+    [[L, C.l], [S, C.m], [R, C.r]].forEach(([w, el]) => { const b = el.getBoundingClientRect(); w.style.left = (b.left - rr.left) / z - Rg.clientLeft + 'px'; w.style.top = (b.top - rr.top) / z - Rg.clientTop + 'px';   /* od wnętrza ramy regału */ w.style.width = b.width / z + 'px'; w.style.height = b.height / z + 'px'; S.style.borderRadius = getComputedStyle(C.m).borderRadius; });
+    C.m.classList.add('pkOtw'); [L, S, R].forEach(w => { if (w.parentNode !== Rg) Rg.appendChild(w); }); }
+  /* --- rysowanie --- */
+  function biurko() { L.innerHTML = ''; L.appendChild(zakladki()); const B = document.createElement('div'); B.className = 'pkBiurko';
+    D.szuf.slice().sort((a, b) => (b.c || 0) - (a.c || 0)).forEach(w => { const e = document.createElement('div'); e.className = 'pkSzuf' + (wybr === w.id ? ' a wysun' : ''); e.innerHTML = esc(w.t || 'Bez tytułu') + '<i>robocze · ' + kiedy(w.c) + '</i>'; e.onclick = () => { if (e.classList.contains('wysun')) return domknij(); e.classList.add('wysun'); setTimeout(() => pisz(w), 360); }; B.appendChild(e); });
+    const n = document.createElement('div'); n.className = 'pkSzuf nowy' + (nowyOtw ? ' wysun' : ''); n.textContent = '+ nowy wiersz do szuflady'; n.onclick = () => { if (n.classList.contains('wysun')) return domknij(); n.classList.add('wysun'); setTimeout(() => pisz(null), 360); };   /* szuflada się wysuwa, potem kartka */ B.appendChild(n); L.appendChild(B);
+    if (D._nowe > 0) { const s = document.createElement('div'); s.className = 'pkSerca'; s.textContent = '♥ ' + D._nowe + ' ' + (D._nowe === 1 ? 'nowe serduszko' : D._nowe < 5 ? 'nowe serduszka' : 'nowych serduszek') + ' od ostatniej wizyty'; L.appendChild(s); } }
+  /* --- kilka tablic: strzałki obok napisu, pinezka pamięta numer tablicy (s) --- */
+  let tStr = 0, tKier = '';
+  const ileTab = () => D.tab.reduce((m, p) => Math.max(m, (p.s || 0) + 1), 1);
+  function naglowek(tytul, ile, nr, idz, plus) { const F = document.createDocumentFragment(), h = document.createElement('h4'); h.textContent = tytul;   /* napis osobno, strzałki w kąciku */
+    const Q = document.createElement('div'); Q.className = 'pkStrz'; const L1 = document.createElement('button'), P1 = document.createElement('button'); L1.type = P1.type = 'button'; L1.textContent = '‹'; P1.textContent = '›';
+    L1.disabled = nr <= 0; P1.disabled = !plus && nr >= ile - 1; L1.title = 'Poprzednia tablica'; P1.title = nr >= ile - 1 ? 'Nowa tablica' : 'Następna tablica'; L1.onclick = () => idz(-1); P1.onclick = () => idz(1);
+    Q.append(L1, P1); F.append(h, Q); return F; }
+  function idzTab(d) { const pusta = !D.tab.some(p => (p.s || 0) === tStr), ile = Math.max(ileTab(), tStr + 1);
+    if (d > 0 && pusta && tStr >= ile - 1) return;   /* nie dokładamy drugiej pustej */
+    if (pusta && tStr < ileTab()) { D.tab.forEach(p => { if ((p.s || 0) > tStr) p.s = (p.s || 0) - 1; }); zapisz(); if (d < 0) tStr--; }   /* pusta tablica znika */
+    else tStr = Math.max(0, tStr + d);
+    tKier = d < 0 ? 'zL' : 'zP'; kartkaZamknij(); tablica(); }
+  function tablica() { tStr = Math.min(tStr, Math.max(ileTab(), tStr + 1) - 1); R.innerHTML = ''; R.appendChild(naglowek(tStr ? 'Tablica ' + (tStr + 1) : 'Moja tablica', Math.max(ileTab(), tStr + 1), tStr, idzTab, D.tab.some(p => (p.s || 0) === tStr)));
+    const K = document.createElement('div'); K.className = 'pkKorek' + (tKier ? ' ' + tKier : ''); tKier = '';
+    D.tab.filter(p => (p.s || 0) === tStr).forEach((p, i) => { const e = document.createElement('div'); e.className = 'pkPin'; e.style.background = KOL[i % KOL.length]; e.style.transform = 'rotate(' + [-4, 3, 2, -3, 1][i % 5] + 'deg)';
+      e.innerHTML = '<b>' + (p.k === 'film' ? 'FILM' : p.k === 'link' ? 'LINK' : 'NOTATKA') + '</b>' + (p.k === 'film' ? '<div class="pkYt" style="background-image:url(https://i.ytimg.com/vi/' + esc(p.y) + '/mqdefault.jpg)">▶</div>' : '') + esc(p.t || (p.k === 'nota' ? String(p.x || '').slice(0, 60) : p.u)) + '<button class="pkX" title="Odepnij">×</button>';
+      e.onclick = ev => { if (ev.target.classList.contains('pkX')) return; if (p.k === 'link') window.open(p.u, '_blank', 'noopener'); else pokazPin(p); };
+      e.querySelector('.pkX').onclick = () => { if (!confirm('Odpiąć z tablicy?')) return; D.tab = D.tab.filter(x => x !== p); zapisz(); tablica(); kartkaZamknij(); }; K.appendChild(e); });
+    const n = document.createElement('div'); n.className = 'pkPin nowy'; n.textContent = '+ przypnij'; n.onclick = przypnij; K.appendChild(n); R.appendChild(K); }
+  const NIEBO = { noc: '<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pkNn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a1c"/><stop offset=".7" stop-color="#16224c"/><stop offset="1" stop-color="#26346a"/></linearGradient><radialGradient id="pkNh"><stop offset="0" stop-color="#f4ecd0" stop-opacity=".22"/><stop offset="1" stop-color="#f4ecd0" stop-opacity="0"/></radialGradient><mask id="pkNm"><rect width="400" height="500" fill="#000"/><circle cx="300" cy="90" r="30" fill="#fff"/><circle cx="314" cy="80" r="27" fill="#000"/></mask></defs><rect width="400" height="500" fill="url(#pkNn)"/><circle class="gw" cx="170" cy="82" r="1.5" fill="#fff" style="animation-delay:-2.3s"/><circle class="gw" cx="42" cy="279" r="0.8" fill="#fff" style="animation-delay:-1.3s"/><circle class="gw" cx="34" cy="264" r="1" fill="#fff" style="animation-delay:-0.1s"/><circle class="gw" cx="227" cy="219" r="0.8" fill="#fff" style="animation-delay:-0.8s"/><circle class="gw" cx="287" cy="222" r="0.8" fill="#fff" style="animation-delay:-2.9s"/><circle class="gw" cx="68" cy="119" r="0.8" fill="#fff" style="animation-delay:-2.0s"/><circle class="gw" cx="208" cy="30" r="1" fill="#fff" style="animation-delay:-0.2s"/><circle class="gw" cx="73" cy="153" r="1.5" fill="#fff" style="animation-delay:-0.5s"/><circle class="gw" cx="65" cy="297" r="1.2" fill="#fff" style="animation-delay:-2.0s"/><circle class="gw" cx="354" cy="97" r="0.8" fill="#fff" style="animation-delay:-2.0s"/><circle class="gw" cx="332" cy="101" r="1.2" fill="#fff" style="animation-delay:-0.3s"/><circle class="gw" cx="369" cy="37" r="0.8" fill="#fff" style="animation-delay:-2.2s"/><circle class="gw" cx="259" cy="277" r="1.5" fill="#fff" style="animation-delay:-2.7s"/><circle class="gw" cx="243" cy="237" r="1.2" fill="#fff" style="animation-delay:-1.0s"/><circle class="gw" cx="97" cy="129" r="0.8" fill="#fff" style="animation-delay:-2.0s"/><circle class="gw" cx="273" cy="258" r="1.2" fill="#fff" style="animation-delay:-2.6s"/><circle class="gw" cx="152" cy="42" r="0.8" fill="#fff" style="animation-delay:-1.8s"/><circle class="gw" cx="89" cy="180" r="1" fill="#fff" style="animation-delay:-3.3s"/><circle class="gw" cx="220" cy="25" r="0.8" fill="#fff" style="animation-delay:-2.7s"/><circle class="gw" cx="298" cy="165" r="1.2" fill="#fff" style="animation-delay:-2.4s"/><circle class="gw" cx="309" cy="259" r="1.5" fill="#fff" style="animation-delay:-0.2s"/><circle class="gw" cx="52" cy="143" r="1.5" fill="#fff" style="animation-delay:-2.4s"/><circle class="gw" cx="38" cy="36" r="1.2" fill="#fff" style="animation-delay:-2.3s"/><circle class="gw" cx="353" cy="233" r="1.2" fill="#fff" style="animation-delay:-2.5s"/><circle class="gw" cx="347" cy="182" r="0.8" fill="#fff" style="animation-delay:-3.3s"/><circle class="gw" cx="186" cy="91" r="0.8" fill="#fff" style="animation-delay:-1.7s"/><circle class="gw" cx="116" cy="152" r="1" fill="#fff" style="animation-delay:-2.6s"/><circle class="gw" cx="208" cy="205" r="1.5" fill="#fff" style="animation-delay:-0.3s"/><circle class="gw" cx="234" cy="210" r="1.2" fill="#fff" style="animation-delay:-3.1s"/><circle class="gw" cx="225" cy="286" r="1.2" fill="#fff" style="animation-delay:-2.5s"/><circle class="gw" cx="188" cy="199" r="1" fill="#fff" style="animation-delay:-0.5s"/><circle class="gw" cx="95" cy="82" r="1" fill="#fff" style="animation-delay:-2.3s"/><circle class="gw" cx="11" cy="253" r="1" fill="#fff" style="animation-delay:-0.9s"/><circle class="gw" cx="7" cy="79" r="1.5" fill="#fff" style="animation-delay:-1.9s"/><circle class="gw" cx="317" cy="294" r="1.2" fill="#fff" style="animation-delay:-3.3s"/><circle class="gw" cx="358" cy="268" r="0.8" fill="#fff" style="animation-delay:-1.6s"/><circle class="gw" cx="353" cy="291" r="1.5" fill="#fff" style="animation-delay:-1.4s"/><circle class="gw" cx="206" cy="58" r="1.5" fill="#fff" style="animation-delay:-2.2s"/><circle class="gw" cx="36" cy="102" r="0.8" fill="#fff" style="animation-delay:-3.4s"/><circle class="gw" cx="230" cy="88" r="0.8" fill="#fff" style="animation-delay:-1.2s"/><circle class="gw" cx="31" cy="57" r="0.8" fill="#fff" style="animation-delay:-2.0s"/><circle class="gw" cx="279" cy="56" r="1.2" fill="#fff" style="animation-delay:-2.1s"/><circle class="gw" cx="41" cy="111" r="1.5" fill="#fff" style="animation-delay:-0.5s"/><circle class="gw" cx="134" cy="182" r="1.2" fill="#fff" style="animation-delay:-1.7s"/><circle class="gw" cx="64" cy="254" r="1.5" fill="#fff" style="animation-delay:-1.7s"/><circle class="gw" cx="164" cy="48" r="1" fill="#fff" style="animation-delay:-0.4s"/><circle class="gw" cx="180" cy="140" r="1.5" fill="#fff" style="animation-delay:-2.9s"/><circle class="gw" cx="87" cy="269" r="0.8" fill="#fff" style="animation-delay:-0.7s"/><circle class="gw" cx="275" cy="190" r="1" fill="#fff" style="animation-delay:-2.4s"/><circle class="gw" cx="18" cy="275" r="1.2" fill="#fff" style="animation-delay:-3.4s"/><circle class="gw" cx="51" cy="138" r="1.2" fill="#fff" style="animation-delay:-3.2s"/><circle class="gw" cx="187" cy="119" r="1.2" fill="#fff" style="animation-delay:-2.2s"/><circle class="gw" cx="318" cy="104" r="1" fill="#fff" style="animation-delay:-2.9s"/><circle class="gw" cx="383" cy="121" r="1" fill="#fff" style="animation-delay:-1.8s"/><circle class="gw" cx="187" cy="19" r="0.8" fill="#fff" style="animation-delay:-2.8s"/><circle class="gw" cx="246" cy="137" r="1" fill="#fff" style="animation-delay:-2.4s"/><circle class="gw" cx="181" cy="233" r="1.2" fill="#fff" style="animation-delay:-3.3s"/><circle class="gw" cx="191" cy="46" r="1" fill="#fff" style="animation-delay:-0.4s"/><circle class="gw" cx="245" cy="105" r="1.2" fill="#fff" style="animation-delay:-0.7s"/><circle class="gw" cx="324" cy="5" r="1.5" fill="#fff" style="animation-delay:-3.2s"/><circle class="gw" cx="181" cy="48" r="0.8" fill="#fff" style="animation-delay:-3.2s"/><circle class="gw" cx="369" cy="107" r="1.5" fill="#fff" style="animation-delay:-3.1s"/><circle class="gw" cx="227" cy="175" r="0.8" fill="#fff" style="animation-delay:-2.8s"/><circle class="gw" cx="374" cy="207" r="1.5" fill="#fff" style="animation-delay:-1.4s"/><circle class="gw" cx="48" cy="86" r="1" fill="#fff" style="animation-delay:-3.5s"/><circle class="gw" cx="19" cy="82" r="1.5" fill="#fff" style="animation-delay:-2.8s"/><circle class="gw" cx="79" cy="247" r="1.2" fill="#fff" style="animation-delay:-0.5s"/><circle class="gw" cx="285" cy="72" r="0.8" fill="#fff" style="animation-delay:-0.0s"/><circle class="gw" cx="376" cy="57" r="1" fill="#fff" style="animation-delay:-1.5s"/><circle class="gw" cx="104" cy="113" r="0.8" fill="#fff" style="animation-delay:-0.9s"/><circle cx="296" cy="90" r="70" fill="url(#pkNh)"/><circle cx="300" cy="90" r="30" fill="#f6eecf" mask="url(#pkNm)"/><path d="M0 395 L55 330 L95 365 L150 290 L205 352 L250 318 L300 370 L350 305 L400 350 L400 500 L0 500Z" fill="#1d2747"/><path d="M0 430 L70 380 L120 410 L180 360 L240 415 L290 385 L345 420 L400 392 L400 500 L0 500Z" fill="#111830"/><path d="M140 305 L150 290 L160 302 L154 300 L150 306Z M340 316 L350 305 L358 314 L352 312Z" fill="#c9d3ea" opacity=".55"/></svg>', dzien: '<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pkDn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9fe8"/><stop offset=".65" stop-color="#9ad3fa"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient><radialGradient id="pkDs"><stop offset="0" stop-color="#fff8c4"/><stop offset=".35" stop-color="#ffe76a"/><stop offset=".4" stop-color="#ffe76a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe76a" stop-opacity="0"/></radialGradient></defs><rect width="400" height="500" fill="url(#pkDn)"/><circle cx="80" cy="80" r="62" fill="url(#pkDs)"/><g class="chm" style="animation-duration:140s;animation-delay:-20s"><g transform="translate(0 60) scale(1)" fill="#fff" opacity=".95"><ellipse cx="40" cy="20" rx="40" ry="16"/><ellipse cx="70" cy="12" rx="28" ry="18"/><ellipse cx="95" cy="22" rx="30" ry="13"/><ellipse cx="55" cy="26" rx="45" ry="10"/></g></g><g class="chm" style="animation-duration:190s;animation-delay:-120s"><g transform="translate(0 150) scale(0.75)" fill="#fff" opacity=".95"><ellipse cx="40" cy="20" rx="40" ry="16"/><ellipse cx="70" cy="12" rx="28" ry="18"/><ellipse cx="95" cy="22" rx="30" ry="13"/><ellipse cx="55" cy="26" rx="45" ry="10"/></g></g><g class="chm" style="animation-duration:230s;animation-delay:-60s"><g transform="translate(0 250) scale(0.6)" fill="#fff" opacity=".95"><ellipse cx="40" cy="20" rx="40" ry="16"/><ellipse cx="70" cy="12" rx="28" ry="18"/><ellipse cx="95" cy="22" rx="30" ry="13"/><ellipse cx="55" cy="26" rx="45" ry="10"/></g></g><g class="chm" style="animation-duration:260s;animation-delay:-200s"><g transform="translate(0 110) scale(0.5)" fill="#fff" opacity=".95"><ellipse cx="40" cy="20" rx="40" ry="16"/><ellipse cx="70" cy="12" rx="28" ry="18"/><ellipse cx="95" cy="22" rx="30" ry="13"/><ellipse cx="55" cy="26" rx="45" ry="10"/></g></g><path d="M0 400 Q100 360 210 392 T400 380 L400 500 L0 500Z" fill="#7cc26a"/><path d="M0 430 Q120 400 240 428 T400 420 L400 500 L0 500Z" fill="#5daa4b"/><path d="M154 474 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="154" cy="464" r="2.6" fill="#ffd23f"/><path d="M283 463 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="283" cy="453" r="2.6" fill="#ffd23f"/><path d="M344 484 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="344" cy="475" r="3" fill="#ff9f1c"/><path d="M82 477 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="82" cy="466" r="2.2" fill="#ff9f1c"/><path d="M316 410 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="316" cy="401" r="2.6" fill="#ffd23f"/><path d="M321 425 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="321" cy="415" r="3" fill="#ff9f1c"/><path d="M270 477 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="270" cy="469" r="3" fill="#ff9f1c"/><path d="M34 441 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="34" cy="433" r="2.2" fill="#ffd23f"/><path d="M264 467 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="264" cy="459" r="2.6" fill="#ff9f1c"/><path d="M171 488 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="171" cy="479" r="3" fill="#ff9f1c"/><path d="M146 467 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="146" cy="456" r="3" fill="#ff9f1c"/><path d="M131 476 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="131" cy="467" r="2.6" fill="#ffffff"/><path d="M75 463 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="75" cy="452" r="2.6" fill="#ff6f91"/><path d="M42 495 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="42" cy="487" r="2.2" fill="#ffd23f"/><path d="M347 448 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="347" cy="438" r="2.2" fill="#ff6f91"/><path d="M134 427 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="134" cy="419" r="2.6" fill="#c77dff"/><path d="M254 430 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="254" cy="421" r="3" fill="#4ea8de"/><path d="M225 475 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="225" cy="464" r="2.2" fill="#c77dff"/><path d="M187 450 v-11" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="187" cy="440" r="2.2" fill="#ff6f91"/><path d="M178 480 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="178" cy="472" r="2.6" fill="#c77dff"/><path d="M174 476 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="174" cy="468" r="2.2" fill="#ff9f1c"/><path d="M122 423 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="122" cy="413" r="2.2" fill="#ff6f91"/><path d="M97 444 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="97" cy="434" r="2.6" fill="#ffd23f"/><path d="M81 478 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="81" cy="467" r="3" fill="#ff9f1c"/><path d="M172 421 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="172" cy="412" r="2.6" fill="#ffffff"/><path d="M42 444 v-11" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="42" cy="436" r="2.6" fill="#ff6f91"/><path d="M47 487 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="47" cy="477" r="2.2" fill="#ffd23f"/><path d="M237 411 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="237" cy="400" r="2.6" fill="#ffffff"/><path d="M323 426 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="323" cy="417" r="2.2" fill="#ff6f91"/><path d="M87 443 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="87" cy="434" r="2.6" fill="#ff6f91"/><path d="M326 449 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="326" cy="439" r="2.6" fill="#ff9f1c"/><path d="M261 432 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="261" cy="424" r="2.6" fill="#ffffff"/><path d="M23 411 v-11" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="23" cy="402" r="3" fill="#ff6f91"/><path d="M248 441 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="248" cy="430" r="3" fill="#c77dff"/><path d="M258 479 v-10" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="258" cy="469" r="3" fill="#c77dff"/><path d="M115 439 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="115" cy="430" r="2.6" fill="#ffffff"/><path d="M182 416 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="182" cy="408" r="3" fill="#ffd23f"/><path d="M384 442 v-7" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="384" cy="434" r="2.2" fill="#c77dff"/><path d="M345 458 v-11" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="345" cy="448" r="3" fill="#ff9f1c"/><path d="M129 447 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="129" cy="438" r="2.2" fill="#ff6f91"/><path d="M142 467 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="142" cy="457" r="2.6" fill="#ff6f91"/><path d="M285 451 v-6" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="285" cy="441" r="2.2" fill="#ffd23f"/><path d="M187 433 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="187" cy="422" r="2.2" fill="#ff6f91"/><path d="M248 445 v-11" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="248" cy="436" r="2.2" fill="#ff9f1c"/><path d="M263 410 v-8" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="263" cy="402" r="2.2" fill="#ff6f91"/><path d="M209 485 v-9" stroke="#3f8f2f" stroke-width="1.2"/><circle cx="209" cy="477" r="2.6" fill="#ff6f91"/></svg>' };   /* widoki z okna: noc z rogalikiem i górami, pogodny dzień z chmurkami i łąką */
+  const niebo = (N, k) => { N.className = 'pkNiebo' + (k !== 'snieg' ? ' ' + k : ''); N.innerHTML = NIEBO[k] || ''; };
+  function okno() { S.innerHTML = ''; if (D.widok === 'deszcz') D.widok = 'dzien'; const N = document.createElement('div'); niebo(N, D.widok); S.appendChild(N);
+    const O = document.createElement('div'); O.className = 'pkOkno'; [['snieg', '❄', 'Śnieg'], ['noc', '☾', 'Noc'], ['dzien', '☁', 'Pogodny dzień'], ['zachod', '☀', 'Zachód słońca']].forEach(([k, z, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = z; b.title = t; b.className = D.widok === k ? 'a' : ''; b.onclick = () => { D.widok = k; zapisz(); niebo(N, k); O.querySelectorAll('button').forEach(x => x.classList.toggle('a', x === b)); }; O.appendChild(b); }); S.appendChild(O); }
+  function powitaj() { const K = window.KARTA_POKOJ(); const ost = D.szuf.slice().sort((a, b) => (b.c || 0) - (a.c || 0))[0];
+    const w = document.createElement('div'); w.className = 'pkWit'; w.innerHTML = '<b>Witaj, ' + esc(K.nick) + '!</b>';   /* samo powitanie — bez podpowiadania, co robić */
+    w.onclick = () => w.remove(); S.appendChild(w); requestAnimationFrame(() => w.classList.add('wid')); clearTimeout(witT); witT = setTimeout(() => { w.classList.remove('wid'); setTimeout(() => w.remove(), 700); }, 9000); }
+  function domknij() { const k = S.querySelector('.pkKartka'), X = k && k.querySelector('.pkTx'), g = k && k.querySelector('.g');   /* klik w otwartą szufladę: zapisuje i zamyka */
+    if (g && X && X.value.trim()) g.click(); else kartkaZamknij(); }
+  function kartkaZamknij() { const k = S.querySelector('.pkKartka'); if (k) k.remove(); if (wybr || nowyOtw) { wybr = null; nowyOtw = false; const el = L.querySelector('.pkSzuf.wysun');   /* szuflada wsuwa się z powrotem */
+      if (el) { el.classList.remove('wysun'); setTimeout(() => { if (otw && D && tryb === 'biurko' && !wybr && !nowyOtw) biurko(); }, 370); } else if (tryb === 'biurko') biurko(); } }
+  function kartka() { kartkaZamknij(); const w = S.querySelector('.pkWit'); if (w) w.remove(); const k = document.createElement('div'); k.className = 'pkKartka'; S.appendChild(k); return k; }
+  function pisz(w) { const k = kartka(); wybr = w ? w.id : null; nowyOtw = !w; biurko();
+    k.innerHTML = '<input class="pkT" maxlength="80" placeholder="Tytuł"><textarea class="pkTx" maxlength="20000" placeholder="Pisz…"></textarea><div class="pkZle"></div><div class="pkPrz">' + (w ? '<button class="u" type="button">Usuń</button>' : '') + '<button class="z" type="button">Nie zapisuj</button><button class="p" type="button">Postaw na półce</button><button class="g" type="button">Zapisz w szufladzie</button></div>';
+    const T = k.querySelector('.pkT'), X = k.querySelector('.pkTx'), Z = k.querySelector('.pkZle'); T.value = w ? w.t || '' : ''; X.value = w ? w.x || '' : ''; (w ? X : T).focus();
+    const zbierz = () => { if (!X.value.trim()) { Z.textContent = 'Najpierw coś napisz.'; return null; } if (w) { w.t = T.value.trim(); w.x = X.value; w.c = Date.now(); return w; } const n = { id: rid(), t: T.value.trim(), x: X.value, c: Date.now() }; D.szuf.push(n); w = n; return n; };
+    k.querySelector('.g').onclick = () => { if (!zbierz()) return; zapisz(true).then(() => { kartkaZamknij(); }).catch(() => { Z.textContent = 'Nie udało się zapisać — spróbuj jeszcze raz.'; }); };
+    k.querySelector('.z').onclick = () => kartkaZamknij();
+    if (w) k.querySelector('.u').onclick = () => { if (!confirm('Usunąć ten wiersz z szuflady?')) return; D.szuf = D.szuf.filter(x => x !== w); zapisz(); kartkaZamknij(); };
+    k.querySelector('.p').onclick = () => { const t = T.value.trim(), x = X.value; if (!x.trim()) { Z.textContent = 'Najpierw coś napisz.'; return; } if (zbierz()) zapisz(); zamknij(); const b = document.getElementById('pWsz'); if (b) b.click();   /* do „Pisz wiersz” z tytułem i tekstem */
+      setTimeout(() => { const F = document.getElementById('kaPisz'); if (!F) return; const ti = F.querySelector('input[placeholder="Tytuł"]'), ta = F.querySelector('textarea'); const daj = (el, v) => { if (!el) return; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }; daj(ti, t); daj(ta, x); }, 300); }; }
+  function pokazPin(p) { const k = kartka(); if (p.k === 'film') { k.innerHTML = '<div class="pkFilm"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(p.y) + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><div class="pkNota" style="flex:none;font-weight:700">' + esc(p.t || '') + '</div><div class="pkPrz"><button class="z" type="button">Zamknij</button></div>'; }
+    else { k.innerHTML = '<div class="pkNota">' + esc(p.x || '') + '</div><div class="pkPrz"><button class="z" type="button">Zamknij</button></div>'; }
+    k.querySelector('.z').onclick = () => kartkaZamknij(); }
+  function przypnij() { const k = kartka();
+    k.innerHTML = '<textarea class="pkTx" maxlength="2000" placeholder="Wklej link (YouTube albo strona) albo napisz notatkę dla siebie…" style="min-height:90px;flex:none"></textarea><input class="pkT" maxlength="80" placeholder="Podpis (np. tytuł filmu, nazwa strony)"><div class="pkZle"></div><div class="pkPrz"><button class="z" type="button">Zamknij</button><button class="g" type="button">Przypnij</button></div>';
+    const X = k.querySelector('.pkTx'), T = k.querySelector('.pkT'), Z = k.querySelector('.pkZle'); X.focus();
+    const tytulYt = async () => { const y = ytId(X.value.trim()); if (!y || T.value.trim()) return; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + y)); if (r.ok) { const j = await r.json(); if (!T.value.trim() && j.title) T.value = j.title; } } catch (e) {} };
+    X.addEventListener('paste', () => setTimeout(tytulYt, 30)); X.addEventListener('change', tytulYt);
+    k.querySelector('.z').onclick = () => kartkaZamknij();
+    k.querySelector('.g').onclick = () => { const v = X.value.trim(); if (!v) { Z.textContent = 'Wklej link albo napisz notatkę.'; return; } let p;
+      const y = ytId(v), url = /^(https?:\/\/|www\.)\S+$/i.test(v) ? (/^www\./i.test(v) ? 'https://' + v : v) : null;
+      if (y) p = { id: rid(), k: 'film', y, t: T.value.trim() || 'Film' }; else if (url) p = { id: rid(), k: 'link', u: url, t: T.value.trim() || url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0] }; else p = { id: rid(), k: 'nota', x: v, t: T.value.trim() };
+      if (tStr) p.s = tStr; D.tab.push(p); zapisz(true).then(() => { kartkaZamknij(); tablica(); }).catch(() => { D.tab.pop(); Z.textContent = 'Nie udało się zapisać — spróbuj jeszcze raz.'; }); }; }
+  /* --- otwieranie / zamykanie --- */
+  function zamknij() { if (!otw) return; otw = false; gosc = null; cancelAnimationFrame(petla); [L, S, R].forEach(w => w.remove()); document.querySelectorAll('.trzySrod.pkOtw').forEach(m => m.classList.remove('pkOtw')); const W = document.getElementById('mpWho'); if (W) W.classList.remove('wl'); }
+  window.POKOJ_OTWORZ = async tr => { if (!(window.KARTA_POKOJ && window.KARTA_POKOJ())) return; if (tr) { tryb = tr; zWybr = null; } if (otw) { if (D) { kartkaZamknij(); lewy(); prawy(); } return; }
+    const KK = document.getElementById('pKKarta'); if (KK && !KK.classList.contains('wl')) KK.click();   /* pokój stoi na regale „Mojej karty” */
+    otw = true; const W = document.getElementById('mpWho'); if (W) W.classList.add('wl');
+    L.innerHTML = ''; R.innerHTML = ''; S.innerHTML = ''; const t = () => { poloz(); petla = requestAnimationFrame(t); }; t();
+    try { await wczytaj(); } catch (e) { L.innerHTML = '<p style="text-align:center">Nie udało się otworzyć pokoju.</p>'; return; }
+    if (!otw) return; D._nowe = 0; lewy(); prawy(); okno(); if (tryb === 'biurko') powitaj(); poczta().catch(() => {});
+    serca().then(n => { if (n < 0 || !otw) return; const stare = D.serca; D._nowe = stare ? Math.max(0, n - stare) : 0; if (n !== stare) { D.serca = n; zapisz(); } if (tryb === 'biurko') biurko(); }); };
+  document.addEventListener('click', e => { if (otw && e.target.closest && e.target.closest('.polkaPasek button, #mpOStronie, #mpLogin, #mzP .mzW')) zamknij(); }, true);   /* inna książka — pokój się chowa */
+  addEventListener('karta-zmiana', () => { if (!(window.KARTA_POKOJ && window.KARTA_POKOJ())) zamknij(); setTimeout(start, 0); });
+  /* ================= ZNAJOMI I POCZTA =================
+     numer znajomego (8 cyfr) → labirynt_adresy/{nr}: nick, klucz publiczny, skrzynka.
+     Listy są szyfrowane w przeglądarce (ECDH P-256 + AES-GCM) — przeczyta je tylko adresat; klucz prywatny leży w moim pokoju.
+     Tablica dla znajomych → labirynt_tablice/{id znany tylko znajomym}, zapis chroniony łańcuchem kluczy jak w labiryncie. */
+  const KP = () => window.KARTA_POKOJ && window.KARTA_POKOJ();
+  const TE = new TextEncoder(), TD = new TextDecoder(), JS = { 'Content-Type': 'application/json' };
+  const H = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const b64 = b => { const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const pf = o => { const f = {}; for (const k in o) f[k] = typeof o[k] === 'number' ? { integerValue: String(Math.round(o[k])) } : { stringValue: String(o[k]) }; return f; };
+  const rf = f => { const o = {}; for (const k in f || {}) { const v = f[k]; o[k] = 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : v.doubleValue; } return o; };
+  const fNr = n => n.slice(0, 4) + '-' + n.slice(4);
+  const EC = { name: 'ECDH', namedCurve: 'P-256' };
+  async function zaladuj() { const K = KP(); if (!K) throw 'karta'; if (!D || D._adr !== K.adr) await wczytaj(); return K; }
+  async function adres() { const K = await zaladuj(); if (D.adr && D.adr.nr) return D.adr; if (adrP) return adrP;
+    adrP = (async () => { const kp = await crypto.subtle.generateKey(EC, true, ['deriveKey']); const priv = await crypto.subtle.exportKey('jwk', kp.privateKey), pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+      const skrz = await H('skrzynka|' + K.slad), tabl = await H('tablica|' + K.slad);
+      for (let i = 0; i < 8; i++) { const h = await H('znajomy|' + K.slad + '|' + i), nr = String(parseInt(h.slice(0, 12), 16) % 1e8).padStart(8, '0');   /* przy zajętym numerze — następny */
+        const r = await fetch(K.baza + '/labirynt_adresy/' + nr + '?key=' + K.kl + '&currentDocument.exists=false', { method: 'PATCH', headers: JS, body: JSON.stringify({ fields: pf({ nick: K.nick, pub: JSON.stringify({ x: pub.x, y: pub.y }), skrz, czas: Date.now() }) }) });
+        if (r.ok) { D.adr = { nr, skrz, tabl, priv }; await zapisz(true); return D.adr; } }
+      throw 'numer'; })();
+    try { return await adrP; } finally { adrP = null; } }
+  function adrGet(nr) { if (!adrC.has(nr)) { const K = KP(); adrC.set(nr, fetch(K.baza + '/labirynt_adresy/' + nr + '?key=' + K.kl).then(r => r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status)).then(o => o ? rf(o.fields) : null).catch(e => { adrC.delete(nr); throw e; })); } return adrC.get(nr); }
+  function klucz(nr) { if (!klC.has(nr)) klC.set(nr, (async () => { const o = await adrGet(nr); if (!o) throw 'brak'; const P = JSON.parse(o.pub);
+      const pub = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: P.x, y: P.y, ext: true }, EC, false, []), priv = await crypto.subtle.importKey('jwk', D.adr.priv, EC, false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, priv, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); })().catch(e => { klC.delete(nr); throw e; })); return klC.get(nr); }
+  async function wyslij(nr, tresc) { const K = KP(), A = await adres(), o = await adrGet(nr); if (!o) throw 'brak'; const k = await klucz(nr), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, TE.encode(JSON.stringify(tresc)));
+    const r = await fetch(K.baza + '/labirynt_poczta/' + o.skrz + '/listy?key=' + K.kl, { method: 'POST', headers: JS, body: JSON.stringify({ fields: pf({ od: A.nr, iv: b64(iv), ct: b64(ct), t: Date.now() }) }) }); if (!r.ok) throw r.status; }
+  /* --- moja tablica dla znajomych --- */
+  async function publikuj() { const K = KP(); if (!K || !D || !D.adr) return; const M = p => ({ k: p.k, y: p.y, u: p.u, t: p.t, x: p.x, s: p.s || 0 });
+    const j = JSON.stringify(D.tab.map(M)); if (j !== D._tabJ && await wystaw(D.adr.tabl, 'tablica-klucz', j)) D._tabJ = j;   /* wszystkie tablice — dla znajomych */
+    if (D.adr.tp) { const jp = JSON.stringify(D.tab.filter(p => !p.s).map(M)); if (jp !== D._tabPJ && await wystaw(D.adr.tp, 'tablica-pub-klucz', jp)) D._tabPJ = jp; } }   /* pierwsza tablica — dla gości z wiersza */
+  async function wystaw(id, kl, j) { const K = KP();
+    const adr = K.baza + '/labirynt_tablice/' + id + '?key=' + K.kl, sek = n => H(kl + '|' + K.slad + '|' + n), r0 = await fetch(adr, { cache: 'no-store' }); let url = adr, f;
+    if (r0.status === 404) { url += '&currentDocument.exists=false'; f = { dane: j, nick: K.nick, klucz: await H(await sek(1)), n: 1, zmiana: Date.now() }; }
+    else if (r0.ok) { const n = +(rf((await r0.json()).fields).n) || 1; f = { dane: j, nick: K.nick, klucz: await H(await sek(n + 1)), n: n + 1, zmiana: Date.now(), dowod: await sek(n) }; } else throw r0.status;
+    const r = await fetch(url, { method: 'PATCH', headers: JS, body: JSON.stringify({ fields: pf(f) }) }); return r.ok; }
+  /* --- skrzynka --- */
+  const nowe = () => LISTY.filter(m => !D.przecz.includes(m.id)).length;
+  const ogloś = () => dispatchEvent(new CustomEvent('poczta-nowe', { detail: D ? nowe() : 0 }));
+  async function poczta() { const K = await zaladuj(), A = await adres(); if (!A.prof) profil().catch(() => {});
+    const r = await fetch(K.baza + '/labirynt_poczta/' + A.skrz + '/listy?key=' + K.kl + '&pageSize=300', { cache: 'no-store' }); if (!r.ok) throw r.status; const j = await r.json(); let zm = false; const L2 = [];
+    for (const d of j.documents || []) { const id = d.name.split('/').pop(); if (D.usun.includes(id)) continue; let m = DEK.get(id);
+      if (!m) { try { const f = rf(d.fields), k = await klucz(f.od), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(f.iv) }, k, ub64(f.ct)); m = Object.assign(JSON.parse(TD.decode(pt)), { id, od: f.od, t: +f.t || 0 }); } catch (e) { m = { zly: 1 }; } DEK.set(id, m); }
+      if (m.zly) continue; const zn = D.zn.find(z => z.nr === m.od);
+      if (m.typ === 'ok') { if (!zn && D.wysl.includes(m.od)) { D.zn.push({ nr: m.od, nick: m.nick, tabl: m.tabl }); D.wysl = D.wysl.filter(x => x !== m.od); zm = true; } else if (!zn) { D.usun.push(id); zm = true; continue; } }
+      else if (m.typ === 'zapr') { if (zn) { D.usun.push(id); zm = true; continue; }
+        if (D.wysl.includes(m.od)) { D.zn.push({ nr: m.od, nick: m.nick, tabl: m.tabl }); D.wysl = D.wysl.filter(x => x !== m.od); D.usun.push(id); zm = true; wyslij(m.od, { typ: 'ok', nick: K.nick, tabl: A.tabl }).catch(() => {}); continue; } }   /* zaprosiliśmy się nawzajem */
+      else if (m.typ === 'list') { if (!zn) continue; } else continue;
+      L2.push(m); }
+    LISTY = L2.sort((a, b) => b.t - a.t); if (zm) await zapisz(true); ogloś(); if (otw && (tryb === 'poczta' || (tryb === 'znajomi' && zm))) lewy(); }
+  function start() { clearInterval(polT); if (!KP()) { D = null; LISTY = []; dispatchEvent(new CustomEvent('poczta-nowe', { detail: 0 })); return; }
+    setTimeout(() => poczta().catch(() => {}), 1500); polT = setInterval(() => { if (!document.hidden) poczta().catch(() => {}); }, 60000); }
+  start();
+  /* wejście z biblioteki 3D: ?profil=… — otwiera profil autora (bez karty najpierw logowanie) */
+  { const q = new URLSearchParams(location.search).get('profil'); if (q && /^[0-9a-f]{64}$/.test(q)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+      const idz = () => window.POKOJ_GOSC(q); setTimeout(() => { if (KP()) idz(); else if (window.KARTA_ZALOZ) window.KARTA_ZALOZ(() => { if (window.KARTA_ZAMKNIJ) window.KARTA_ZAMKNIJ(); setTimeout(idz, 300); }); }, 1200); } }
+  /* --- dla paska: numer i Szukaj --- */
+  window.ZNAJ_NUMER = () => adres().then(a => a.nr);
+  window.ZNAJ_SZUKAJ = async nr => { const A = await adres(); if (nr === A.nr) return { blad: 'To twój numer.' }; const o = await adrGet(nr); if (!o) return { blad: 'Nie ma takiego numeru.' };
+    if (D.zn.some(z => z.nr === nr)) return { blad: o.nick + ' jest już w twoich znajomych.' }; if (D.wysl.includes(nr)) return { blad: 'Zaproszenie do ' + o.nick + ' już wysłane — czeka na odpowiedź.' }; return { nick: o.nick }; };
+  window.ZNAJ_ZAPROS = async (nr, nota) => { const K = KP(), A = await adres(), o = await adrGet(nr); const jego = LISTY.find(m => m.typ === 'zapr' && m.od === nr);
+    if (jego) { await przyjmij(jego); return o.nick + ' też cię zaprosił(a) — jesteście znajomymi.'; }
+    await wyslij(nr, { typ: 'zapr', nick: K.nick, tabl: A.tabl, x: String(nota || '').slice(0, 140) }); D.wysl.push(nr); await zapisz(true); if (otw && tryb === 'znajomi') lewy(); return 'Zaproszenie wysłane. Gdy ' + o.nick + ' je przyjmie, zobaczysz go w Znajomych.'; };
+  async function przyjmij(m) { const K = KP(), A = await adres(); await wyslij(m.od, { typ: 'ok', nick: K.nick, tabl: A.tabl }); if (!D.zn.some(z => z.nr === m.od)) D.zn.push({ nr: m.od, nick: m.nick, tabl: m.tabl }); usunList(m); await zapisz(true); }
+  function usunList(m) { D.usun.push(m.id); LISTY = LISTY.filter(x => x !== m); ogloś(); }
+  /* --- lewy panel: Biurko | Znajomi, a z paska — Poczta --- */
+  function zakladki() { const Z = document.createElement('div'); Z.className = 'pkZak';
+    [['biurko', 'Moje biurko'], ['znajomi', 'Znajomi']].forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = tryb === k ? 'a' : ''; b.onclick = () => { tryb = k; zWybr = null; if (k !== 'znajomi') gosc = null; kartkaZamknij(); lewy(); tablica(); }; Z.appendChild(b); }); return Z; }
+  function lewy() { if (!D) return; if (tryb === 'znajomi') znajomi(); else if (tryb === 'poczta') listy(); else biurko(); }
+  function znajomi() { L.innerHTML = ''; L.appendChild(zakladki()); const B = document.createElement('div'); B.className = 'pkBiurko';
+    if (gosc && !D.zn.some(z => z.nr === gosc.nr)) { const e = document.createElement('div'), wys = D.wysl.includes(gosc.nr); e.className = 'pkSzuf pkZn pkGosc' + (zWybr === gosc.nr ? ' a' : '');   /* gość z wiersza — tylko na czas wizyty */
+      e.innerHTML = esc(gosc.nick) + '<i>' + (wys ? 'zaproszenie wysłane' : 'gość · profil') + '</i>' + (wys ? '' : '<button class="pkZap" type="button">Zaproś</button>');
+      e.onclick = ev => { if (ev.target.closest('button')) return; zWybr = gosc.nr; znajomi(); tablicaZn(gosc); }; if (!wys) e.querySelector('.pkZap').onclick = () => zapros(gosc); B.appendChild(e); }
+    D.zn.forEach(z => { const e = document.createElement('div'); e.className = 'pkSzuf pkZn' + (zWybr === z.nr ? ' a' : ''); e.innerHTML = esc(z.nick) + '<i>tablica</i><button class="pkUs" type="button" title="Usuń ze znajomych">×</button><button class="pkLs" type="button" title="Napisz list">✉</button>';
+      e.onclick = ev => { if (ev.target.closest('button')) return; zWybr = z.nr; znajomi(); tablicaZn(z); };
+      e.querySelector('.pkLs').onclick = () => piszList(z);
+      e.querySelector('.pkUs').onclick = () => { if (!confirm('Usunąć ' + z.nick + ' ze znajomych?')) return; D.zn = D.zn.filter(x => x !== z); if (zWybr === z.nr) { zWybr = null; tablica(); } zapisz(); znajomi(); }; B.appendChild(e); });
+    D.wysl.forEach(nr => { if (gosc && nr === gosc.nr) return; const e = document.createElement('div'); e.className = 'pkSzuf pkZn pkCz'; e.textContent = 'zaproszenie wysłane · ' + fNr(nr); adrGet(nr).then(o => { if (o) e.textContent = 'czeka na odpowiedź · ' + o.nick; }).catch(() => {}); B.appendChild(e); });
+    if (!D.zn.length && !D.wysl.length && !gosc) B.innerHTML = '<div class="pkPusto">Nie masz jeszcze znajomych.<br>Swój numer masz pod kółkiem z literą na pasku, numer kolegi wklej w Szukaj.</div>';
+    L.appendChild(B); }
+  let pF = 'nowe';
+  function listy() { L.innerHTML = '<h4>Poczta</h4>'; const Z = document.createElement('div'); Z.className = 'pkZak';   /* poczta ma swoją szufladę: Nowe | Przeczytane */
+    [['nowe', 'Nowe'], ['przecz', 'Przeczytane']].forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = pF === k ? 'a' : ''; b.onclick = () => { pF = k; listy(); }; Z.appendChild(b); }); L.appendChild(Z);
+    const B = document.createElement('div'); B.className = 'pkBiurko'; const LL = LISTY.filter(m => D.przecz.includes(m.id) === (pF === 'przecz'));
+    LL.forEach(m => { const e = document.createElement('div'); e.className = 'pkKop' + (D.przecz.includes(m.id) ? '' : ' nw');   /* list = koperta: nick na środku, nowy z pieczęcią */
+      e.innerHTML = '<b>' + esc(m.nick) + '</b><i>' + kiedy(m.t) + '</i>'; if (m.typ !== 'list') e.title = m.typ === 'zapr' ? 'Zaproszenie do znajomych' : 'Przyjęte zaproszenie'; e.onclick = () => czytaj(m); B.appendChild(e); });
+    if (!LL.length) B.innerHTML = '<div class="pkPusto">' + (pF === 'nowe' ? 'Brak nowych listów.' : 'Brak przeczytanych listów.') + '</div>'; L.appendChild(B); }
+  /* --- prawy panel w poczcie: pisanie i odpisywanie --- */
+  function pisarz(z) { R.innerHTML = '<h4>Napisz list</h4>'; const P = document.createElement('div'); P.className = 'pkPisz'; R.appendChild(P);
+    if (!D.zn.length) { P.innerHTML = '<div class="pkPusto">Listy piszesz do znajomych — dodaj kogoś przez Szukaj.</div>'; return; }
+    P.innerHTML = '<select></select><textarea maxlength="8000" placeholder="Napisz…"></textarea><div class="pkZle"></div><button type="button">Wyślij</button>';
+    const S2 = P.querySelector('select'), X = P.querySelector('textarea'), Z = P.querySelector('.pkZle'), W = P.querySelector('button');
+    S2.innerHTML = '<option value="">— do kogo? —</option>' + D.zn.map(x => '<option value="' + x.nr + '">' + esc(x.nick) + '</option>').join(''); if (z) { S2.value = z.nr; X.focus(); }
+    W.onclick = () => { const zz = D.zn.find(x => x.nr === S2.value); if (!zz) { Z.textContent = 'Wybierz, do kogo piszesz.'; return; } if (!X.value.trim()) { Z.textContent = 'Najpierw coś napisz.'; return; } W.disabled = true; Z.textContent = '';
+      wyslij(zz.nr, { typ: 'list', nick: KP().nick, x: X.value }).then(() => { P.innerHTML = '<div class="pkPusto" style="padding-top:40px">List do ' + esc(zz.nick) + ' wysłany ✓</div>'; setTimeout(() => { if (otw && tryb === 'poczta') pisarz(); }, 1600); })
+        .catch(() => { W.disabled = false; Z.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; }); }; }
+  function prawy() { if (tryb === 'poczta') pisarz(); else tablica(); }
+  function zapros(g) { const k = kartka(); k.innerHTML = '<div class="pkOd">zaproszenie do znajomych · ' + esc(g.nick) + '</div><input class="pkT" maxlength="140" placeholder="Możesz dopisać krótkie zdanie"><div class="pkZle"></div><div class="pkPrz"><button class="z" type="button">Zamknij</button><button class="g" type="button">Wyślij zaproszenie</button></div>';
+    const T = k.querySelector('.pkT'), Z = k.querySelector('.pkZle'); T.focus(); k.querySelector('.z').onclick = () => kartkaZamknij();
+    k.querySelector('.g').onclick = ev => { ev.target.disabled = true; window.ZNAJ_ZAPROS(g.nr, T.value.trim()).then(t => { k.innerHTML = '<div class="pkNota" style="text-align:center;padding-top:40px">' + esc(t) + '</div>'; znajomi(); setTimeout(() => { if (k.isConnected) kartkaZamknij(); }, 2600); })
+      .catch(() => { ev.target.disabled = false; Z.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; }); }; }
+  /* wizyta z wiersza: profil autora (numer + jego pierwsza tablica, publiczna) */
+  window.POKOJ_GOSC = async kto => { const K = KP(); if (!K) return; let o;
+    try { const r = await fetch(K.baza + '/labirynt_profile/' + kto + '?key=' + K.kl, { cache: 'no-store' }); if (!r.ok) return; o = rf((await r.json()).fields); } catch (e) { return; }
+    const A = await adres().catch(() => null); if (A && o.nr === A.nr) return window.POKOJ_OTWORZ('biurko');
+    const zn = D.zn.find(z => z.nr === o.nr), a = await adrGet(o.nr).catch(() => null); if (!a && !zn) return;
+    gosc = zn ? null : { nr: o.nr, nick: a.nick, tabl: o.tp }; await window.POKOJ_OTWORZ('znajomi'); zWybr = o.nr; znajomi(); tablicaZn(zn || gosc); };
+  /* mój profil: numer + publiczna tablica (tylko pierwsza) pod śladem „kto” z moich wierszy */
+  async function profil() { const K = KP(), A = await adres(); if (A.prof) return; if (!A.tp) A.tp = await H('tablica-pub|' + K.slad);
+    const kto = await H('kto|' + K.slad), sek = await H('profil-klucz|' + K.slad + '|1');
+    const r = await fetch(K.baza + '/labirynt_profile/' + kto + '?key=' + K.kl + '&currentDocument.exists=false', { method: 'PATCH', headers: JS, body: JSON.stringify({ fields: pf({ nr: A.nr, tp: A.tp, klucz: await H(sek), n: 1 }) }) });
+    if (r.ok || r.status === 400 || r.status === 409) { A.prof = true; D._tabPJ = null; await zapisz(true); } }
+  /* --- środek: czytanie i pisanie listów --- */
+  function czytaj(m) { if (!D.przecz.includes(m.id)) { D.przecz.push(m.id); zapisz(); ogloś(); } listy(); const k = kartka();
+    if (m.typ === 'zapr') { k.innerHTML = '<div class="pkNota" style="text-align:center;padding-top:30px"><b>' + esc(m.nick) + '</b> zaprasza cię do znajomych.' + (m.x ? '<br><br><i>„' + esc(m.x) + '”</i>' : '') + '</div><div class="pkZle"></div><div class="pkPrz"><button class="u" type="button">Odrzuć</button><button class="z" type="button">Zamknij</button><button class="g" type="button">Przyjmij</button></div>';
+      k.querySelector('.u').onclick = () => { usunList(m); zapisz(); kartkaZamknij(); listy(); };
+      k.querySelector('.g').onclick = ev => { ev.target.disabled = true; przyjmij(m).then(() => { kartkaZamknij(); listy(); }).catch(() => { ev.target.disabled = false; k.querySelector('.pkZle').textContent = 'Nie udało się — spróbuj jeszcze raz.'; }); }; }
+    else { k.innerHTML = '<div class="pkOd">od ' + esc(m.nick) + ' · ' + kiedy(m.t) + '</div><div class="pkNota">' + (m.typ === 'ok' ? esc(m.nick) + ' przyjmuje twoje zaproszenie — jesteście znajomymi.' : esc(m.x || '')) + '</div><div class="pkPrz"><button class="u" type="button">Usuń</button><button class="z" type="button">Zamknij</button>' + (m.typ === 'list' ? '<button class="g" type="button">Odpisz</button>' : '') + '</div>';
+      k.querySelector('.u').onclick = () => { usunList(m); zapisz(); kartkaZamknij(); listy(); };
+      if (m.typ === 'list') k.querySelector('.g').onclick = () => { const z = D.zn.find(x => x.nr === m.od); if (z) pisarz(z); }; }   /* odpisuje się po prawej */
+    k.querySelector('.z').onclick = () => kartkaZamknij(); }
+  function piszList(z) { const k = kartka(); k.innerHTML = '<div class="pkOd">list do ' + esc(z.nick) + '</div><textarea class="pkTx" maxlength="8000" placeholder="Napisz…"></textarea><div class="pkZle"></div><div class="pkPrz"><button class="z" type="button">Zamknij</button><button class="g" type="button">Wyślij</button></div>';
+    const X = k.querySelector('.pkTx'), Z = k.querySelector('.pkZle'); X.focus(); k.querySelector('.z').onclick = () => kartkaZamknij();
+    k.querySelector('.g').onclick = ev => { if (!X.value.trim()) { Z.textContent = 'Najpierw coś napisz.'; return; } ev.target.disabled = true; Z.textContent = '';
+      wyslij(z.nr, { typ: 'list', nick: KP().nick, x: X.value }).then(() => { k.innerHTML = '<div class="pkNota" style="text-align:center;padding-top:40px">List do ' + esc(z.nick) + ' wysłany ✓</div>'; setTimeout(() => { if (k.isConnected) kartkaZamknij(); }, 1600); })
+        .catch(() => { ev.target.disabled = false; Z.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; }); }; }
+  /* --- prawy panel: tablica znajomego (tylko oglądanie) --- */
+  async function tablicaZn(z, nr, kier) { nr = nr || 0; R.innerHTML = '<h4>Tablica</h4>'; const K0 = document.createElement('div'); K0.className = 'pkKorek' + (kier ? ' ' + kier : ''); R.appendChild(K0); kartkaZamknij();
+    let tab = null; try { const K = KP(), r = await fetch(K.baza + '/labirynt_tablice/' + z.tabl + '?key=' + K.kl, { cache: 'no-store' }); tab = r.status === 404 ? [] : r.ok ? JSON.parse(rf((await r.json()).fields).dane || '[]') : null; } catch (e) {}
+    if (zWybr !== z.nr || tryb !== 'znajomi') return;
+    if (!tab) { K0.innerHTML = '<div class="pkPusto">Nie udało się otworzyć tablicy.</div>'; return; } if (!tab.length) { K0.innerHTML = '<div class="pkPusto">Tablica jest jeszcze pusta.</div>'; return; }
+    const ile = tab.reduce((m, p) => Math.max(m, (+p.s || 0) + 1), 1); nr = Math.min(nr, ile - 1);
+    if (ile > 1) { R.firstChild.remove(); R.prepend(naglowek(nr ? 'Tablica ' + (nr + 1) : 'Tablica', ile, nr, d => tablicaZn(z, nr + d, d < 0 ? 'zL' : 'zP'), false)); }
+    tab.filter(p => (+p.s || 0) === nr).forEach((p, i) => { const e = document.createElement('div'); e.className = 'pkPin'; e.style.background = KOL[i % KOL.length]; e.style.transform = 'rotate(' + [-4, 3, 2, -3, 1][i % 5] + 'deg)';
+      e.innerHTML = '<b>' + (p.k === 'film' ? 'FILM' : p.k === 'link' ? 'LINK' : 'NOTATKA') + '</b>' + (p.k === 'film' ? '<div class="pkYt" style="background-image:url(https://i.ytimg.com/vi/' + esc(p.y) + '/mqdefault.jpg)">▶</div>' : '') + esc(p.t || (p.k === 'nota' ? String(p.x || '').slice(0, 60) : p.u));
+      e.onclick = () => { if (p.k === 'link') { if (/^https?:\/\//i.test(p.u || '')) window.open(p.u, '_blank', 'noopener'); } else pokazPin(p); }; K0.appendChild(e); }); }
 })();
 </script>
 <div id="tabPion"><svg viewBox="0 0 120 120"><g class="tf" fill="none" stroke="#7a4a1a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="12" width="52" height="96" rx="8"/><path d="M54 98h12"/></g><path d="M14 40a46 46 0 0 1 22-24M10 30l4 10 10-3" fill="none" stroke="#7a4a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg><b>Obróć tablet poziomo</b><i>Wierszarium na tablecie działa w poziomie</i></div>

@@ -2944,6 +2944,8 @@ html.dzien .deska.trzyD { background: linear-gradient(180deg, rgba(70,40,15,.18)
 .trzyG { position: absolute; left: 0; right: 0; top: 0; bottom: 22px; display: grid; grid-template-columns: 270px 18px 1fr 18px 360px; }
 .trzyPrzeg { background: linear-gradient(90deg, #2a170c 0 2px, #5e3920 2px 5px, #8a5a36 5px 9px, #b07a48 9px 10.5px, #7a4c2c 10.5px 15px, #2a170c 15px 18px); box-shadow: 4px 0 10px rgba(0,0,0,.28), -4px 0 10px rgba(0,0,0,.28); }
 .trzyKol { display: flex; flex-direction: column; min-height: 0; padding: 16px 16px 12px; }
+html body .mojeP button.trzyPobierz { flex: none; margin: 8px 4px 2px; padding: 7px 10px; border-radius: 9px; border: 1.5px solid #a87a2e; background: linear-gradient(180deg, #f1d896, #d9b062); color: #3a2410; font: italic 700 14px Georgia, serif; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html body .mojeP button.trzyPobierz:hover { filter: brightness(1.06); }
 .trzyNag { text-align: center; font: italic 700 21px Georgia, serif; color: #8a5f2a; margin: 2px 0 8px; }
 .trzyLista { flex: 1; overflow-y: auto; scrollbar-width: none; min-height: 0; } .trzyLista::-webkit-scrollbar { display: none; }
 .trzyKat { padding: 8px 14px; margin: 4px 0; border-radius: 8px; background: rgba(90,60,30,.14); color: #3a2410; font: 17px Georgia, serif; cursor: pointer; }
@@ -3935,6 +3937,10 @@ body.mojeM .deska.trzyD .trzyKol:last-child > .bibK { margin-top: auto; }
     if (!L) Ls.appendChild(elD('div', 'trzyPusto', 'Szukam…')); else if (!L.length) Ls.appendChild(elD('div', 'trzyPusto', pusto));
     else L.forEach(w => { const b = elD('div', 'trzyW' + (wybW === w ? ' a' : '')), sp = elD('div', 'trzyWS', ''); b.append(elD('div', 'trzyWT', (w.tytul || 'bez tytułu') + (!wlasny && w.nick ? ' — ' + w.nick : '')), sp); Ls.appendChild(b); sercaN(w.id, sp);
       b.onclick = () => { if (edyt) return; wybW = w; pokazW(w, wlasny); ustaw(); }; });
+    if (wlasny && L && L.length) { const pb = elD('button', 'trzyPobierz', 'Pobierz wszystkie'); pb.type = 'button'; pb.title = 'Wszystkie moje wiersze naraz do edytora książki — tam zapiszesz je u siebie albo wydrukujesz'; P.appendChild(pb);   /* kopia wierszy u autora */
+      pb.onclick = () => { const k = window.KARTA_POKOJ && window.KARTA_POKOJ(); const d = { tytul: 'Moje wiersze', nick: k ? k.nick : (L[0].nick || ''), czas: Date.now(), wiersze: L.map(w => { const o = { tytul: w.tytul || '', nick: w.nick || '', tekst: String(w.tekst || '').replace(/\s+$/, ''), yt: w.yt || '' }; if (w.lewo === true) o.lewo = true; return o; }) };
+        const z = JSON.stringify(d), www = /^https?:$/.test(location.protocol); try { if (www) localStorage.setItem('wierszarium-druk', z); } catch (e) {}
+        open(www ? new URL('edytor/', location.href).href : 'https://www.wierszarium.pl/edytor/#druk=' + encodeURIComponent(z), '_blank'); }; }
     return P; }
   /* wiersz na środku: tytuł, nick, tekst, film, kontakt; pod spodem — mój: ♥ i „Popraw”; ulubiony: ♥ do klikania i „W ulubionych” */
   function pokazW(w, wlasny) { const SR = document.querySelector('#regal > .deska.trzyD .trzySrod'); if (!SR) return; SR.querySelectorAll('.trzyTr, .ukZn').forEach(e => e.remove()); delete SR.dataset.pd;

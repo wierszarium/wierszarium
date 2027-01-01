@@ -4816,7 +4816,7 @@ html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !imp
       Dl.innerHTML = '<div class="tbTabl">' + przel('tabl') + '<div class="tbTablPusto">Wczytuję…</div></div>'; podp();
       TP().wiersze(kto).then(L => { if (trybT !== 'znaj' || znWyb !== ten || znWidok !== 'wiersze') return;
         Dl.innerHTML = '<div class="tbTabl">' + przel('tabl') + (L.length ? L.map((w, i) => '<div class="trzyW" data-w2="' + i + '"><span>' + esc(w.tytul || 'bez tytułu') + '</span></div>').join('') : '<div class="tbTablPusto">Na półce nie ma jeszcze wierszy.</div>') + '</div>'; podp();
-        Dl.querySelectorAll('[data-w2]').forEach(e => e.onclick = () => { if (window.KARTA_CZYTAJ) { document.body.classList.add('tbCzyt'); window.KARTA_CZYTAJ(L[+e.dataset.w2]); } }); });
+        Dl.querySelectorAll('[data-w2]').forEach(e => e.onclick = () => { if (window.KARTA_CZYTAJ) { document.body.classList.add('tbCzyt'); window.KARTA_CZYTAJ(Object.assign({}, L[+e.dataset.w2], { kto: '' }));   /* u kogoś na profilu — bez „Autor” */ } }); });
     }).catch(() => { if (trybT === 'znaj') Dl.innerHTML = '<div class="tbTablPusto">Nie udało się wczytać — spróbuj jeszcze raz.</div>'; }); }
   function znDodaj() { if (!Dl) return; Dl.innerHTML = '<div class="tbZnForm"><input inputmode="numeric" maxlength="9" placeholder="Numer kolegi (8 cyfr)"><div class="tbZnZle"></div><button class="tbZnBtn" type="button">Szukaj</button><div class="tbZnWyn"></div></div>';
     const I = Dl.querySelector('input'), Z = Dl.querySelector('.tbZnZle'), W = Dl.querySelector('.tbZnWyn'); I.focus();
@@ -5309,7 +5309,7 @@ html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
     K0.innerHTML = ''; L.forEach(w => { const e = document.createElement('div'); e.className = 'pkSzuf pkWr'; e.innerHTML = esc(w.tytul || 'Bez tytułu') + '<i>' + esc(w.nick || z.nick) + '</i>';
       e.onclick = () => { K0.querySelectorAll('.pkWr').forEach(x => x.classList.toggle('a', x === e)); const k = kartka();
         k.innerHTML = '<div class="pkOd">' + esc(w.nick || z.nick) + '</div><div class="pkNota" style="flex:none;font-weight:700;text-align:center">' + esc(w.tytul || 'Bez tytułu') + '</div><div class="pkNota"' + (w.lewo ? '' : ' style="text-align:center"') + '>' + esc(String(w.tekst).replace(/\s+$/, '')) + '</div><div class="pkPrz"><span class="pkDolW"></span><button class="z" type="button">Zamknij</button></div>';
-        if (window.KARTA_DOL && w.id) window.KARTA_DOL(w, k.querySelector('.pkDolW'));   /* ♥ i Ulubione — jak przy każdym czytanym wierszu */
+        if (window.KARTA_DOL && w.id) window.KARTA_DOL(Object.assign({}, w, { kto: '' }), k.querySelector('.pkDolW'))   /* u kogoś na profilu — bez przycisku do autora */;   /* ♥ i Ulubione — jak przy każdym czytanym wierszu */
         k.querySelector('.z').onclick = () => { kartkaZamknij(); K0.querySelectorAll('.pkWr').forEach(x => x.classList.remove('a')); }; }; K0.appendChild(e); }); }
   /* --- TELEFON: to samo co w pokoju, ale jako dane dla menu ☰ (bez rysowania pokoju) --- */
   if (TEL) window.TEL_POKOJ = {

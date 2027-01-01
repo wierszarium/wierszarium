@@ -4592,6 +4592,8 @@ html body.tel #pzSzyba:has(> .pzWyb) > .pzOkno > :is(.pzZyc, [class*="pzZyc"]), 
 /* przy pisaniu (klawiatura): znika duży napis — panel podjeżdża do góry */
 body.tbKlaw.tel.glowna #polka > h1 { display: none !important; } html body.tbKlaw.tel.glowna .polkaPasek { padding-left: 52px !important; }
 body.tel.glowna #regal > .tbDol:has(> .tbPisz) > :is(.kot, .kotZ, .kotKlapka) { display: none !important; }   /* kot nie chodzi po formularzu */
+#tbListSz .tbLsOkno.niski.list .tbLsPole { height: 40vh; }
+.tbZnUs { flex: none; margin-left: 10px; padding: 3px 9px; border: 1px solid rgba(138,42,26,.35) !important; border-radius: 8px; background: rgba(255,255,255,.4) !important; color: #8a2a1a !important; font: italic 13px Georgia, serif; }
 /* TELEFON: TABLICZKI — na górnej desce jedna tabliczka, przesuwana palcem; kropki pod nią */
 .tbPas { position: absolute; inset: 0 0 24px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tbPas::-webkit-scrollbar { display: none; }
@@ -4799,10 +4801,10 @@ html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !imp
     Z.querySelectorAll('[data-nr]').forEach(e => TP() && TP().nick(e.dataset.nr).then(n => { if (n) e.textContent = 'czeka na odpowiedź · ' + n; })); }
   function znDol() { if (!Dl || trybT !== 'znaj') return; const zn = S ? S.zn : [], q = zn[znWyb];
     if (!q) { Dl.innerHTML = '<div class="tbTablPusto">' + (S ? (zn.length ? 'Wybierz znajomego z listy.' : 'Nie masz jeszcze znajomych.') : 'Wczytuję…') + '</div>'; return; }
-    const przel = w => '<div class="tbZnPrz"><span class="pkWlab tbZnPill" data-w="' + w + '">' + (w === 'wiersze' ? 'Wiersze ›' : '‹ Tablica') + '</span><b>' + esc(q.nick) + '</b></div>';
+    const przel = w => '<div class="tbZnPrz"><span class="pkWlab tbZnPill" data-w="' + w + '">' + (w === 'wiersze' ? 'Wiersze ›' : '‹ Tablica') + '</span><b>' + esc(q.nick) + '</b><button class="tbZnUs" type="button" title="Usuń ze znajomych">usuń</button></div>';
     Dl.innerHTML = '<div class="tbTablPusto">Wczytuję…</div>'; const ten = znWyb;
     TP().tablica(q).then(({ tab, kto }) => { if (trybT !== 'znaj' || znWyb !== ten) return;
-      const podp = () => { const pp = Dl.querySelector('.tbZnPill'); if (pp) pp.onclick = () => { znWidok = znWidok === 'tabl' ? 'wiersze' : 'tabl'; znDol(); }; };
+      const podp = () => { const pp = Dl.querySelector('.tbZnPill'); if (pp) pp.onclick = () => { znWidok = znWidok === 'tabl' ? 'wiersze' : 'tabl'; znDol(); }; const us = Dl.querySelector('.tbZnUs'); if (us) us.onclick = () => { if (!confirm('Usunąć ' + q.nick + ' ze znajomych?')) return; us.disabled = true; TP().usunZn(q.nr).then(stan).then(() => { znWyb = -1; znLista(); znDol(); }).catch(() => { us.disabled = false; }); }; };   /* usuń znajomego — przy jego imieniu na jego półce */
       if (znWidok === 'tabl') { const ryt = n => { znTab = tabLekka(tab, n, ryt, przel('wiersze')); podp(); }; ryt(znTab); return; }
       if (!kto) { Dl.innerHTML = '<div class="tbTabl">' + przel('tabl') + '<div class="tbTablPusto">Wiersze pokażą się, gdy ' + esc(q.nick) + ' zajrzy do Wierszarium.</div></div>'; podp(); return; }
       Dl.innerHTML = '<div class="tbTabl">' + przel('tabl') + '<div class="tbTablPusto">Wczytuję…</div></div>'; podp();
@@ -4837,7 +4839,7 @@ html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !imp
     T.querySelector('.u').onclick = () => TP().usun(m.id).then(zam).catch(() => { Zl.textContent = 'Nie udało się — spróbuj jeszcze raz.'; });
     const g = T.querySelector('.g'); if (g) g.onclick = () => { if (zap) { g.disabled = true; TP().przyjmij(m.id).then(zam).catch(() => { g.disabled = false; Zl.textContent = 'Nie udało się — spróbuj jeszcze raz.'; }); return; }
       const z = S && S.zn.find(x => x.nr === m.od); if (!z) { Zl.textContent = 'Tej osoby nie ma już wśród znajomych.'; return; } pcPisz(z); }; }
-  function pcPisz(z) { const { T, zam } = pcSzyba('List do ' + z.nick, '<textarea class="tbLsPole" maxlength="8000" placeholder="Napisz…"></textarea><div class="tbLsZle"></div><div class="tbLsPrz"><button class="g" type="button">Wyślij</button></div>');
+  function pcPisz(z) { const { T, zam } = pcSzyba('List do ' + z.nick, '<textarea class="tbLsPole" maxlength="8000" placeholder="Napisz…"></textarea><div class="tbLsZle"></div><div class="tbLsPrz"><button class="g" type="button">Wyślij</button></div>', 'niski list');   /* pole na pół ekranu */
     const X = T.querySelector('textarea'), Zl = T.querySelector('.tbLsZle'), W = T.querySelector('.g'); X.focus();
     W.onclick = () => { if (!X.value.trim()) { Zl.textContent = 'Najpierw coś napisz.'; return; } W.disabled = true; Zl.textContent = '';
       TP().list(z.nr, X.value).then(() => { T.innerHTML = '<div class="tbLsTekst" style="text-align:center">List do ' + esc(z.nick) + ' wysłany ✓</div>'; setTimeout(zam, 1400); }).catch(() => { W.disabled = false; Zl.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; }); }; }

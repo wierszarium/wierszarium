@@ -3701,7 +3701,8 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
       return { id, tytul: pole(f.tytul), nick: pole(f.nick), tekst: pole(f.tekst), yt: pole(f.yt), kontakt: pole(f.kontakt), temat: pole(f.temat), szkic: pole(f.szkic), lewo: pole(f.lewo) }; }).catch(() => null)));
     return L.filter(Boolean); };
   window.TEL_ULUB_ZDEJMIJ = id => ulPrzelacz(id);
-  window.TEL_CZYTAJ = (L, i, op) => { W_POLCE = false; czytajNa(L, i, op || {}); }; window.KARTA_DOL = (w, r) => dolWiersza(w, r, {}, () => zamknij());   /* serduszko i „Ulubione” pod wierszem na środku półki „Szukaj wierszy” */
+  window.TEL_CZYTAJ = (L, i, op) => { W_POLCE = false; czytajNa(L, i, op || {}); };
+  window.TEL_PISZ_FORM = (T, gotowe) => formPisz(T, gotowe);   /* telefon: ten sam formularz „Twój wiersz”, wpisany w zakładkę „Pisz wiersz” */ window.KARTA_DOL = (w, r) => dolWiersza(w, r, {}, () => zamknij());   /* serduszko i „Ulubione” pod wierszem na środku półki „Szukaj wierszy” */
   /* NAJWIĘCEJ SERDUSZEK: szyba jak „Poznajmy się”. Jedno pytanie do bazy: liczniki wierszy (dokumenty wiersz-… w kolekcji liczniki),
      posortowane po serduszkach, pierwsze 10 żywych wierszy. Klik w tytuł — wiersz pod listą, ← → kolejne, ✕ w prostokącie chowa. */
   let SERCA_PAM = null, SERCA_CZAS = 0;
@@ -4500,7 +4501,7 @@ body.tmOtw #tmCiem { opacity: 1; pointer-events: auto; } body.tmOtw #tmMen { tra
 #tmMen .tmZal { margin-top: 14px; width: 100%; padding: 11px; border: 0 !important; border-radius: 22px; background: #e8982a !important; color: #2a170c !important; font: 700 15px sans-serif; }
 
 /* telefon: trzy jajowate przyciski u góry mieszczą się w jednym rzędzie */
-html body.tel.glowna .polkaPasek :is(#tmSerca, #pWsz, #tmTabl, #tmZnaj, #tmPoczta, #tmMoje, #tmUlub).wl { background: linear-gradient(rgb(242,220,158), rgb(210,176,100) 55%, rgb(176,140,69)) !important; border-color: rgb(122,90,38) !important; color: rgb(42,26,14) !important; box-shadow: rgba(216,180,106,.35) 0 0 22px, rgba(255,255,255,.5) 0 1px 0 inset !important; }
+html body.tel.glowna .polkaPasek :is(#tmSerca, #pWsz, #tmTabl, #tmZnaj, #tmPoczta, #tmPisz, #tmMoje, #tmUlub).wl { background: linear-gradient(rgb(242,220,158), rgb(210,176,100) 55%, rgb(176,140,69)) !important; border-color: rgb(122,90,38) !important; color: rgb(42,26,14) !important; box-shadow: rgba(216,180,106,.35) 0 0 22px, rgba(255,255,255,.5) 0 1px 0 inset !important; }
 /* serduszka na dolnej desce: bez ciemnego płótna — lista wprost na ścianie regału, wiersze jak w „Wyszukaj” */
 html body.telTab:not(.tbCzyt) #psSzyba:not([hidden]) > .pzOkno { background: none !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px !important; }
 html body.telTab:not(.tbCzyt) #psSzyba > .pzOkno > h3 { display: none !important; }
@@ -4560,6 +4561,37 @@ html body.tel.glowna .polkaPasek :is(#pMoja, #pWsz, #tmSerca, #tmTabl, #tmZnaj, 
 #tbListSz .tbLsPrz button.g { background: linear-gradient(#e3c47a, #c49a4a) !important; color: #2a1a0e !important; } #tbListSz .tbLsPrz button:disabled { opacity: .6; }
 .tbZnOs { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 5px !important; padding-bottom: 5px !important; } .tbZnKop { flex: none; width: 36px; height: 28px; margin-left: 10px; padding: 0; border-radius: 8px; border: 1.5px solid #a87a2e !important; background: linear-gradient(180deg, #f1d896, #d9b062) !important; color: #3a2410 !important; font: 17px/1 sans-serif; }
 .tbZdejmij { flex: none; width: 30px; height: 26px; padding: 0; border-radius: 7px; border: 0 !important; background: rgba(246,236,216,.16) !important; color: #f6ecd8 !important; font: 14px sans-serif; }
+/* Info na dolnej desce: zakładki Info | Poznajmy się | Kontakt nie wchodzą na tytuł */
+html body.telTab:not(.tbCzyt) #pzSzyba:not([hidden]):not(:has(> .pzWyb)) > .pzOkno { padding-top: 54px !important; }
+/* Półka (karta, Info): niższa górna deska — belka wyżej, więcej miejsca na dole */
+body.tel.glowna #regal > .rzad.tbGora:not(.tbSer):not(.tbZn):not(.tbPc) { height: 172px !important; min-height: 0 !important; background: linear-gradient(0deg, #4a2c18 0 5px, #6b4226 5px 12px, #8a5a36 12px 18px, #b07a48 18px 19.5px, #3a2112 19.5px 21.5px, rgba(70,40,15,.25) 21.5px, rgba(0,0,0,0) 44px) !important; }
+body.tel.glowna #regal > .rzad.tbGora:not(.tbSer):not(.tbZn):not(.tbPc) .tbTab { top: 50px; } body.tel.glowna #regal > .rzad.tbGora:not(.tbSer):not(.tbZn):not(.tbPc) .tbTab::before, body.tel.glowna #regal > .rzad.tbGora:not(.tbSer):not(.tbZn):not(.tbPc) .tbTab::after { top: -38px; height: 39px; }
+body.tel.glowna #regal > .rzad.tbGora:not(.tbSer):not(.tbZn):not(.tbPc) .tbSt0 { top: 64px; } body.tel.glowna #regal > .rzad.tbGora:not(.tbSer):not(.tbZn):not(.tbPc) .tbKr { bottom: 32px; }
+/* życiorys w „Poznajmy się” na telefonie: na całą szybę, jak czytany wiersz */
+html body.tel #pzSzyba:not([hidden]):has(> .pzWyb) { position: fixed !important; inset: 0 !important; z-index: 70 !important; background: rgba(6,10,14,.4) !important; display: block !important; }
+html body.tel #pzSzyba:has(> .pzWyb) > .pzOkno { position: absolute !important; left: 12px !important; right: 12px !important; top: max(12px, 7vh) !important; bottom: max(12px, 7vh) !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important;
+  border-radius: 14px !important; border: 1px solid rgba(216,180,106,.7) !important; background: linear-gradient(160deg, rgba(175,225,240,.2), rgba(80,130,160,.12)) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2) !important; backdrop-filter: blur(14px) saturate(1.2) !important; box-shadow: rgba(255,255,255,.08) 0 0 0 1px inset, rgba(0,0,0,.6) 0 30px 80px !important; }
+html body.tel #pzSzyba:has(> .pzWyb) > .pzOkno > :is(.pzZyc, [class*="pzZyc"]), html body.tel #pzSzyba:has(> .pzWyb) .pzZycT { bottom: 16px !important; }
+/* Moja tablica na telefonie: × odepnij, „+ przypnij”, film na szybie */
+.tbTabl .tmPin { position: relative; } .tbOdep { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0 !important; background: rgba(58,36,16,.14) !important; color: #5a3a1c !important; font: 15px/24px sans-serif; }
+.tbTabl .tmPin.tbNowy { display: flex; align-items: center; justify-content: center; min-height: 90px; background: rgba(255,255,255,.35) !important; border: 2px dashed rgba(122,90,58,.45); box-shadow: none; color: #7a5a3a; font: italic 700 16px Georgia, serif; transform: none !important; }
+#tbListSz .tbFilm { position: relative; width: 100%; aspect-ratio: 16/9; margin-top: 10px; border-radius: 8px; overflow: hidden; background: #000; } #tbListSz .tbFilm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#tbListSz .tbLsPodp { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 11px 12px; border: 1px solid rgba(216,180,106,.6); border-radius: 10px; background: rgba(246,236,216,.92); color: #2a170c; font: 16px Georgia, serif; }
+#tbListSz .tbLsOkno.niski { bottom: auto; } #tbListSz .tbLsOkno.niski .tbLsTr { flex: none; } #tbListSz .tbLsOkno.niski .tbLsPole { flex: none; height: 96px; min-height: 0; }
+/* Pisz wiersz na półce: jasna kartka jak logowanie; kolejność — tytuł, wiersz, potem reszta */
+.tbPisz { height: 100%; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #f6ecd8; border: 1px solid #d8c4a0; box-shadow: 0 4px 12px rgba(0,0,0,.18); } .tbPisz::-webkit-scrollbar { display: none; }
+.tbPisz > h3 { display: none; }
+.tbPisz .kaPol { display: flex; gap: 8px; align-items: center; } .tbPisz .kaPol:nth-of-type(2) { order: 1; } .tbPisz > textarea { order: 2; } .tbPisz .kaPol:nth-of-type(1) { order: 3; } .tbPisz .kaPol:nth-of-type(3) { order: 4; } .tbPisz .kaBlad { order: 5; } .tbPisz .kaDol { order: 6; }
+.tbPisz input[type=text], .tbPisz select, .tbPisz textarea { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 10px 11px; border: 1px solid #c9b48a; border-radius: 9px; background: #fff; color: #2a170c; font: 16px Georgia, serif; }
+.tbPisz textarea { flex: none; height: 38vh; min-height: 110px; resize: none; line-height: 1.5; }
+.tbPisz input::placeholder, .tbPisz textarea::placeholder { color: #a0917a; font-style: italic; }
+.tbPisz .kaBtn { flex: none; padding: 9px 14px; border: 1px solid #a87a2e !important; border-radius: 9px; background: linear-gradient(#f1d896, #d9b062) !important; color: #3a2410 !important; font: 700 15px sans-serif; }
+.tbPisz .kaDol { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .tbPisz .kaDol input { flex: 1 1 120px; } .tbPisz .kaLab { color: #7a5a3a; font: italic 14px Georgia, serif; }
+.tbPisz .kaDol > .kaBtn:last-child { flex: 1 1 100%; padding: 12px; border: 0 !important; border-radius: 22px; background: #e8982a !important; color: #2a170c !important; font: 700 16px sans-serif; }
+.tbPisz .kaBlad { min-height: 0; color: #b03a20; font: 14px sans-serif; text-align: center; } .tbPisz .kaBlad:empty { display: none; }
+/* przy pisaniu (klawiatura): znika duży napis — panel podjeżdża do góry */
+body.tbKlaw.tel.glowna #polka > h1 { display: none !important; } html body.tbKlaw.tel.glowna .polkaPasek { padding-left: 52px !important; }
+body.tel.glowna #regal > .tbDol:has(> .tbPisz) > :is(.kot, .kotZ, .kotKlapka) { display: none !important; }   /* kot nie chodzi po formularzu */
 /* TELEFON: TABLICZKI — na górnej desce jedna tabliczka, przesuwana palcem; kropki pod nią */
 .tbPas { position: absolute; inset: 0 0 24px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tbPas::-webkit-scrollbar { display: none; }
@@ -4596,27 +4628,27 @@ html body.tel.glowna .polkaPasek :is(#pMoja, #pWsz, #tmSerca, #tmTabl, #tmZnaj, 
 .tmOk input, .tmOk textarea { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 10px 12px; border: 1px solid rgba(232,201,122,.35); border-radius: 10px; background: #f6ecd8; color: #2a170c; font: 16px Georgia, serif; }
 .tmOk textarea { flex: 1; min-height: 120px; resize: none; } .tmOk .tmZle { min-height: 16px; margin-bottom: 6px; color: #ffb27a; font: 14px sans-serif; } .tmOk .tmOk2 { margin-bottom: 10px; color: #e6d6b6; font: 15px sans-serif; }
 /* szyby karty, Moich wierszy, Pisz wiersz, Ulubionych, serduszek i Info — na telefonie siedzą na dolnej desce, nie na środku ekranu */
-body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not([hidden]) { position: fixed !important; inset: auto !important; left: var(--tbL) !important; top: var(--tbT) !important; width: var(--tbW) !important; height: var(--tbH) !important;
+body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not([hidden]):not(:has(> .pzWyb)) { position: fixed !important; inset: auto !important; left: var(--tbL) !important; top: var(--tbT) !important; width: var(--tbW) !important; height: var(--tbH) !important;
   display: block !important; background: none !important; z-index: 30 !important; transform: none !important; }
-body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not([hidden]) > :is(.kaOkno, .pzOkno) { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; margin: 0 !important; box-sizing: border-box; overflow-y: auto !important; scrollbar-width: none;
+body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not([hidden]):not(:has(> .pzWyb)) > :is(.kaOkno, .pzOkno) { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; margin: 0 !important; box-sizing: border-box; overflow-y: auto !important; scrollbar-width: none;
   background: linear-gradient(160deg, rgba(58,36,20,.94), rgba(36,20,10,.96)) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border: 1px solid rgba(216,180,106,.45) !important; border-radius: 12px !important; }
-body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba) > :is(.kaOkno, .pzOkno) > :is(.kaX, .pzX) { display: none !important; }
+body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not(:has(> .pzWyb)) > :is(.kaOkno, .pzOkno) > :is(.kaX, .pzX) { display: none !important; }
 body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba) .kaStr { display: none !important; }
-body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not([hidden]) > :is(.kaOkno, .pzOkno) { padding: 14px 14px 12px !important; }
+body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba, #pzSzyba):not([hidden]):not(:has(> .pzWyb)) > :is(.kaOkno, .pzOkno) { padding: 14px 14px 12px !important; }
 body.telTab:not(.tbCzyt) :is(#kaSzyba, #kaPisz, #psSzyba) h3 { font-size: 20px !important; margin: 0 0 10px !important; }
 /* logowanie na dolnej desce: jasna kartka, białe pola, pomarańczowy „Załóż kartę”, „Mam już kartę” jako napis pod spodem */
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) > .kaOkno { background: #f6ecd8 !important; border: 1px solid #d8c4a0 !important; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) h3 { color: #3a2410 !important; font-style: normal !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) input[type=text] { width: 100%; background: #fff !important; border: 1px solid #c9b48a !important; border-radius: 10px !important; color: #2a170c !important; font-family: sans-serif !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaLit, body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaCyf { width: auto; flex: 1; min-width: 0; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) input::placeholder { color: #999 !important; font-style: normal !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaKreska { color: #7a5a3a !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaPam { color: #5a3a1c !important; font-size: 14px !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaRz:has(> .kaBtn) { flex-direction: column-reverse; gap: 8px; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBtn { width: 100%; padding: 11px !important; border: 0 !important; border-radius: 22px !important; background: #e8982a !important; color: #2a170c !important; font: 700 16px sans-serif !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBtn.ciemny { padding: 4px !important; background: none !important; color: #7a5a3a !important; font: 15px sans-serif !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaOpis { color: #7a5a3a !important; font-size: 13px !important; }
-body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !important; font-size: 14px !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:not([hidden]):not(.x):has(.kaLit) > .kaOkno { background: #f6ecd8 !important; border: 1px solid #d8c4a0 !important; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) h3 { color: #3a2410 !important; font-style: normal !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) input[type=text] { width: 100%; background: #fff !important; border: 1px solid #c9b48a !important; border-radius: 10px !important; color: #2a170c !important; font-family: sans-serif !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaLit, body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaCyf { width: auto; flex: 1; min-width: 0; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) input::placeholder { color: #999 !important; font-style: normal !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaKreska { color: #7a5a3a !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaPam { color: #5a3a1c !important; font-size: 14px !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaRz:has(> .kaBtn) { flex-direction: column-reverse; gap: 8px; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBtn { width: 100%; padding: 11px !important; border: 0 !important; border-radius: 22px !important; background: #e8982a !important; color: #2a170c !important; font: 700 16px sans-serif !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBtn.ciemny { padding: 4px !important; background: none !important; color: #7a5a3a !important; font: 15px sans-serif !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaOpis { color: #7a5a3a !important; font-size: 13px !important; }
+html body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !important; font-size: 14px !important; }
 </style>
 <script>
 (function () { if (!document.body.classList.contains('glowna') || !document.body.classList.contains('tel')) return;   /* tylko telefon — komputer ma pasek u góry */
@@ -4626,7 +4658,7 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
   const kiedy = t => { const d = Math.floor((Date.now() - (t || 0)) / 864e5); return d <= 0 ? 'dziś' : d === 1 ? 'wczoraj' : d + ' dni temu'; };
   let S = null;   /* stan z pokoju: znajomi, listy, numer, moja tablica */
   const nowe = () => S ? S.listy.filter(m => !S.przecz.includes(m.id)).length : 0;
-  const stan = () => (K() && TP() ? TP().stan().then(x => { S = x; }).catch(() => {}) : Promise.resolve(S = null)).then(() => { napisy(); const bt = document.getElementById('tmTabl'), bz = document.getElementById('tmZnaj'), bp = document.getElementById('tmPoczta'); if (bz) bz.hidden = !K(); if (bp) bp.hidden = !K(); ['tmMoje', 'tmUlub', 'tmPisz'].forEach(i => { const x = document.getElementById(i); if (x) x.hidden = !K(); }); if (bt) { bt.hidden = !K(); if (!K() && ['tabl', 'znaj', 'poczta', 'moje', 'ulub'].includes(trybT)) tryb('polka'); } if (document.body.classList.contains('tmOtw')) rysuj(); });
+  const stan = () => (K() && TP() ? TP().stan().then(x => { S = x; }).catch(() => {}) : Promise.resolve(S = null)).then(() => { napisy(); const bt = document.getElementById('tmTabl'), bz = document.getElementById('tmZnaj'), bp = document.getElementById('tmPoczta'); if (bz) bz.hidden = !K(); if (bp) bp.hidden = !K(); ['tmMoje', 'tmUlub', 'tmPisz'].forEach(i => { const x = document.getElementById(i); if (x) x.hidden = !K(); }); if (bt) { bt.hidden = !K(); if (!K() && ['tabl', 'znaj', 'poczta', 'moje', 'ulub', 'pisz'].includes(trybT)) tryb('polka'); } if (document.body.classList.contains('tmOtw')) rysuj(); });
 
   /* ===== HAMBURGER (prosta wersja): nick i numer, znajomi, O stronie, Regulamin, Zaloguj/Wyloguj ===== */
   const B = document.createElement('button'), C = document.createElement('div'), M = document.createElement('div');
@@ -4693,11 +4725,11 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
     const sl = document.createElement('button'), sp = document.createElement('button'); sl.className = 'tbSt0 l'; sp.className = 'tbSt0 p'; sl.type = sp.type = 'button'; sl.textContent = '‹'; sp.textContent = '›';
     sl.onclick = () => skok(-1); sp.onclick = () => skok(1);
     const ss = document.createElement('div'); ss.className = 'tbSerSt'; ss.innerHTML = '<div class="tbTab" style="cursor:default">Najwięcej serduszek</div>';   /* przy serduszkach: jedna stała tabliczka, bez przesuwania */
-    G.append(pas, kr, sl, sp, ss); if (L.length < 2) sl.hidden = sp.hidden = true; const bs = document.getElementById('tmSerca'); G.classList.toggle('tbSer', trybT === 'serca'); G.classList.toggle('tbUkryj', ['tabl', 'moje', 'ulub'].includes(trybT)); G.classList.toggle('tbZn', trybT === 'znaj'); G.classList.toggle('tbPc', trybT === 'poczta');
+    G.append(pas, kr, sl, sp, ss); if (L.length < 2) sl.hidden = sp.hidden = true; const bs = document.getElementById('tmSerca'); G.classList.toggle('tbSer', trybT === 'serca'); G.classList.toggle('tbUkryj', ['tabl', 'moje', 'ulub', 'pisz'].includes(trybT)); G.classList.toggle('tbZn', trybT === 'znaj'); G.classList.toggle('tbPc', trybT === 'poczta');
     const i = L.findIndex(z => z[0] === akt); pas.scrollLeft = i * pas.clientWidth; kropki(i);
     pas.addEventListener('scroll', () => { clearTimeout(przew); przew = setTimeout(() => { const j = Math.round(pas.scrollLeft / pas.clientWidth), k = lista()[j]; kropki(j); if (k && k[0] !== akt) otworz(k[0]); }, 140); }, { passive: true });
     if (!Dl.querySelector('.tmOk')) { Dl.innerHTML = ''; } napisy(); miejsce(); budujeSie = false;
-    if (trybT === 'serca') { ruszyl = true; } else if (trybT === 'tabl') { ruszyl = true; tablicaPolka(tabNr); } else if (trybT === 'znaj') { ruszyl = true; znLista(); if (znWyb === -2) znDodaj(); else znDol(); } else if (trybT === 'poczta') { ruszyl = true; pcRysuj(); } else if (trybT === 'moje' || trybT === 'ulub') { ruszyl = true; jednaLista(trybT); } else if (!ruszyl || !bylo) { ruszyl = true; setTimeout(() => otworz(akt), 300); } else if (['poczta', 'znajomi', 'tablica'].includes(akt)) otworz(akt); }   /* półka przerysowana (np. doszły książki redakcji) — szyba zostaje, okno z poczty/znajomych rysuje się od nowa */
+    if (trybT === 'serca') { ruszyl = true; } else if (trybT === 'tabl') { ruszyl = true; tablicaPolka(tabNr); } else if (trybT === 'znaj') { ruszyl = true; znLista(); if (znWyb === -2) znDodaj(); else znDol(); } else if (trybT === 'poczta') { ruszyl = true; pcRysuj(); } else if (trybT === 'moje' || trybT === 'ulub') { ruszyl = true; jednaLista(trybT); } else if (trybT === 'pisz') { ruszyl = true; piszRysuj(); } else if (!ruszyl || !bylo) { ruszyl = true; setTimeout(() => otworz(akt), 300); } else if (['poczta', 'znajomi', 'tablica'].includes(akt)) otworz(akt); }   /* półka przerysowana (np. doszły książki redakcji) — szyba zostaje, okno z poczty/znajomych rysuje się od nowa */
   function kropki(i) { if (!G) return; const kr = G.querySelectorAll('.tbKr b'); kr.forEach((b, j) => b.classList.toggle('a', j === i)); const n = lista().length, l = G.querySelector('.tbSt0.l'), p = G.querySelector('.tbSt0.p'); if (l) l.disabled = i <= 0; if (p) p.disabled = i >= n - 1; }
   function skok(d) { const j = Math.round(pas.scrollLeft / pas.clientWidth) + d; pas.scrollTo({ left: j * pas.clientWidth, behavior: 'smooth' }); }
   function idzDo(k) { akt = k; const j = lista().findIndex(z => z[0] === k); if (pas && j >= 0) { pas.scrollLeft = j * pas.clientWidth; kropki(j); } otworz(k); }
@@ -4714,12 +4746,12 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
   let trybT = 'polka';
   const naWidok = id => { const x = document.getElementById(id); if (x && !x.hidden) x.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); };
   function tryb(t) { trybT = t; const bs = document.getElementById('tmSerca'), bt = document.getElementById('tmTabl'), m = document.getElementById('pMoja');
-    const bz = document.getElementById('tmZnaj'); if (bz) bz.classList.toggle('wl', t === 'znaj'); const bp = document.getElementById('tmPoczta'); if (bp) bp.classList.toggle('wl', t === 'poczta'); [['tmMoje', 'moje'], ['tmUlub', 'ulub']].forEach(([i, k]) => { const x = document.getElementById(i); if (x) x.classList.toggle('wl', t === k); }); naWidok({ polka: 'pMoja', serca: 'tmSerca', tabl: 'tmTabl', znaj: 'tmZnaj', poczta: 'tmPoczta', moje: 'tmMoje', ulub: 'tmUlub' }[t]);
+    const bz = document.getElementById('tmZnaj'); if (bz) bz.classList.toggle('wl', t === 'znaj'); const bp = document.getElementById('tmPoczta'); if (bp) bp.classList.toggle('wl', t === 'poczta'); [['tmMoje', 'moje'], ['tmUlub', 'ulub'], ['tmPisz', 'pisz']].forEach(([i, k]) => { const x = document.getElementById(i); if (x) x.classList.toggle('wl', t === k); }); naWidok({ polka: 'pMoja', serca: 'tmSerca', tabl: 'tmTabl', znaj: 'tmZnaj', poczta: 'tmPoczta', moje: 'tmMoje', ulub: 'tmUlub', pisz: 'tmPisz' }[t]); if (t !== 'pisz') document.body.classList.remove('tbKlaw');
     if (bs) bs.classList.toggle('wl', t === 'serca'); if (bt) bt.classList.toggle('wl', t === 'tabl'); if (m && document.body.classList.contains('telTab')) m.classList.toggle('wl', t === 'polka');
-    const G1 = document.querySelector('#regal .rzad.tbGora'); if (G1) { G1.classList.toggle('tbSer', t === 'serca'); G1.classList.toggle('tbUkryj', ['tabl', 'moje', 'ulub'].includes(t)); G1.classList.toggle('tbZn', t === 'znaj'); G1.classList.toggle('tbPc', t === 'poczta'); if (t === 'znaj') znLista(); if (t === 'poczta') pcRysuj(); } requestAnimationFrame(() => miejsce()); }
+    const G1 = document.querySelector('#regal .rzad.tbGora'); if (G1) { G1.classList.toggle('tbSer', t === 'serca'); G1.classList.toggle('tbUkryj', ['tabl', 'moje', 'ulub', 'pisz'].includes(t)); G1.classList.toggle('tbZn', t === 'znaj'); G1.classList.toggle('tbPc', t === 'poczta'); if (t === 'znaj') znLista(); if (t === 'poczta') pcRysuj(); } requestAnimationFrame(() => miejsce()); }
   const serca = wl => tryb(wl ? 'serca' : 'polka');
   ['pMoja', 'pWsz'].forEach(id => { const x = document.getElementById(id); if (x) x.addEventListener('click', () => { if (przelacza) return; const bylaPolka = document.body.classList.contains('telTab');
-    if (id === 'pWsz') { trybT = 'polka'; ['tmSerca', 'tmTabl', 'tmZnaj', 'tmPoczta', 'tmMoje', 'tmUlub'].forEach(i => { const b = document.getElementById(i); if (b) b.classList.remove('wl'); }); } else tryb('polka');
+    if (id === 'pWsz') { trybT = 'polka'; ['tmSerca', 'tmTabl', 'tmZnaj', 'tmPoczta', 'tmMoje', 'tmUlub', 'tmPisz'].forEach(i => { const b = document.getElementById(i); if (b) b.classList.remove('wl'); }); } else tryb('polka');
     if (id === 'pMoja' && bylaPolka) setTimeout(() => { if (document.body.classList.contains('telTab')) otworz(akt); }, 60); }); });   /* „Półka” przy serduszkach albo tablicy — wraca tabliczka */
   let przelacza = null;   /* przejście z „Wyszukaj” prosto do trybu półki — bez mignięcia tabliczek i karty */
   const naPolke = (f, t) => { if (document.body.classList.contains('telTab')) { f(); return; } const M0 = document.getElementById('pMoja'); if (!M0) return;
@@ -4734,16 +4766,27 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
     const pc = document.createElement('button'); pc.id = 'tmPoczta'; pc.className = 'tylkoCz jest'; pc.type = 'button'; pc.textContent = 'Poczta'; pc.hidden = !K(); z.after(pc);
     pc.onclick = () => { pc.blur(); naPolke(() => { zamknijSzyby(); tryb('poczta'); stan().then(() => { if (trybT === 'poczta') pcRysuj(); }); if (TP()) TP().odswiez(); }, 'poczta'); };
     const pw = document.createElement('button'); pw.id = 'tmPisz'; pw.className = 'tylkoCz jest'; pw.type = 'button'; pw.textContent = 'Pisz wiersz'; pw.hidden = !K(); pc.after(pw);
-    pw.onclick = () => { pw.blur(); if (!window.KARTA_OKNO) return; document.body.classList.add('tbCzyt'); window.KARTA_OKNO('pisz'); };   /* pisanie na półprzezroczystej szybie — jak „Popraw wiersz” */
+    pw.onclick = () => { pw.blur(); naPolke(() => { zamknijSzyby(); tryb('pisz'); piszRysuj(); }, 'pisz'); };   /* „Pisz wiersz” — zakładka jednopółkowa z formularzem */
     let po = pw; [['tmMoje', 'Moje wiersze', 'moje'], ['tmUlub', 'Ulubione', 'ulub']].forEach(([id, nap, k]) => { const x = document.createElement('button'); x.id = id; x.className = 'tylkoCz jest'; x.type = 'button'; x.textContent = nap; x.hidden = !K(); po.after(x); po = x;
       x.onclick = () => { x.blur(); naPolke(() => { zamknijSzyby(); tryb(k); jednaLista(k); }, k); }; }); } }
   /* lekka tablica (karteczki wprost na ścianie) — wspólna dla Mojej tablicy i tablicy znajomego */
-  function tabLekka(tab, nr, naNr, gora) { const ile = tab.reduce((m, p) => Math.max(m, (+p.s || 0) + 1), 1); nr = Math.max(0, Math.min(nr || 0, ile - 1));
-    Dl.innerHTML = '<div class="tbTabl">' + (gora || '') + (ile > 1 ? '<div class="tbTablStr"><button data-d="-1" type="button"' + (nr ? '' : ' disabled') + '>‹</button>Tablica ' + (nr + 1) + ' / ' + ile + '<button data-d="1" type="button"' + (nr < ile - 1 ? '' : ' disabled') + '>›</button></div>' : '')
-      + (tab.some(p => (+p.s || 0) === nr) ? piny(tab, nr) : '<div class="tbTablPusto">Tablica jest jeszcze pusta.</div>') + '</div>';
+  function tabLekka(tab, nr, naNr, gora, wlasny) { const ile = tab.reduce((m, p) => Math.max(m, (+p.s || 0) + 1), 1) + (wlasny && nr >= 1 && !tab.some(p => (+p.s || 0) === nr) ? 0 : 0), maxNr = Math.max(ile - 1, wlasny ? nr : 0); nr = Math.max(0, Math.min(nr || 0, maxNr));
+    const naStr = tab.filter(p => (+p.s || 0) === nr), dalej = nr < ile - 1 || (wlasny && naStr.length && nr >= ile - 1), wszystkich = Math.max(ile, nr + 1);   /* na mojej tablicy „›” za ostatnią stroną zakłada nową */
+    Dl.innerHTML = '<div class="tbTabl">' + (gora || '') + (wszystkich > 1 || wlasny ? '<div class="tbTablStr"><button data-d="-1" type="button"' + (nr ? '' : ' disabled') + '>‹</button>' + (wszystkich > 1 ? 'Tablica ' + (nr + 1) + ' / ' + wszystkich : wlasny ? 'Moja tablica' : 'Tablica') + '<button data-d="1" type="button"' + (dalej ? '' : ' disabled') + '>›</button></div>' : '')
+      + (naStr.length || wlasny ? piny(tab, nr, wlasny) : '<div class="tbTablPusto">Tablica jest jeszcze pusta.</div>') + '</div>';
     Dl.querySelectorAll('[data-d]').forEach(x => x.onclick = () => naNr(nr + +x.dataset.d));
-    Dl.querySelectorAll('[data-p]').forEach(e => e.onclick = () => { const p = tab[+e.dataset.p]; if (p.k === 'link' && /^https?:\/\//i.test(p.u || '')) open(p.u, '_blank', 'noopener');
-      else if (p.k === 'film' && p.y) open('https://www.youtube.com/watch?v=' + encodeURIComponent(p.y), '_blank', 'noopener'); else e.classList.toggle('duzy'); }); return nr; }
+    Dl.querySelectorAll('[data-p]').forEach(e => e.onclick = ev => { if (ev.target.closest('.tbOdep')) return; const p = tab[+e.dataset.p]; if (p.k === 'link' && /^https?:\/\//i.test(p.u || '')) open(p.u, '_blank', 'noopener'); else pinSzyba(p); });   /* jak na komputerze: film gra na szybie, notatka czyta się na szybie, link w nowej karcie */
+    Dl.querySelectorAll('.tbOdep').forEach(b => b.onclick = () => { const p = tab[+b.closest('[data-p]').dataset.p]; if (!confirm('Odpiąć z tablicy?')) return; TP().odepnij(p).then(stan).then(() => naNr(nr)).catch(() => {}); });
+    const np = Dl.querySelector('.tbNowy'); if (np) np.onclick = () => przypnijSzyba(nr, () => naNr(nr)); return nr; }
+  function pinSzyba(p) { if (p.k === 'film') pcSzyba(p.t || 'Film', '<div class="tbFilm"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(p.y) + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>');
+    else pcSzyba(p.t || 'Notatka', '<div class="tbLsTekst">' + esc(p.x || p.t || '') + '</div>'); }
+  function przypnijSzyba(nr, po) { const { T, zam } = pcSzyba('Przypnij', '<textarea class="tbLsPole" maxlength="2000" placeholder="Wklej link (YouTube albo strona) albo napisz notatkę dla siebie…"></textarea><input class="tbLsPodp" maxlength="80" placeholder="Podpis (np. tytuł filmu, nazwa strony)"><div class="tbLsZle"></div><div class="tbLsPrz"><button class="g" type="button">Przypnij</button></div>', 'niski');   /* mały panel jak na komputerze */
+    const X = T.querySelector('textarea'), P = T.querySelector('.tbLsPodp'), Zl = T.querySelector('.tbLsZle'), G2 = T.querySelector('.g'); X.focus();
+    const tytulYt = async () => { const y = TP().ytId(X.value.trim()); if (!y || P.value.trim()) return; try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + y)); if (r.ok) { const j = await r.json(); if (!P.value.trim() && j.title) P.value = j.title; } } catch (e) {} };
+    X.addEventListener('paste', () => setTimeout(tytulYt, 30)); X.addEventListener('change', tytulYt);
+    G2.onclick = () => { const v = X.value.trim(); if (!v) { Zl.textContent = 'Wklej link albo napisz notatkę.'; return; } let q; const y = TP().ytId(v), url = /^(https?:\/\/|www\.)\S+$/i.test(v) ? (/^www\./i.test(v) ? 'https://' + v : v) : null;
+      if (y) q = { k: 'film', y, t: P.value.trim() || 'Film' }; else if (url) q = { k: 'link', u: url, t: P.value.trim() || url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0] }; else q = { k: 'nota', x: v, t: P.value.trim() };
+      if (nr) q.s = nr; G2.disabled = true; TP().przypnij(q).then(stan).then(() => { zam(); if (po) po(); }).catch(() => { G2.disabled = false; Zl.textContent = 'Nie udało się zapisać — spróbuj jeszcze raz.'; }); }; }
   /* ZNAJOMI: dwie deski z ruchomą belką — na górze lista znajomych, na dole półka wybranego (tablica, a złotym „Wiersze ›” jego wiersze) */
   let znWyb = -1, znWidok = 'tabl', znTab = 0;
   function znLista() { const G1 = document.querySelector('#regal .rzad.tbGora'); if (!G1) return; let Z = G1.querySelector('.tbZnSt'); if (!Z) { Z = document.createElement('div'); Z.className = 'tbZnSt'; G1.appendChild(Z); }
@@ -4783,8 +4826,8 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
     Z.innerHTML = nw.length ? nw.map(pcWiersz).join('') : '<div class="tbTablPusto" style="padding:20px 6px">' + (S ? 'Brak nowych listów.' : 'Wczytuję…') + '</div>';
     Dl.innerHTML = '<div class="tbTabl">' + (st.length ? st.map(pcWiersz).join('') : '<div class="tbTablPusto">' + (S ? 'Brak przeczytanych listów.' : '') + '</div>') + '</div>';
     Z.querySelectorAll('[data-m]').forEach(e => e.onclick = () => pcList(nw[+e.dataset.m])); Dl.querySelectorAll('[data-m]').forEach(e => e.onclick = () => pcList(st[+e.dataset.m])); }
-  function pcSzyba(tyt, html) { let X = document.getElementById('tbListSz'); if (!X) { X = document.createElement('div'); X.id = 'tbListSz'; document.body.appendChild(X); }
-    X.innerHTML = '<div class="tbLsOkno"><button class="tbLsX" type="button" aria-label="Zamknij">✕</button><h3></h3><div class="tbLsTr">' + html + '</div></div>'; X.querySelector('h3').textContent = tyt; X.hidden = false;
+  function pcSzyba(tyt, html, kl) { let X = document.getElementById('tbListSz'); if (!X) { X = document.createElement('div'); X.id = 'tbListSz'; document.body.appendChild(X); }
+    X.innerHTML = '<div class="tbLsOkno' + (kl ? ' ' + kl : '') + '"><button class="tbLsX" type="button" aria-label="Zamknij">✕</button><h3></h3><div class="tbLsTr">' + html + '</div></div>'; X.querySelector('h3').textContent = tyt; X.hidden = false;
     const zam = () => { X.hidden = true; X.innerHTML = ''; stan().then(pcRysuj); }; X.querySelector('.tbLsX').onclick = zam; X.onpointerdown = e => { if (e.target === X) zam(); }; return { X, T: X.querySelector('.tbLsTr'), zam }; }
   function pcList(m) { if (!m) return; TP().czytaj(m.id); if (S && !S.przecz.includes(m.id)) S.przecz.push(m.id); napisy();
     const zap = m.typ === 'zapr', ok = m.typ === 'ok';
@@ -4798,6 +4841,16 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
     const X = T.querySelector('textarea'), Zl = T.querySelector('.tbLsZle'), W = T.querySelector('.g'); X.focus();
     W.onclick = () => { if (!X.value.trim()) { Zl.textContent = 'Najpierw coś napisz.'; return; } W.disabled = true; Zl.textContent = '';
       TP().list(z.nr, X.value).then(() => { T.innerHTML = '<div class="tbLsTekst" style="text-align:center">List do ' + esc(z.nick) + ' wysłany ✓</div>'; setTimeout(zam, 1400); }).catch(() => { W.disabled = false; Zl.textContent = 'Nie udało się wysłać — spróbuj jeszcze raz.'; }); }; }
+  /* PISZ WIERSZ: formularz wpisany w wysoką półkę — na górze tytuł i wiersz, niżej kategoria, YouTube, kontakt i „Zapisz”; zaczęty wiersz czeka, gdy przejdziesz na inną zakładkę */
+  let piszT = null;
+  function piszRysuj() { if (!Dl || !window.TEL_PISZ_FORM) return;
+    if (!piszT) { piszT = document.createElement('div'); piszT.className = 'tbPisz'; window.TEL_PISZ_FORM(piszT, () => setTimeout(() => { piszT = null; if (trybT === 'pisz') piszRysuj(); }, 1600));
+      piszT.addEventListener('focusin', e => { if (e.target.matches('input, textarea')) { document.body.classList.add('tbKlaw'); setTimeout(() => { miejsce(); klaw(); }, 60); } });
+      piszT.addEventListener('focusout', () => setTimeout(() => { if (!piszT || !piszT.contains(document.activeElement)) { document.body.classList.remove('tbKlaw'); const tx = piszT && piszT.querySelector('textarea'); if (tx) tx.style.height = ''; miejsce(); } }, 120)); }
+    Dl.innerHTML = ''; Dl.appendChild(piszT); }
+  function klaw() { if (!piszT || !document.body.classList.contains('tbKlaw')) return; const tx = piszT.querySelector('textarea'), vv = window.visualViewport; if (!tx || !vv) return;   /* pole wiersza kończy się nad klawiaturą */
+    const h = Math.round(vv.height + vv.offsetTop - tx.getBoundingClientRect().top - 14); tx.style.height = Math.max(110, Math.min(h, 480)) + 'px'; }
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (document.body.classList.contains('tbKlaw')) klaw(); });
   /* MOJE WIERSZE i ULUBIONE: jedna wysoka półka z listą (jak w „Wyszukaj”), wiersz na szybie; w Ulubionych ✕ zdejmuje wiersz */
   function jednaLista(k) { if (!Dl) return; Dl.innerHTML = '<div class="tbTabl"><div class="tbTablPusto">Wczytuję…</div></div>';
     const f = k === 'moje' ? window.TEL_MOJE : window.TEL_ULUB; if (!f) return;
@@ -4810,7 +4863,7 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
     }).catch(() => { if (trybT === k) Dl.innerHTML = '<div class="tbTablPusto">Nie udało się wczytać — spróbuj jeszcze raz.</div>'; }); }
   /* MOJA TABLICA na jednej wysokiej półce: karteczki wprost na ścianie regału, strony tablicy strzałkami */
   let tabNr = 0;
-  function tablicaPolka(nr) { if (!Dl) return; if (!S) { Dl.innerHTML = '<div class="tbTablPusto">Wczytuję…</div>'; return; } tabNr = tabLekka(S.tab, nr, tablicaPolka); }
+  function tablicaPolka(nr) { if (!Dl) return; if (!S) { Dl.innerHTML = '<div class="tbTablPusto">Wczytuję…</div>'; return; } tabNr = tabLekka(S.tab, nr, tablicaPolka, '', true); }
   /* czytanie wiersza z serduszek (pełna szyba) — po zamknięciu szyba karty znów siada na dolnej desce */
   new MutationObserver(() => { if (!document.body.classList.contains('tbCzyt')) return; const x = document.getElementById('kaSzyba'); if (!x || x.hidden) document.body.classList.remove('tbCzyt'); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   let dopT = 0; new MutationObserver(() => { if (!budujeSie) buduj(); cancelAnimationFrame(dopT); dopT = requestAnimationFrame(() => miejsce()); }).observe(document.getElementById('regal'), { childList: true, subtree: true });
@@ -4857,9 +4910,9 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
     wybor(T, '[data-z]', e => e.onclick = ev => { if (ev.target.closest('button')) return; profil(zn[+e.dataset.z], znajomi); });
     wybor(T, '[data-l]', b => b.onclick = () => pisz(zn[+b.dataset.l], znajomi));
     wybor(T, '[data-u]', b => b.onclick = () => { const z = zn[+b.dataset.u]; if (!confirm('Usunąć ' + z.nick + ' ze znajomych?')) return; TP().usunZn(z.nr).then(stan).then(znajomi); }); }
-  function piny(tab, nr) { const KOL = ['#fff7c9', '#dff1ff', '#ffe3e3', '#e6f7df', '#f1e6ff'];
+  function piny(tab, nr, wlasny) { const KOL = ['#fff7c9', '#dff1ff', '#ffe3e3', '#e6f7df', '#f1e6ff'];
     return '<div class="tmPiny">' + tab.filter(p => (+p.s || 0) === nr).map((p, i) => '<div class="tmPin" data-p="' + tab.indexOf(p) + '" style="background:' + KOL[i % 5] + ';transform:rotate(' + [-2, 2, 1, -1, 1][i % 5] + 'deg)"><b>' + (p.k === 'film' ? 'FILM' : p.k === 'link' ? 'LINK' : 'NOTATKA') + '</b>'
-      + (p.k === 'film' && p.y ? '<img alt="" src="https://i.ytimg.com/vi/' + esc(p.y) + '/mqdefault.jpg">' : '') + esc(p.t || (p.k === 'nota' ? String(p.x || '').slice(0, 80) : p.u || '')) + (p.k === 'nota' && p.x && p.x !== p.t ? '<span class="caly">' + esc(p.x) + '</span>' : '') + '</div>').join('') + '</div>'; }
+      + (p.k === 'film' && p.y ? '<img alt="" src="https://i.ytimg.com/vi/' + esc(p.y) + '/mqdefault.jpg">' : '') + esc(p.t || (p.k === 'nota' ? String(p.x || '').slice(0, 80) : p.u || '')) + (p.k === 'nota' && p.x && p.x !== p.t ? '<span class="caly">' + esc(p.x) + '</span>' : '') + (wlasny ? '<button class="tbOdep" type="button" title="Odepnij">×</button>' : '') + '</div>').join('') + (wlasny ? '<div class="tmPin tbNowy">+ przypnij</div>' : '') + '</div>'; }
   function tablicaWidok(tyt, tab, nr, cofnij, odnow, extra) { const ile = tab.reduce((m, p) => Math.max(m, (+p.s || 0) + 1), 1); nr = Math.max(0, Math.min(nr, ile - 1));
     const T = okno(tyt, (extra || '') + (ile > 1 ? '<div class="tmStr"><button data-d="-1" type="button"' + (nr ? '' : ' disabled') + '>‹</button>Tablica ' + (nr + 1) + ' / ' + ile + '<button data-d="1" type="button"' + (nr < ile - 1 ? '' : ' disabled') + '>›</button></div>' : '')
       + (tab.some(p => (+p.s || 0) === nr) ? piny(tab, nr) : '<div class="tmPusto">Tablica jest jeszcze pusta.</div>'), cofnij);
@@ -4894,7 +4947,7 @@ body.telTab:not(.tbCzyt) #kaSzyba:has(.kaLit) .kaBlad { color: #b03a20 !importan
   /* ===== odświeżanie ===== */
   addEventListener('poczta-nowe', () => stan().then(() => { if (trybT === 'poczta' && !(document.getElementById('tbListSz') && !document.getElementById('tbListSz').hidden)) pcRysuj(); if (akt === 'poczta' && Dl && !Dl.querySelector('.tmWr:not([hidden])')) poczta(); }));
   addEventListener('karta-zmiana', () => setTimeout(() => { const G0 = document.querySelector('#regal .rzad.tbGora'); if (G0) { G0.querySelectorAll('.tbPas, .tbKr, .tbSt0').forEach(x => x.remove()); }
-    ruszyl = false; akt = 'karta'; const bt = document.getElementById('tmTabl'), bz = document.getElementById('tmZnaj'), bp = document.getElementById('tmPoczta'); if (bt) bt.hidden = !K(); if (bz) bz.hidden = !K(); if (bp) bp.hidden = !K(); ['tmMoje', 'tmUlub', 'tmPisz'].forEach(i => { const x = document.getElementById(i); if (x) x.hidden = !K(); }); const ls = document.getElementById('tbListSz'); if (ls) ls.hidden = true; tryb('polka'); stan().then(() => { buduj(); }); }, 0));
+    ruszyl = false; akt = 'karta'; const bt = document.getElementById('tmTabl'), bz = document.getElementById('tmZnaj'), bp = document.getElementById('tmPoczta'); if (bt) bt.hidden = !K(); if (bz) bz.hidden = !K(); if (bp) bp.hidden = !K(); ['tmMoje', 'tmUlub', 'tmPisz'].forEach(i => { const x = document.getElementById(i); if (x) x.hidden = !K(); }); const ls = document.getElementById('tbListSz'); if (ls) ls.hidden = true; piszT = null; tryb('polka'); stan().then(() => { buduj(); }); }, 0));
   addEventListener('tel-profil', e => { TP().profil(e.detail).then(z => { if (!z) return; if (z.ja) { idzDo('tablica'); return; } akt = 'znajomi'; const j = lista().findIndex(q => q[0] === 'znajomi'); if (pas && j >= 0) { pas.scrollLeft = j * pas.clientWidth; kropki(j); } zamknijSzyby(); profil(z, znajomi); }).catch(() => {}); });
   stan();
 })();
@@ -5262,6 +5315,9 @@ html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
     wiersze: async kto => { const K = KP(), r = await fetch(K.baza + ':runQuery?key=' + K.kl, { method: 'POST', headers: JS, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) });
       if (!r.ok) throw r.status; const j = await r.json(); return (Array.isArray(j) ? j : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = rf(f); w.szkic = f.szkic && f.szkic.booleanValue; w.usun = f.usun && f.usun.booleanValue; w.lewo = f.lewo && f.lewo.booleanValue; return w; })
         .filter(w => !w.szkic && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (+b.czas || 0) - (+a.czas || 0)); },
+    ytId: u => ytId(u),
+    przypnij: p => { p.id = rid(); D.tab.push(p); return zapisz(true).catch(e => { D.tab = D.tab.filter(x => x !== p); throw e; }); },
+    odepnij: p => { D.tab = D.tab.filter(x => x !== p); return zapisz(true); },
     profil: async kto => { const K = KP(), r = await fetch(K.baza + '/labirynt_profile/' + kto + '?key=' + K.kl, { cache: 'no-store' }); if (!r.ok) return null; const o = rf((await r.json()).fields); await zaladuj();
       const A = await adres().catch(() => null); if (A && o.nr === A.nr) return { ja: true }; const zn = D.zn.find(z => z.nr === o.nr); if (zn) return zn; const a = await adrGet(o.nr).catch(() => null); return a ? { nr: o.nr, nick: a.nick, tabl: o.tp, gosc: true, wysl: D.wysl.includes(o.nr) } : null; }
   };

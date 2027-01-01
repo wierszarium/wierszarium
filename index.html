@@ -3441,7 +3441,7 @@ body.tel #psSzyba .pzOkno { width: 94vw; height: 86vh; padding: 14px 12px 12px; 
     const r1 = el('div', 'kaRz'), r2 = el('div', 'kaRz'), r3 = el('div', 'kaRz'), r4 = el('div', 'kaRz'), lp = el('label', 'kaPam');
     r1.append(nick); r2.append(lit, el('span', 'kaKreska', '–'), cyf); lp.append(pam, el('span', null, 'zapamiętaj mnie na tym komputerze')); r3.append(lp); r4.append(zal, ok);
     const opis = el('div', 'kaOpis', 'Nick i numer karty: 6 liter, kreska, 4 cyfry. Masz kartę — zaloguj się. Nie masz — wymyśl swój numer i załóż; zapamiętaj go, nikomu go nie pokazuj.');
-    if (document.body.classList.contains('tel')) T.append(r1, r2, blad, r3, r4, opis); else T.append(opis, r1, r2, blad, r3, r4);   /* telefon: opis na samym dole, żeby nie zasłaniał logowania */
+    if (document.body.classList.contains('tel')) { lp.lastChild.textContent = 'zapamiętaj'; T.append(r1, r2, blad, r3, r4); } else T.append(opis, r1, r2, blad, r3, r4);   /* telefon: opis na samym dole, żeby nie zasłaniał logowania */
     setTimeout(() => nick.focus(), 50);
     const dzialaj = async logowanie => { const n = nick.value.trim(), k = lit.value + '-' + cyf.value, zle = m => { blad.textContent = m; }, wolne = () => { ok.disabled = zal.disabled = false; };
       if (n.length < 2) return zle('Wpisz nick (co najmniej 2 znaki).');

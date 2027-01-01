@@ -5294,13 +5294,14 @@ html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
     if (!kto) { K0.innerHTML = '<div class="pkPusto">Wiersze pokażą się, gdy ' + esc(z.nick) + ' zajrzy do Wierszarium.</div>'; return; }
     K0.innerHTML = '<div class="pkPusto">Szukam wierszy…</div>'; let L = null;
     try { const K = KP(), r = await fetch(K.baza + ':runQuery?key=' + K.kl, { method: 'POST', headers: JS, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) });
-      const j = r.ok ? await r.json() : null; if (j) L = (Array.isArray(j) ? j : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = rf(f); w.szkic = f.szkic && f.szkic.booleanValue; w.usun = f.usun && f.usun.booleanValue; w.lewo = f.lewo && f.lewo.booleanValue; return w; })
+      const j = r.ok ? await r.json() : null; if (j) L = (Array.isArray(j) ? j : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = rf(f); w.id = q.document.name.split('/').pop(); w.szkic = f.szkic && f.szkic.booleanValue; w.usun = f.usun && f.usun.booleanValue; w.lewo = f.lewo && f.lewo.booleanValue; return w; })
         .filter(w => !w.szkic && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (+b.czas || 0) - (+a.czas || 0)); } catch (e) {}
     if (zWybr !== z.nr || tryb !== 'znajomi') return;
     if (!L) { K0.innerHTML = '<div class="pkPusto">Nie udało się wczytać wierszy.</div>'; return; } if (!L.length) { K0.innerHTML = '<div class="pkPusto">Na półce nie ma jeszcze wierszy.</div>'; return; }
     K0.innerHTML = ''; L.forEach(w => { const e = document.createElement('div'); e.className = 'pkSzuf pkWr'; e.innerHTML = esc(w.tytul || 'Bez tytułu') + '<i>' + esc(w.nick || z.nick) + '</i>';
       e.onclick = () => { K0.querySelectorAll('.pkWr').forEach(x => x.classList.toggle('a', x === e)); const k = kartka();
-        k.innerHTML = '<div class="pkOd">' + esc(w.nick || z.nick) + '</div><div class="pkNota" style="flex:none;font-weight:700;text-align:center">' + esc(w.tytul || 'Bez tytułu') + '</div><div class="pkNota"' + (w.lewo ? '' : ' style="text-align:center"') + '>' + esc(String(w.tekst).replace(/\s+$/, '')) + '</div><div class="pkPrz"><button class="z" type="button">Zamknij</button></div>';
+        k.innerHTML = '<div class="pkOd">' + esc(w.nick || z.nick) + '</div><div class="pkNota" style="flex:none;font-weight:700;text-align:center">' + esc(w.tytul || 'Bez tytułu') + '</div><div class="pkNota"' + (w.lewo ? '' : ' style="text-align:center"') + '>' + esc(String(w.tekst).replace(/\s+$/, '')) + '</div><div class="pkPrz"><span class="pkDolW"></span><button class="z" type="button">Zamknij</button></div>';
+        if (window.KARTA_DOL && w.id) window.KARTA_DOL(Object.assign({}, w, { kto: '' }), k.querySelector('.pkDolW'));   /* ♥ i Ulubione — jak przy każdym czytanym wierszu */
         k.querySelector('.z').onclick = () => { kartkaZamknij(); K0.querySelectorAll('.pkWr').forEach(x => x.classList.remove('a')); }; }; K0.appendChild(e); }); }
   /* --- TELEFON: to samo co w pokoju, ale jako dane dla menu ☰ (bez rysowania pokoju) --- */
   if (TEL) window.TEL_POKOJ = {
@@ -5315,7 +5316,7 @@ html body .pkR .pkStrz button:disabled { opacity: .3; cursor: default; }
     tablica: async z => { const K = KP(), r = await fetch(K.baza + '/labirynt_tablice/' + z.tabl + '?key=' + K.kl, { cache: 'no-store' }); const o = r.status === 404 ? {} : r.ok ? rf((await r.json()).fields) : null; if (!o) throw r.status;
       let tab = []; try { tab = JSON.parse(o.dane || '[]'); } catch (e) {} return { tab, kto: o.kto || null }; },
     wiersze: async kto => { const K = KP(), r = await fetch(K.baza + ':runQuery?key=' + K.kl, { method: 'POST', headers: JS, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'labirynt_wiersze' }], where: { fieldFilter: { field: { fieldPath: 'kto' }, op: 'EQUAL', value: { stringValue: kto } } } } }) });
-      if (!r.ok) throw r.status; const j = await r.json(); return (Array.isArray(j) ? j : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = rf(f); w.szkic = f.szkic && f.szkic.booleanValue; w.usun = f.usun && f.usun.booleanValue; w.lewo = f.lewo && f.lewo.booleanValue; return w; })
+      if (!r.ok) throw r.status; const j = await r.json(); return (Array.isArray(j) ? j : []).filter(q => q.document).map(q => { const f = q.document.fields || {}, w = rf(f); w.id = q.document.name.split('/').pop(); w.szkic = f.szkic && f.szkic.booleanValue; w.usun = f.usun && f.usun.booleanValue; w.lewo = f.lewo && f.lewo.booleanValue; return w; })
         .filter(w => !w.szkic && !w.usun && String(w.tekst || '').trim()).sort((a, b) => (+b.czas || 0) - (+a.czas || 0)); },
     ytId: u => ytId(u),
     przypnij: p => { p.id = rid(); D.tab.push(p); return zapisz(true).catch(e => { D.tab = D.tab.filter(x => x !== p); throw e; }); },

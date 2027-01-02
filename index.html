@@ -3943,6 +3943,8 @@ body.mojeM .deska.trzyD .trzyKol:last-child > .bibK { margin-top: auto; }
       const kl = (t, k) => { const b = document.createElement('div'); b.className = 'trzyKat'; b.textContent = t; b.dataset.w = k; b.onclick = () => { wybI = k; info(); }; return b; };
       P.appendChild(kl('Info', 'info'));
       { const b = kl('Opis', 'o0'); b.dataset.w = 'opis'; b.onclick = () => { if (!/^o\d+$/.test(wybI)) { wybI = 'o0'; info(); } }; P.appendChild(b); }   /* OPIS zamiast „Poznajmy się”: rozdziały po prawej, treść na środku */
+      { const b = document.createElement('div'); b.className = 'trzyKat'; b.textContent = 'Opis HTML (książka)'; b.onclick = () => window.open('ksiazka/', '_blank'); P.appendChild(b); }   /* OPIS – KSIĄŻKA: ta sama instrukcja jako książka z edytora (folder ksiazka, plik index.html) */
+      { const b = document.createElement('div'); b.className = 'trzyKat'; b.textContent = 'Edytor książek'; b.onclick = () => window.open('edytor/', '_blank'); P.appendChild(b); }   /* EDYTOR KSIĄŻEK: otwiera edytor w nowej karcie (w edytorze przycisk „Wierszarium – opis”) */
       if (D && D.kontakt && Array.isArray(D.kontakt.d)) P.appendChild(kl('Kontakt', 'kontakt'));
       P.appendChild(kl('Regulamin', 'regulamin'));
       L.appendChild(P); }
